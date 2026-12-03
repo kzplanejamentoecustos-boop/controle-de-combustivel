@@ -6600,7 +6600,8 @@ function mostrarCarregamento(tipo, sub = '', { logo, rodape = '', titulo, etapas
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Óleo Diesel — app.js
-   Versao: 1.2.1 (entrada direta pelo papel no Portal; tela unica; Vincular NF com valor total; Controlador no menu com aba Relatorios)
+   Versao: 1.3.0 (painel gerencial: KPIs com comparacao, Pendencias com acao, litros por equipamento)
+   1.2.1 (entrada direta pelo papel no Portal; tela unica; Vincular NF com valor total; Controlador no menu com aba Relatorios)
    Feito a partir do CTC App Base (CTC App Standard v1.8.0).
 
    FLUXO
@@ -7350,18 +7351,128 @@ function tabelaEquipamentos() {
   }).elemento;
 }
 
-function paginaControle() {
-  const pendentes = abastecimentos.filter((a) => !a.nfId);
-  const valorNfs = arred2(somar(nfs.map((n) => ({ v: valorTotalNf(n) })), 'v'));
+/* v1.3 — painel gerencial (regras da skill dashboard-design):
+   pergunta da tela: "o diesel da obra está em dia com as notas fiscais e quanto está custando?".
+   KPIs com comparação (7 dias x 7 dias anteriores, % com NF, NF que conferem), cor só no que pede atenção,
+   gráfico de litros por equipamento e quadro "Pendências" com a ação ao lado de cada problema. */
 
-  const indicadores = h('div', { class: 'ctc-grid ctc-grid--4' },
-    criarKpi({ rotulo: 'Equipamentos', valor: maquinas.filter((m) => m.ativa !== false).length, formato: 'numero', sub: 'ativos na obra' }).elemento,
-    criarKpi({ rotulo: 'Litros lançados', valor: fmtLitros(somar(abastecimentos, 'litros')), sub: `${abastecimentos.length} abastecimentos` }).elemento,
+const DIA_MS = 86400000;
+const LIMITE_DIAS_SEM_NF = 15;   // abastecimento sem NF ha mais que isso vira problema (vermelho)
+const diasAtras = (iso) => Math.max(0, Math.floor((Date.now() - new Date(`${iso}T12:00:00`).getTime()) / DIA_MS));
+const pct = (parte, todo) => (todo > 0 ? Math.round((parte / todo) * 100) : 0);
+
+/** Litros lancados entre "de" e "ate" dias atras (0 = hoje). */
+function litrosEntreDias(de, ate) {
+  return somar(abastecimentos.filter((a) => { const d = diasAtras(a.data); return d >= de && d <= ate; }), 'litros');
+}
+
+/** Comparacao com o periodo anterior: texto curto; sem base (anterior zero) mostra "antes: 0 L". */
+function textoComparacao(atual, anterior) {
+  if (!anterior) return `antes: ${fmtLitros(anterior)}`;
+  const v = Math.round(((atual - anterior) / anterior) * 100);
+  return `${v > 0 ? '+' : ''}${v}% vs. 7 dias antes`;
+}
+
+function indicadoresControle() {
+  const pendentes = abastecimentos.filter((a) => !a.nfId);
+  const litrosTotal = somar(abastecimentos, 'litros');
+  const litrosPend = somar(pendentes, 'litros');
+  const maisAntigo = pendentes.length ? Math.max(...pendentes.map((a) => diasAtras(a.data))) : 0;
+  const valorNfs = arred2(somar(nfs.map((n) => ({ v: valorTotalNf(n) })), 'v'));
+  const litrosNfs = somar(nfs, 'litrosNf');
+  const precoMedio = litrosNfs ? valorNfs / litrosNfs : null;
+  const resumos = nfs.map(resumoNf);
+  const conferem = resumos.filter((r) => !r.diferenca).length;
+  const ult7 = litrosEntreDias(0, 6);
+  const ant7 = litrosEntreDias(7, 13);
+  const ativos = maquinas.filter((m) => m.ativa !== false).length;
+
+  return h('div', { class: 'ctc-grid ctc-grid--4' },
     criarKpi({
-      rotulo: 'Sem NF', valor: fmtLitros(somar(pendentes, 'litros')), sub: `${pendentes.length} abastecimentos aguardando NF`,
-      destaque: pendentes.length ? 'negative' : 'positive',
+      rotulo: 'Custo em NF', icone: 'moeda', solido: true,
+      valor: formatarMoeda(valorNfs),
+      sub: precoMedio == null ? `${nfs.length} NF lançadas` : `${nfs.length} NF · média ${fmtUnit(precoMedio)}/L`,
     }).elemento,
-    criarKpi({ rotulo: 'Notas fiscais', valor: formatarMoeda(valorNfs), sub: `${nfs.length} NF lançadas`, variante: 'accent', tema: 1 }).elemento);
+    criarKpi({
+      rotulo: 'Litros nos últimos 7 dias', icone: 'barras',
+      valor: fmtLitros(ult7),
+      sub: `${textoComparacao(ult7, ant7)} · total ${fmtLitros(litrosTotal)}`,
+    }).elemento,
+    criarKpi({
+      rotulo: 'Aguardando NF', icone: 'alerta',
+      valor: fmtLitros(litrosPend),
+      sub: pendentes.length ? `${pendentes.length} abast. · mais antigo há ${maisAntigo} dias` : 'tudo vinculado',
+      /* NF acumulada de poucos dias e normal: so fica vermelho quando o mais antigo passa de 15 dias */
+      destaque: maisAntigo > LIMITE_DIAS_SEM_NF ? 'negative' : undefined,
+      progresso: { percentual: pct(litrosTotal - litrosPend, litrosTotal), variante: pendentes.length ? undefined : 'success' },
+    }).elemento,
+    criarKpi({
+      rotulo: 'NF conferidas', icone: 'check',
+      valor: nfs.length ? `${conferem} de ${nfs.length}` : '—',
+      sub: nfs.length ? (conferem === nfs.length ? 'litros conferem' : `${nfs.length - conferem} com diferença de litros`) : `${ativos} equipamentos ativos`,
+      destaque: nfs.length && conferem < nfs.length ? 'negative' : undefined,
+      progresso: nfs.length ? { percentual: pct(conferem, nfs.length), variante: conferem === nfs.length ? 'success' : 'danger' } : undefined,
+    }).elemento);
+}
+
+/** Litros por equipamento nos ultimos 30 dias (maior primeiro). */
+function painelPorEquipamento() {
+  const recentes = abastecimentos.filter((a) => diasAtras(a.data) <= 29);
+  const porMaquina = new Map();
+  recentes.forEach((a) => porMaquina.set(a.maquinaId, (porMaquina.get(a.maquinaId) || 0) + (Number(a.litros) || 0)));
+  const itens = [...porMaquina].map(([id, litros]) => {
+    const m = maquinaPorId(id);
+    return { rotulo: m ? m.codigo : '(removido)', valor: litros };
+  }).sort((a, b) => b.valor - a.valor).slice(0, 8);
+  const ativos = maquinas.filter((m) => m.ativa !== false).length;
+  return criarPainel({
+    titulo: 'Litros por equipamento', icone: 'grafico', tag: `30 dias · ${ativos} ativos`,
+    conteudo: itens.length
+      ? criarBarras({ itens, formato: 'numero', casas: 0 })
+      : criarAlerta({ tipo: 'info', mensagem: 'Sem abastecimentos nos últimos 30 dias.' }),
+  }).elemento;
+}
+
+/** O que precisa de atenção, cada item com a sua ação ao lado. */
+function painelPendencias() {
+  const pendentes = abastecimentos.filter((a) => !a.nfId);
+  const divergentes = nfs.map(resumoNf).filter((r) => r.diferenca);
+  const semUso = maquinas.filter((m) => m.ativa !== false && !abastecimentos.some((a) => a.maquinaId === m.id && diasAtras(a.data) <= 13));
+  const itens = [];
+  if (pendentes.length) {
+    const maisAntigo = Math.max(...pendentes.map((a) => diasAtras(a.data)));
+    itens.push(criarAlerta({
+      tipo: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : 'warning',
+      titulo: `${pendentes.length} abastecimentos sem NF · ${fmtLitros(somar(pendentes, 'litros'))}`,
+      mensagem: `Mais antigo há ${maisAntigo} dias.`,
+      acoes: [{ texto: 'Vincular NF', icone: 'documento', variante: 'primary', apenasEdicao: true, onClick: () => abrirVincularNf() }],
+    }));
+  }
+  divergentes.forEach((r) => itens.push(criarAlerta({
+    tipo: 'warning',
+    titulo: `NF ${r.numero}: ${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`,
+    mensagem: `NF ${fmtLitros(r.litrosNf)} · vinculados ${fmtLitros(r.litrosLancados)}`,
+    acoes: [{ texto: 'Editar NF', icone: 'editar', apenasEdicao: true, onClick: () => abrirModalEditarNf(r.ref) }],
+  })));
+  if (semUso.length) {
+    itens.push(criarAlerta({
+      tipo: 'info',
+      titulo: `${semUso.length} equipamentos ativos sem abastecer há 14 dias`,
+      mensagem: semUso.slice(0, 4).map((m) => m.codigo).join(' · ') + (semUso.length > 4 ? ` · +${semUso.length - 4}` : ''),
+      acoes: [{ texto: 'Ver equipamentos', icone: 'caixa', onClick: () => { abaAtiva = 'equipamentos'; atualizarPagina(); } }],
+    }));
+  }
+  if (!itens.length) itens.push(criarAlerta({ tipo: 'success', titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF e litros conferidos.' }));
+  return criarPainel({
+    titulo: 'Pendências', icone: 'alerta',
+    tag: (pendentes.length || divergentes.length) ? `${(pendentes.length ? 1 : 0) + divergentes.length} a resolver` : 'em dia',
+    conteudo: h('div', { class: 'ctc-stack' }, itens),
+  }).elemento;
+}
+
+function paginaControle() {
+  const indicadores = indicadoresControle();
+  const visaoGeral = h('div', { class: 'ctc-grid ctc-grid--2' }, painelPendencias(), painelPorEquipamento());
 
   const abas = criarAbas({
     ativa: abaAtiva,
@@ -7376,7 +7487,8 @@ function paginaControle() {
   return [
     alertaFicticio(),
     indicadores,
-    criarPainel({ titulo: 'Controle de combustível', icone: 'tabela', conteudo: abas.elemento }).elemento,
+    visaoGeral,
+    criarPainel({ titulo: 'Lançamentos', icone: 'tabela', conteudo: abas.elemento }).elemento,
   ];
 }
 
@@ -8135,7 +8247,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" saiu do cabecalho: abre o painel (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v1.2.1 · CTC App Standard v1.8',
+      rodape: 'Controle de Combustível v1.3.0 · CTC App Standard v1.8',
     },
     paginas: {
       controle: {
@@ -8181,7 +8293,7 @@ const telaEntrada = criarTelaEntrada({
   /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
   criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
   textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios.',
-  rodape: 'Controle de Óleo Diesel v1.2.1 — acesso pelo login do Portal KZ (ou pela base importada).',
+  rodape: 'Controle de Óleo Diesel v1.3.0 — acesso pelo login do Portal KZ (ou pela base importada).',
   onEntrar: abrirAplicativo,
 });
 telaEntrada.mostrar();
