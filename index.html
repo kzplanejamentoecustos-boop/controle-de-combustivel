@@ -8,7 +8,10 @@
 <style>
 /* =============================================================================
    CTC App Standard — Design System corporativo
-   Versao: 1.7.0
+   Versao: 1.8.0
+   1.8.0 — tela de entrada no formato do Controle de Custos Rev86: botao Ajuda no canto,
+           opcoes do Importar maiores, "Comecar do zero", bloco "PORTAL KZ" embaixo e
+           rodape sem linha (secao 21).
    1.7.0 — fluxo de abertura do Grupo CSD: janela Privacidade e Termos de Uso,
            faixa "Conectado pelo Portal KZ" e links Privacidade / Termos na entrada (secao 20).
    1.6.0 —interruptor (liga / desliga) padrao: trilho fino e bolinha maior,
@@ -2273,6 +2276,31 @@ img { max-width: 100%; display: block; }
 .ctc-entrada__links button:hover, .ctc-entrada__links button:focus-visible { color: #1e3a5f; text-decoration: underline; }
 .ctc-entrada-acoes--uma { grid-template-columns: 1fr; }
 
+/* =============================================================================
+   21. TELA DE ENTRADA NO FORMATO DO CONTROLE DE CUSTOS REV86 (v1.8.0)
+   Botao Ajuda no canto, opcoes do Importar maiores, "Comecar do zero",
+   bloco "PORTAL KZ" embaixo do Entrar e rodape sem linha.
+   ========================================================================== */
+.ctc-landing__card { position: relative; }
+.ctc-landing__ajuda { position: absolute; top: 14px; right: 14px; }
+.ctc-landing__card > .ctc-landing__ajuda + .ctc-landing__brand { margin-top: 0; }
+.ctc-entrada-acao--mini { padding: 14px 10px; }
+.ctc-entrada-acao--mini .ctc-entrada-acao__ico { width: 56px; height: 56px; border-radius: 14px; }
+.ctc-entrada-acao--mini .ctc-entrada-acao__ico svg { width: 32px; height: 32px; stroke-width: 1.8; }
+.ctc-entrada-acao--mini .ctc-entrada-acao__sub { font-size: 11px; }
+.ctc-entrada__comecar { text-align: center; }
+.ctc-landing__card > .ctc-entrada__comecar { margin-top: 10px; }
+.ctc-entrada__link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #64748b; }
+.ctc-entrada__link:hover, .ctc-entrada__link:focus-visible { color: #1e293b; }
+.ctc-entrada__bloco-portal[hidden] { display: none; }
+.ctc-entrada__bloco-portal .ctc-entrada-rotulo { margin: 20px 0 12px; text-align: left; }
+.ctc-entrada__bloco-portal .ctc-entrada__portal { margin: 0; }
+.ctc-entrada__portal--conferindo { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+.ctc-entrada__portal--conferindo .ctc-entrada__portal-ico { color: #b45309; }
+.ctc-entrada__links { border-top: 0; padding-top: 0; margin-top: 16px; }
+.ctc-entrada__links .ctc-entrada__links-ico svg { vertical-align: -2px; margin-right: 4px; }
+.ctc-landing__card > .ctc-landing__footer { margin-top: 4px; }
+
 </style>
 </head>
 <body>
@@ -3722,7 +3750,7 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
 /* ===== compartilhado/componentes.js ===== */
 /* =============================================================================
    CTC App Standard — componentes.js
-   Versao: 1.9.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
+   Versao: 1.10.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
                   painel do controlador; 1.2.0: menu em botao, padrao;
                   1.3.0: logo por imagem, editor de cabecalho, salvar em versoes
                   com nova confirmacao de login, senha visivel para o administrador;
@@ -3745,7 +3773,13 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
                          criarTelaEntrada({ portal, onSairPortal, privacidade, etapasCarregamento }):
                          faixa "Conectado pelo Portal KZ", perfis liberados pelo papel do Portal
                          (sem senha local), links Privacidade / Termos de Uso no rodape e etapas
-                         do carregamento proprias do controle; abrirPainelControlador({ portal }))
+                         do carregamento proprias do controle; abrirPainelControlador({ portal });
+                  1.10.0: tela de entrada no formato do Controle de Custos Rev86: botao Ajuda no
+                         canto do cartao (onAjuda), icone novo do Importar (bandeja + seta, duas
+                         tonalidades), opcoes Versao na nuvem / Arquivo JSON com icones proprios,
+                         link "Comecar do zero" sob o Entrar, bloco "PORTAL KZ" embaixo (conferindo /
+                         conectado) e rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso"
+                         (onTutorial). Icones novos: importar, nuvem-baixar, arquivo-json, livro, seta-direita)
    Modulo ES. Requer: design-system.css (estilos) e funcionalidades.js (logica).
 
    CONVENCAO DE RETORNO
@@ -3863,6 +3897,12 @@ const ICONES = {
   copiar: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4.5 16V5a1 1 0 0 1 1-1h11"/>',
   globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   retornar: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  /* v1.10.0: tela de entrada no formato do Controle de Custos Rev86 */
+  importar: '<defs><mask id="ctc-ico-importar-m" maskUnits="userSpaceOnUse" x="-2" y="-2" width="20" height="20"><rect x="-2" y="-2" width="20" height="20" fill="#fff" stroke="none"/><path d="M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z" fill="#000" stroke="#000" stroke-width="1.846" stroke-linejoin="round"/></mask></defs><g stroke="none" transform="scale(1.5) translate(8 8) scale(1.083) translate(-8 -8)"><g mask="url(#ctc-ico-importar-m)"><path d="M2 10.1C2 8.614 2 7.672 2.586 7.086C3.172 6.5 4.114 6.5 5.6 6.5L10.4 6.5C11.886 6.5 12.828 6.5 13.414 7.086C14 7.672 14 8.614 14 10.1L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z" fill="currentColor" fill-opacity=".4"/></g><path d="M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z" fill="currentColor"/></g>',
+  'nuvem-baixar': '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9H7z"/><path d="M12 10.5v6"/><path d="M9.5 14l2.5 2.5 2.5-2.5"/>',
+  'arquivo-json': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 12.5c-1 0-1.3.6-1.3 1.3v.5c0 .5-.3.9-.9.9.6 0 .9.4.9.9v.5c0 .7.3 1.3 1.3 1.3"/><path d="M14 12.5c1 0 1.3.6 1.3 1.3v.5c0 .5.3.9.9.9-.6 0-.9.4-.9.9v.5c0 .7-.3 1.3-1.3 1.3"/>',
+  livro: '<path d="M2.5 5.5c3-1.5 6.5-1.5 9.5.5v14c-3-2-6.5-2-9.5-.5z"/><path d="M21.5 5.5c-3-1.5-6.5-1.5-9.5.5v14c3-2 6.5-2 9.5-.5z"/>',
+  'seta-direita': '<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>',
 };
 
 /** Cria um icone SVG do conjunto ICONES. Aceita tambem um Node pronto (devolve o proprio). */
@@ -5576,16 +5616,25 @@ function descreverBase(base, nomeArquivo) {
  * ficam no seletor (leitor -> Visualizador; editor -> + Controlador; admin -> todos) e nenhum
  * perfil pede senha local. Iniciar controle fica so para o admin do Portal.
  * })
+ *   // v1.10.0 (formato do Controle de Custos Rev86):
+ *   onAjuda,                          // botao "Ajuda" no canto do cartao
+ *   onTutorial,                       // link "Tutorial (passo a passo)" no rodape
+ *   comecarDoZero: true,              // link "Comecar do zero": base em branco como Controlador
+ * O bloco "PORTAL KZ" fica embaixo do Entrar: definirPortal('conferindo') mostra
+ * "Conferindo seu login do Portal KZ..." e definirPortal({...}) mostra quem esta conectado.
  * Retorna { elemento, mostrar(alvo), remover, obterBase, definirBase(base, nomeArquivo), definirPortal(portal) }.
  * A base carregada continua na tela ao voltar do aplicativo; so sai pelo link "Remover base carregada".
  */
 function criarTelaEntrada({
-  logo, titulo = 'Aplicativo', subtitulo = 'Escolha como deseja acessar', formato,
+  logo, titulo = 'Aplicativo', subtitulo = 'Escolha como deseja acessar este arquivo', formato,
   prefixoArquivo, administrador = {}, baseInicial = null,
   textoBaseInicial = 'Nenhuma base importada.', rodape, onEntrar, armazenamento, criarBaseNova,
   portal = null, onSairPortal, privacidade = null, etapasCarregamento = {},
+  onAjuda, onTutorial, comecarDoZero = true,
 } = {}) {
-  let acessoPortal = portal;
+  /* v1.10.0: 'conferindo' = login do Portal ainda sendo conferido (bloco azul, sem perfis liberados) */
+  let portalConferindo = portal === 'conferindo';
+  let acessoPortal = portalConferindo ? null : portal;
   const perfisLiberados = () => (acessoPortal ? (PERFIS_POR_PAPEL[acessoPortal.papel] || []) : ['visualizador', 'controlador', 'administrador']);
   const usuarioPortal = () => ({ login: acessoPortal.email, nome: acessoPortal.nome || acessoPortal.email });
   let base = baseInicial ? validarBase(JSON.parse(JSON.stringify(baseInicial)), { formato }).base : null;
@@ -6004,6 +6053,36 @@ function criarTelaEntrada({
     entrar('administrador', acessoPortal ? usuarioPortal() : { login: 'administrador', nome: 'Administrador' });
   }
 
+  /* ---- v1.10.0: Comecar do zero: base em branco, entrando como Controlador ---- */
+  async function comecarDoZeroControlador() {
+    if (importada || pendenteExportar) {
+      const ok = await confirmar({
+        titulo: 'Começar do zero?',
+        mensagem: 'A base carregada sai da tela inicial (o arquivo ou a versão na nuvem não são alterados). Os dados novos só ficam gravados quando você salvar.',
+        textoConfirmar: 'Começar do zero',
+      });
+      if (!ok) return;
+    }
+    if (acessoPortal) {
+      if (!perfisLiberados().includes('controlador')) { toast.aviso('Sem permissão', 'Seu acesso no Portal KZ não libera o perfil Controlador. Fale com o gestor da obra.'); return; }
+    } else {
+      const senha = await solicitarSenhaAdministrador({
+        administrador,
+        titulo: 'Começar do zero',
+        mensagem: 'Informe a senha do administrador para entrar como Controlador numa base em branco.',
+        textoConfirmar: 'Começar do zero',
+      });
+      if (!senha) return;
+    }
+    const nova = typeof criarBaseNova === 'function' ? criarBaseNova() : criarBaseVazia(formato);
+    base = validarBase({ ...nova, formato }, { formato }).base;
+    nomeArquivo = 'Novo controle (ainda não salvo)';
+    importada = true;
+    pendenteExportar = false;
+    atualizarStatus();
+    entrar('controlador', acessoPortal ? usuarioPortal() : { login: 'controlador', nome: 'Controlador' });
+  }
+
   /* v1.8.0: Importar e Iniciar controle em cartoes lado a lado; perfil em botao segmentado + Entrar */
   const cartaoEntrada = ({ icone, cor, titulo: t, sub, onClick, mini = false, dica }) => h('button', {
     type: 'button', class: classes('ctc-entrada-acao', `ctc-entrada-acao--${cor}`, mini && 'ctc-entrada-acao--mini'), title: dica || t, onClick,
@@ -6013,10 +6092,10 @@ function criarTelaEntrada({
   h('span', { class: 'ctc-entrada-acao__sub' }, sub));
 
   const opcoesImportar = h('div', { class: 'ctc-entrada-opcoes', hidden: true },
-    cartaoEntrada({ icone: 'upload', cor: 'ambar', titulo: 'Arquivo JSON', sub: 'Do computador', mini: true, onClick: () => entrada.click() }),
-    armazenamento ? cartaoEntrada({ icone: 'documento', cor: 'azul', titulo: 'Versão na nuvem', sub: 'Abrir uma versão salva', mini: true, onClick: abrirVersaoSalva }) : null);
+    armazenamento ? cartaoEntrada({ icone: 'nuvem-baixar', cor: 'azul', titulo: 'Versão na nuvem', sub: 'Abrir uma versão salva', mini: true, onClick: abrirVersaoSalva }) : null,
+    cartaoEntrada({ icone: 'arquivo-json', cor: 'ambar', titulo: 'Arquivo JSON', sub: 'Abrir um arquivo do computador', mini: true, onClick: () => entrada.click() }));
   const botaoImportar = cartaoEntrada({
-    icone: 'upload', cor: 'marinho', titulo: 'Importar', sub: armazenamento ? 'Nuvem ou arquivo JSON' : 'Arquivo JSON',
+    icone: 'importar', cor: 'marinho', titulo: 'Importar', sub: armazenamento ? 'Versão na nuvem ou arquivo JSON' : 'Arquivo JSON',
     dica: 'Importar a base de dados',
     onClick: () => {
       const abrir = opcoesImportar.hidden;
@@ -6048,10 +6127,23 @@ function criarTelaEntrada({
 
   const acoesEntrada = h('div', { class: 'ctc-entrada-acoes' }, botaoImportar, botaoIniciar);
 
-  /* v1.9.0: faixa de quem entrou pelo Portal KZ */
-  const elPortal = h('div', { class: 'ctc-entrada__portal', role: 'status', hidden: true });
+  /* v1.10.0: bloco "PORTAL KZ" embaixo do Entrar (conferindo / conectado) */
+  const elPortal = h('div', { class: 'ctc-entrada__portal', role: 'status' });
+  const blocoPortal = h('div', { class: 'ctc-entrada__bloco-portal', hidden: true },
+    h('div', { class: 'ctc-landing__section-title ctc-entrada-rotulo' }, 'PORTAL KZ'),
+    elPortal);
+  const linkComecar = comecarDoZero ? h('div', { class: 'ctc-entrada__comecar' },
+    h('button', { type: 'button', class: 'ctc-entrada__link', title: 'Entrar como Controlador sem importar dados', onClick: comecarDoZeroControlador },
+      'Começar do zero', criarIcone('seta-direita', 14))) : null;
   function atualizarPortal() {
-    elPortal.hidden = !acessoPortal;
+    blocoPortal.hidden = !acessoPortal && !portalConferindo;
+    elPortal.classList.toggle('ctc-entrada__portal--conferindo', portalConferindo && !acessoPortal);
+    if (portalConferindo && !acessoPortal) {
+      elPortal.replaceChildren(
+        h('span', { class: 'ctc-entrada__portal-ico', 'aria-hidden': 'true' }, criarIcone('historico', 18)),
+        h('span', { class: 'ctc-entrada__portal-txt' }, 'Conferindo seu login do Portal KZ…'));
+    }
+    if (linkComecar) linkComecar.classList.toggle('ctc-hidden', Boolean(acessoPortal) && !perfisLiberados().includes('controlador'));
     if (acessoPortal) {
       elPortal.replaceChildren();
       anexarFilhos(elPortal, [
@@ -6073,19 +6165,27 @@ function criarTelaEntrada({
     montarSeletorPerfil();
   }
 
-  /* v1.9.0: Privacidade e Termos de Uso sempre a um clique, no rodape */
-  const linksPrivacidade = privacidade ? h('div', { class: 'ctc-entrada__links' },
-    h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 0 }) }, 'Privacidade'),
-    ' · ',
-    h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 1 }) }, 'Termos de Uso')) : null;
+  /* v1.10.0: rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso" */
+  const itensRodape = [
+    typeof onTutorial === 'function' ? h('button', { type: 'button', class: 'ctc-entrada__links-ico', onClick: onTutorial }, criarIcone('livro', 13), 'Tutorial (passo a passo)') : null,
+    privacidade ? h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 0 }) }, 'Privacidade') : null,
+    privacidade ? h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 1 }) }, 'Termos de Uso') : null,
+  ].filter(Boolean);
+  const linksPrivacidade = itensRodape.length
+    ? h('div', { class: 'ctc-entrada__links' }, itensRodape.flatMap((item, i) => (i ? [' · ', item] : [item])))
+    : null;
+  const botaoAjudaEntrada = typeof onAjuda === 'function'
+    ? criarBotao({ texto: 'Ajuda', icone: 'info', variante: 'outline', tamanho: 'sm', titulo: 'Ajuda', onClick: onAjuda })
+    : null;
+  if (botaoAjudaEntrada) botaoAjudaEntrada.classList.add('ctc-landing__ajuda');
 
   const elemento = h('div', { class: 'ctc-landing' },
     h('div', { class: 'ctc-landing__card' },
+      botaoAjudaEntrada,
       h('div', { class: 'ctc-landing__brand' },
         elLogoEntrada,
         elTituloEntrada,
         h('p', { class: 'ctc-landing__subtitle' }, subtitulo)),
-      elPortal,
       acoesEntrada,
       opcoesImportar,
       status,
@@ -6094,6 +6194,8 @@ function criarTelaEntrada({
       h('div', { class: 'ctc-landing__section-title ctc-entrada-rotulo' }, 'ACESSAR COMO'),
       caixaPerfis,
       criarBotao({ texto: 'Entrar', variante: 'primary', tamanho: 'lg', bloco: true, onClick: () => ENTRAR_POR_PERFIL[seletorPerfil.obterValor()]() }),
+      linkComecar,
+      blocoPortal,
       linksPrivacidade,
       rodape ? h('div', { class: 'ctc-landing__footer' }, rodape) : null));
 
@@ -6116,7 +6218,11 @@ function criarTelaEntrada({
       return true;
     },
     /** v1.9.0: troca quem esta conectado pelo Portal (null = sem Portal). */
-    definirPortal: (novo) => { acessoPortal = novo || null; atualizarPortal(); },
+    definirPortal: (novo) => {
+      portalConferindo = novo === 'conferindo';
+      acessoPortal = portalConferindo ? null : (novo || null);
+      atualizarPortal();
+    },
   };
 }
 
@@ -7589,13 +7695,16 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 2.0.0 (CTC App Standard v1.10.0: fluxo de abertura do Grupo CSD — login do
-          Portal KZ -> Privacidade e Termos de Uso -> tela de entrada -> carregamento
-          -> boas-vindas; nome unico "Controle de Combustível"; visual so do padrao)
+   Versao: 2.1.0 (CTC App Standard v1.11.1: tela de entrada no formato Rev86 — Ajuda no
+          canto, Importar com icone novo, "Comecar do zero", bloco PORTAL KZ embaixo,
+          rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso")
+   2.0.0 (CTC App Standard v1.10.0: login do Portal KZ -> tela de entrada -> Privacidade e
+          Termos ao clicar em Entrar -> carregamento -> boas-vindas; nome unico
+          "Controle de Combustível"; visual so do padrao)
    1.5.0 (indicador vermelho calmo, abas com icone, grafico com resumo, uma acao principal)
    1.3.0 (painel gerencial: KPIs com comparacao, Pendencias com acao, litros por equipamento)
    1.2.1 (tela unica; Vincular NF com valor total; aba Relatorios no Controlador)
-   Feito a partir do CTC App Base (CTC App Standard v1.10.0).
+   Feito a partir do CTC App Base (CTC App Standard v1.11.1).
 
    FLUXO
    1. Almoxarifado lanca cada abastecimento: data, maquina, litros (horimetro e
@@ -7623,7 +7732,7 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
    07. Relatorio por NF (Excel e impressao)
    08. Equipamentos
    09. Montagem do aplicativo (base da obra, menu, paginas, boas-vindas)
-   10. Abertura: Portal KZ -> tela de entrada -> Privacidade e Termos (ao Entrar)
+   10. Abertura: Portal KZ -> tela de entrada -> (Entrar) Privacidade e Termos -> aplicativo
    ========================================================================== */
 
 
@@ -8898,6 +9007,26 @@ function abrirAjuda() {
   }).abrir();
 }
 
+/** Tutorial (passo a passo) da tela de entrada: so explica, nao altera nada. */
+function abrirTutorial() {
+  const passos = [
+    ['Entrar', 'Entre com o e-mail e a senha do Portal KZ. Escolha o perfil liberado para você e clique em Entrar; aceite o Aviso de Privacidade e os Termos de Uso.'],
+    ['Base da obra', 'Para os dados reais, clique em Importar > Versão na nuvem e abra "Base da obra" (ou, já dentro do controle, clique em Atualizar). Sem importar, abre a base de demonstração.'],
+    ['Começar do zero', 'Abre uma base em branco como Controlador, para a primeira vez na obra.'],
+    ['Equipamentos', 'Cadastre os equipamentos da obra (código, descrição e tipo) em "Cadastrar equipamento".'],
+    ['Abastecimentos', 'A cada abastecimento, use "Lançar abastecimento": data, equipamento e litros (horímetro/km e observação são opcionais).'],
+    ['Notas fiscais', 'Quando chegar a NF, use "Vincular NF": dados da nota e, embaixo, ligue os abastecimentos que entram nela.'],
+    ['Relatório', 'Controlador > aba Relatórios: escolha a NF e extraia o Excel (ou imprima / salve em PDF).'],
+    ['Salvar', 'Clique em "Salvar na obra" para gravar para toda a equipe.'],
+  ];
+  criarModal({
+    titulo: 'Tutorial (passo a passo)',
+    destruirAoFechar: true,
+    conteudo: h('ol', { class: 'ctc-stack' }, passos.map(([t, txt]) => h('li', {}, h('strong', {}, `${t}: `), txt))),
+    acoes: [{ texto: 'Fechar', variante: 'primary' }],
+  }).abrir();
+}
+
 const MARCA = { logo: 'CTC', titulo: 'Controle de Combustível' };
 
 function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
@@ -8993,7 +9122,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v2.0.0 · CTC App Standard v1.10',
+      rodape: 'Controle de Combustível v2.1.0 · CTC App Standard v1.11',
     },
     paginas: {
       controle: {
@@ -9028,11 +9157,10 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
 }
 
 /* =============================================================================
-   10. ABERTURA: PORTAL KZ -> TELA DE ENTRADA -> PRIVACIDADE E TERMOS (ao clicar em Entrar)
-   Fluxo de abertura do Grupo CSD (padrao v1.9.0), com uma mudanca pedida para este controle
-   (v2.0.0): a janela de Privacidade e Termos aparece DEPOIS de clicar em Entrar (ou Iniciar
-   controle), e nao antes da tela de entrada. Cancelar volta para a tela de entrada.
-   Depois do aceite: boas-vindas (secao 09).
+   10. ABERTURA: PORTAL KZ -> TELA DE ENTRADA -> (ENTRAR) PRIVACIDADE E TERMOS -> APLICATIVO
+   Fluxo de abertura do Grupo CSD (padrao v1.11.1). Nao remova nem mude a ordem.
+   A Privacidade aparece ao clicar em Entrar / Iniciar controle / Comecar do zero;
+   Cancelar volta para a tela de entrada. Depois do aceite: boas-vindas (secao 09).
    ========================================================================== */
 
 let telaEntrada = null;
@@ -9063,7 +9191,7 @@ function mostrarEntrada() {
     telaEntrada = criarTelaEntrada({
       logo: MARCA.logo,
       titulo: MARCA.titulo,
-      subtitulo: 'Escolha como deseja acessar',
+      subtitulo: 'Escolha como deseja acessar este arquivo',
       formato: FORMATO_BASE,
       prefixoArquivo: PREFIXO_ARQUIVO,
       administrador: ADMINISTRADOR,
@@ -9072,12 +9200,14 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v2.0.0 — acesso liberado pelo Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v2.1.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
       etapasCarregamento: ETAPAS_CARREGAMENTO_APP,
-      onEntrar: pedirAceiteEEntrar,
+      onAjuda: abrirAjuda,
+      onTutorial: abrirTutorial,
+      onEntrar: entrarComAceite,
     });
   } else {
     telaEntrada.definirPortal(acessoPortal);
@@ -9085,14 +9215,11 @@ function mostrarEntrada() {
   telaEntrada.mostrar();
 }
 
-/** 3. Aviso de Privacidade e Termos de Uso: aceite a cada entrada, depois de clicar em Entrar. */
-function pedirAceiteEEntrar(entrada) {
+/** 2. Aviso de Privacidade e Termos de Uso: aparece ao clicar em Entrar (uma vez por abertura do controle). */
+function entrarComAceite(entrada) {
   exigirAceitePrivacidade({
     ...PRIVACIDADE,
-    onCancelar: () => {
-      telaEntrada.mostrar();
-      toast.aviso('Aceite necessário', 'Para usar este controle é preciso ler e aceitar o Aviso de Privacidade e os Termos de Uso.');
-    },
+    onCancelar: () => { if (telaEntrada) telaEntrada.mostrar(); toast.aviso('Aceite necessário', 'Para entrar é preciso ler e aceitar o Aviso de Privacidade e os Termos de Uso.'); },
   }, () => abrirAplicativo(entrada));
 }
 
