@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Controle de Óleo Diesel</title>
+<title>Controle de Combustível</title>
 <!-- ARQUIVO GERADO por ferramentas/gerar-arquivo-unico.py. Nao edite: altere os arquivos de origem e gere de novo. -->
 <style>
 /* =============================================================================
    CTC App Standard — Design System corporativo
-   Versao: 1.6.0
-   1.6.0 — interruptor (liga / desliga) padrao: trilho fino e bolinha maior,
+   Versao: 1.7.0
+   1.7.0 — fluxo de abertura do Grupo CSD: janela Privacidade e Termos de Uso,
+           faixa "Conectado pelo Portal KZ" e links Privacidade / Termos na entrada (secao 20).
+   1.6.0 —interruptor (liga / desliga) padrao: trilho fino e bolinha maior,
            cinza desligado e verde ligado; linha com texto e interruptor.
            Tela de entrada em cartoes (Importar / Iniciar controle) e perfil segmentado.
            Botoes "E Marinho" (principal azul com icone amarelo; secundario claro com icone azul),
@@ -2230,6 +2232,47 @@ img { max-width: 100%; display: block; }
   .ctc-table thead th { position: static; }
 }
 
+/* =============================================================================
+   20. FLUXO DE ABERTURA (v1.7.0): PRIVACIDADE E TERMOS DE USO, FAIXA DO PORTAL KZ
+   Modelo do Controle de Custos Rev80 (mesmo visual do Controle de Execucao em Campo).
+   ========================================================================== */
+/* Janela Privacidade e Termos de Uso */
+.ctc-pv { font-size: 13px; color: #334155; line-height: 1.6; }
+.ctc-pv h4 { font-size: 13.5px; color: #0f172a; margin: 14px 0 4px; }
+.ctc-pv p { margin: 0 0 6px; }
+.ctc-pv ul { margin: 0 0 6px 18px; padding: 0; }
+.ctc-pv__titulo { display: inline-flex; align-items: center; gap: 8px; }
+.ctc-pv__titulo svg { color: #2563eb; flex: none; }
+.ctc-pv__texto { max-height: 52vh; overflow: auto; padding-right: 4px; }
+.ctc-pv__pre { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.ctc-pv__aviso { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #92400e; }
+.ctc-pv__abas { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(118,118,128,.14); margin-bottom: 8px; }
+.ctc-pv__aba { all: unset; cursor: pointer; padding: 6px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #334155; }
+.ctc-pv__aba.is-active { background: #fff; color: #0f172a; box-shadow: 0 1px 4px rgba(15,23,42,.18); }
+.ctc-pv__aba:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.ctc-pv__aceite { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+.ctc-pv__flag { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13.5px; color: #0f172a; padding: 10px 12px; border-radius: 12px;
+  background: #f8fafc; border: 1.5px solid #e2e8f0; transition: border-color .2s, background .2s; }
+.ctc-pv__flag:has(input:checked) { border-color: #34c759; background: #f0fdf4; }
+.ctc-pv__flag input { width: 18px; height: 18px; margin-top: 1px; accent-color: #34c759; cursor: pointer; flex: 0 0 18px; }
+.ctc-pv--aceite .ctc-modal__close { display: none; }
+
+/* Faixa "Conectado pelo Portal KZ" na tela de entrada */
+.ctc-entrada__portal { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 12px; border-radius: 10px;
+  background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 12.5px; line-height: 1.5; color: #166534; text-align: left; }
+.ctc-entrada__portal[hidden] { display: none; }
+.ctc-entrada__portal-ico { flex: none; display: inline-flex; color: #16a34a; }
+.ctc-entrada__portal-txt { flex: 1; }
+.ctc-entrada__portal-btn { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 12px;
+  font-weight: 600; color: #1e293b; cursor: pointer; }
+.ctc-entrada__portal-btn:hover { border-color: #1e3a5f; }
+
+/* Links "Privacidade · Termos de Uso" no rodape da tela de entrada */
+.ctc-entrada__links { text-align: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 11.5px; color: #cbd5e1; }
+.ctc-entrada__links button { all: unset; cursor: pointer; color: #64748b; font-size: 11.5px; }
+.ctc-entrada__links button:hover, .ctc-entrada__links button:focus-visible { color: #1e3a5f; text-decoration: underline; }
+.ctc-entrada-acoes--uma { grid-template-columns: 1fr; }
+
 </style>
 </head>
 <body>
@@ -3679,7 +3722,7 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
 /* ===== compartilhado/componentes.js ===== */
 /* =============================================================================
    CTC App Standard — componentes.js
-   Versao: 1.8.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
+   Versao: 1.9.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
                   painel do controlador; 1.2.0: menu em botao, padrao;
                   1.3.0: logo por imagem, editor de cabecalho, salvar em versoes
                   com nova confirmacao de login, senha visivel para o administrador;
@@ -3696,7 +3739,13 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
                          tela de entrada com Importar e Iniciar controle em cartoes lado a lado,
                          perfil em botao segmentado (padrao Visualizador) e botao Entrar;
                          icones desenhados (mapa, camadas, relatorio, excel...) no lugar dos emojis,
-                         criarBotoesFlutuantes() e "Sair/Trocar" com o icone retornar)
+                         criarBotoesFlutuantes() e "Sair/Trocar" com o icone retornar;
+                  1.9.0: fluxo de abertura do Grupo CSD: abrirPrivacidade() e
+                         exigirAceitePrivacidade() (Aviso de Privacidade e Termos de Uso);
+                         criarTelaEntrada({ portal, onSairPortal, privacidade, etapasCarregamento }):
+                         faixa "Conectado pelo Portal KZ", perfis liberados pelo papel do Portal
+                         (sem senha local), links Privacidade / Termos de Uso no rodape e etapas
+                         do carregamento proprias do controle; abrirPainelControlador({ portal }))
    Modulo ES. Requer: design-system.css (estilos) e funcionalidades.js (logica).
 
    CONVENCAO DE RETORNO
@@ -3709,7 +3758,7 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
        criarSegmentado, criarAbas, criarFormulario, criarModal, criarTelaEntrada,
        criarLinhaInterruptor, criarBotoesFlutuantes
    - Acoes: abrirPainelControlador, confirmar, solicitarValor, solicitarCredenciais, solicitarSenhaAdministrador,
-            abrirListaVersoes, abrirEditorCabecalho
+            abrirListaVersoes, abrirEditorCabecalho, abrirPrivacidade, exigirAceitePrivacidade
 
    Valores de variante seguem os modificadores do CSS:
      botao:    primary | secondary | outline | ghost | success | danger | warning | danger-soft
@@ -5489,6 +5538,13 @@ function ligarLoginASenha(formulario) {
   return () => { if (lista.value) formulario.campo('senha').focus(); };
 }
 const ROTULO_PERFIL = { administrador: 'Administrador', controlador: 'Controlador', visualizador: 'Visualizador' };
+/** v1.9.0: papel no Portal KZ -> perfis liberados no controle. */
+const PERFIS_POR_PAPEL = {
+  leitor: ['visualizador'],
+  editor: ['visualizador', 'controlador'],
+  admin: ['visualizador', 'controlador', 'administrador'],
+};
+const ROTULO_PAPEL_PORTAL = { leitor: 'Leitor', editor: 'Editor', admin: 'Admin' };
 
 function descreverBase(base, nomeArquivo) {
   const n = base.controladores.length;
@@ -5511,15 +5567,27 @@ function descreverBase(base, nomeArquivo) {
  * o perfil e escolhido no botao segmentado (Visualizador marcado) e o botao Entrar abre o perfil escolhido.
  *   rodape,
  *   onEntrar({ perfil, usuario, base, nomeArquivo })
+ *   // v1.9.0 (fluxo de abertura do Grupo CSD):
+ *   portal: { nome, email, papel: 'leitor'|'editor'|'admin', obra },   // quem entrou pelo Portal KZ
+ *   onSairPortal,                     // botao "Sair" da faixa do Portal
+ *   privacidade: { finalidade, dadosPessoais, natureza },   // links Privacidade / Termos de Uso no rodape
+ *   etapasCarregamento: { json: [...], nuvem: [...] },     // etapas proprias do controle no carregamento
+ * Com portal: a faixa verde "Conectado pelo Portal KZ" aparece, so os perfis liberados pelo papel
+ * ficam no seletor (leitor -> Visualizador; editor -> + Controlador; admin -> todos) e nenhum
+ * perfil pede senha local. Iniciar controle fica so para o admin do Portal.
  * })
- * Retorna { elemento, mostrar(alvo), remover, obterBase, definirBase(base, nomeArquivo) }.
+ * Retorna { elemento, mostrar(alvo), remover, obterBase, definirBase(base, nomeArquivo), definirPortal(portal) }.
  * A base carregada continua na tela ao voltar do aplicativo; so sai pelo link "Remover base carregada".
  */
 function criarTelaEntrada({
   logo, titulo = 'Aplicativo', subtitulo = 'Escolha como deseja acessar', formato,
   prefixoArquivo, administrador = {}, baseInicial = null,
   textoBaseInicial = 'Nenhuma base importada.', rodape, onEntrar, armazenamento, criarBaseNova,
+  portal = null, onSairPortal, privacidade = null, etapasCarregamento = {},
 } = {}) {
+  let acessoPortal = portal;
+  const perfisLiberados = () => (acessoPortal ? (PERFIS_POR_PAPEL[acessoPortal.papel] || []) : ['visualizador', 'controlador', 'administrador']);
+  const usuarioPortal = () => ({ login: acessoPortal.email, nome: acessoPortal.nome || acessoPortal.email });
   let base = baseInicial ? validarBase(JSON.parse(JSON.stringify(baseInicial)), { formato }).base : null;
   let nomeArquivo = null;
   let importada = false;
@@ -5587,7 +5655,7 @@ function criarTelaEntrada({
       textoAcao: 'Abrir',
       onEscolher: async (versao) => {
         if (!(await podeSubstituirBase())) return false;
-        const car = mostrarCarregamento('nuvem', versao.nome, { logo: logoDaEntrada() });
+        const car = mostrarCarregamento('nuvem', versao.nome, { logo: logoDaEntrada(), etapas: etapasCarregamento.nuvem });
         let registro;
         try {
           registro = await armazenamento.abrir(versao.id);
@@ -5619,7 +5687,7 @@ function criarTelaEntrada({
     entrada.value = '';
     if (!arquivo) return;
     if (!(await podeSubstituirBase())) return;
-    const car = mostrarCarregamento('json', arquivo.name, { logo: logoDaEntrada() });
+    const car = mostrarCarregamento('json', arquivo.name, { logo: logoDaEntrada(), etapas: etapasCarregamento.json });
     try {
       const resultado = validarBase(await lerArquivoJSON(arquivo), { formato });
       if (!resultado.valida) {
@@ -5662,6 +5730,8 @@ function criarTelaEntrada({
   /* ---- Controlador ---- */
   function entrarControlador() {
     if (!exigirBase()) return;
+    // v1.9.0: quem entrou pelo Portal ja foi conferido la (papel editor ou admin): sem senha local
+    if (acessoPortal) { entrar('controlador', usuarioPortal()); return; }
     if (!base.controladores.length) {
       criarModal({
         titulo: 'Nenhum controlador cadastrado',
@@ -5897,6 +5967,8 @@ function criarTelaEntrada({
   }
 
   async function entrarAdministrador() {
+    // v1.9.0: admin do Portal entra direto com perfil administrador (os acessos sao geridos no Portal)
+    if (acessoPortal) { if (exigirBase()) entrar('administrador', usuarioPortal()); return; }
     const senha = await solicitarSenhaAdministrador({ administrador, titulo: 'Acesso do Administrador', textoConfirmar: 'Entrar' });
     if (senha) abrirAdministracao(senha);
   }
@@ -5911,13 +5983,17 @@ function criarTelaEntrada({
       });
       if (!ok) return;
     }
-    const senha = await solicitarSenhaAdministrador({
-      administrador,
-      titulo: 'Iniciar controle',
-      mensagem: 'Informe a senha do administrador para criar uma base em branco.',
-      textoConfirmar: 'Criar base em branco',
-    });
-    if (!senha) return;
+    if (acessoPortal) {
+      if (acessoPortal.papel !== 'admin') { toast.aviso('Sem permissão', 'Só o administrador do controle no Portal KZ pode iniciar um controle em branco.'); return; }
+    } else {
+      const senha = await solicitarSenhaAdministrador({
+        administrador,
+        titulo: 'Iniciar controle',
+        mensagem: 'Informe a senha do administrador para criar uma base em branco.',
+        textoConfirmar: 'Criar base em branco',
+      });
+      if (!senha) return;
+    }
     const nova = typeof criarBaseNova === 'function' ? criarBaseNova() : criarBaseVazia(formato);
     base = validarBase({ ...nova, formato }, { formato }).base;
     nomeArquivo = 'Novo controle (ainda não salvo)';
@@ -5925,7 +6001,7 @@ function criarTelaEntrada({
     pendenteExportar = false;
     atualizarStatus();
     toast.sucesso('Base em branco criada', 'Comece a atualizar e salve em Controlador > Ferramentas.');
-    entrar('administrador', { login: 'administrador', nome: 'Administrador' });
+    entrar('administrador', acessoPortal ? usuarioPortal() : { login: 'administrador', nome: 'Administrador' });
   }
 
   /* v1.8.0: Importar e Iniciar controle em cartoes lado a lado; perfil em botao segmentado + Entrar */
@@ -5952,20 +6028,56 @@ function criarTelaEntrada({
   botaoImportar.setAttribute('aria-expanded', 'false');
   const botaoIniciar = cartaoEntrada({
     icone: 'mais', cor: 'verde', titulo: 'Iniciar controle', sub: 'Em branco (senha do admin.)',
-    dica: 'Iniciar um controle em branco (pede a senha do administrador)', onClick: iniciarControle,
+    dica: 'Iniciar um controle em branco', onClick: iniciarControle,
   });
 
   const ENTRAR_POR_PERFIL = { visualizador: entrarVisualizador, controlador: entrarControlador, administrador: entrarAdministrador };
-  const seletorPerfil = criarSegmentado({
-    rotulo: 'Acessar como',
-    valor: 'visualizador',
-    opcoes: [
-      { valor: 'visualizador', texto: 'Visualizador' },
-      { valor: 'controlador', texto: 'Controlador' },
-      { valor: 'administrador', texto: 'Administrador' },
-    ],
-  });
-  seletorPerfil.elemento.classList.add('ctc-entrada-perfis');
+  /* v1.9.0: o seletor mostra so os perfis liberados (pelo papel no Portal, quando houver) */
+  const caixaPerfis = h('div', {});
+  let seletorPerfil = null;
+  function montarSeletorPerfil() {
+    const liberados = perfisLiberados();
+    seletorPerfil = criarSegmentado({
+      rotulo: 'Acessar como',
+      valor: liberados[0],
+      opcoes: liberados.map((p) => ({ valor: p, texto: ROTULO_PERFIL[p] })),
+    });
+    seletorPerfil.elemento.classList.add('ctc-entrada-perfis');
+    caixaPerfis.replaceChildren(seletorPerfil.elemento);
+  }
+
+  const acoesEntrada = h('div', { class: 'ctc-entrada-acoes' }, botaoImportar, botaoIniciar);
+
+  /* v1.9.0: faixa de quem entrou pelo Portal KZ */
+  const elPortal = h('div', { class: 'ctc-entrada__portal', role: 'status', hidden: true });
+  function atualizarPortal() {
+    elPortal.hidden = !acessoPortal;
+    if (acessoPortal) {
+      elPortal.replaceChildren();
+      anexarFilhos(elPortal, [
+        h('span', { class: 'ctc-entrada__portal-ico', 'aria-hidden': 'true' }, criarIcone('escudo', 18)),
+        h('span', { class: 'ctc-entrada__portal-txt' },
+          h('b', {}, 'Conectado pelo Portal KZ: '),
+          [acessoPortal.nome || acessoPortal.email, ROTULO_PAPEL_PORTAL[acessoPortal.papel] || acessoPortal.papel, acessoPortal.obra ? `obra ${acessoPortal.obra}` : ''].filter(Boolean).join(' · '),
+          h('br'),
+          'Acesso conferido pelo Portal: não precisa de senha.'),
+        typeof onSairPortal === 'function'
+          ? h('button', { type: 'button', class: 'ctc-entrada__portal-btn', onClick: onSairPortal }, 'Sair')
+          : null]);
+    }
+    const sub = botaoIniciar.querySelector('.ctc-entrada-acao__sub');
+    if (sub) sub.textContent = acessoPortal ? 'Controle em branco' : 'Em branco (senha do admin.)';
+    const semIniciar = Boolean(acessoPortal) && acessoPortal.papel !== 'admin';
+    botaoIniciar.classList.toggle('ctc-hidden', semIniciar);
+    acoesEntrada.classList.toggle('ctc-entrada-acoes--uma', semIniciar);
+    montarSeletorPerfil();
+  }
+
+  /* v1.9.0: Privacidade e Termos de Uso sempre a um clique, no rodape */
+  const linksPrivacidade = privacidade ? h('div', { class: 'ctc-entrada__links' },
+    h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 0 }) }, 'Privacidade'),
+    ' · ',
+    h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 1 }) }, 'Termos de Uso')) : null;
 
   const elemento = h('div', { class: 'ctc-landing' },
     h('div', { class: 'ctc-landing__card' },
@@ -5973,16 +6085,19 @@ function criarTelaEntrada({
         elLogoEntrada,
         elTituloEntrada,
         h('p', { class: 'ctc-landing__subtitle' }, subtitulo)),
-      h('div', { class: 'ctc-entrada-acoes' }, botaoImportar, botaoIniciar),
+      elPortal,
+      acoesEntrada,
       opcoesImportar,
       status,
       linkRemover,
       entrada,
       h('div', { class: 'ctc-landing__section-title ctc-entrada-rotulo' }, 'ACESSAR COMO'),
-      seletorPerfil.elemento,
+      caixaPerfis,
       criarBotao({ texto: 'Entrar', variante: 'primary', tamanho: 'lg', bloco: true, onClick: () => ENTRAR_POR_PERFIL[seletorPerfil.obterValor()]() }),
+      linksPrivacidade,
       rodape ? h('div', { class: 'ctc-landing__footer' }, rodape) : null));
 
+  atualizarPortal();
   atualizarStatus();
 
   return {
@@ -6000,6 +6115,8 @@ function criarTelaEntrada({
       atualizarStatus();
       return true;
     },
+    /** v1.9.0: troca quem esta conectado pelo Portal (null = sem Portal). */
+    definirPortal: (novo) => { acessoPortal = novo || null; atualizarPortal(); },
   };
 }
 
@@ -6231,12 +6348,13 @@ function abrirEditorCabecalho({ identidade = {}, onSalvar } = {}) {
  *     onEditarCabecalho: () => {},       // habilita o bloco "Cabecalho e logo"
  *     onSair: () => { ... },             // trocar perfil / voltar a tela de entrada
  *     abasExtras: [{ id, texto, conteudo }],
+ *     portal: { nome, email },           // v1.9.0: entrou pelo Portal KZ -> salvamentos sem pedir senha de novo
  *   })
  * Os dois salvamentos em versao pedem login e senha de novo antes de abrir.
  */
 function abrirPainelControlador({
   sessao, titulo = 'Controlador', prefixoArquivo = 'base', obterBaseParaSalvar, armazenamento, administrador,
-  onEditarCabecalho, onSair, abasExtras = [],
+  onEditarCabecalho, onSair, abasExtras = [], portal = null,
 } = {}) {
   let modal = null;
   let abas = null;
@@ -6249,6 +6367,8 @@ function abrirPainelControlador({
   };
 
   async function confirmarAcesso(acao) {
+    // v1.9.0: com login do Portal KZ, a permissao de gravar e conferida pelas regras da nuvem
+    if (portal) return { login: portal.email, nome: portal.nome || portal.email };
     // quem entrou por "Iniciar controle" (perfil administrador) confirma com a senha do administrador
     if (sessao.obter().perfil === 'administrador') {
       const senha = await solicitarSenhaAdministrador({
@@ -6597,14 +6717,885 @@ function mostrarCarregamento(tipo, sub = '', { logo, rodape = '', titulo, etapas
   };
 }
 
+/* =============================================================================
+   11. PRIVACIDADE E TERMOS DE USO (v1.9.0, modelo do Controle de Custos Rev80)
+   Fluxo de abertura do Grupo CSD: ao abrir o controle a pessoa le e aceita o
+   Aviso de Privacidade e os Termos de Uso antes de usar.
+   Os textos-modelo deixam em amarelo o que a empresa precisa preencher
+   (razao social, CNPJ, encarregado, e-mail, prazo): NUNCA invente esses dados.
+   ========================================================================== */
+
+const pvPreencher = (texto) => h('span', { class: 'ctc-pv__pre', title: 'Preencher' }, texto);
+
+/** Texto-modelo do Aviso de Privacidade; finalidade e dadosPessoais mudam a cada controle. */
+function textoPrivacidadePadrao({ finalidade, dadosPessoais = [] } = {}) {
+  return h('div', {},
+    h('p', { class: 'ctc-pv__aviso' }, 'Modelo de texto. Os trechos em amarelo devem ser preenchidos e o conteúdo revisado pelo jurídico ou pelo encarregado de dados da empresa.'),
+    h('h4', {}, '1. Quem é o responsável pelos dados'),
+    h('p', {}, 'O controlador dos dados tratados neste controle é ', pvPreencher('[RAZÃO SOCIAL]'), ', CNPJ ', pvPreencher('[CNPJ]'), '. Encarregado (DPO): ', pvPreencher('[NOME]'), ', e-mail ', pvPreencher('[E-MAIL DO ENCARREGADO]'), '.'),
+    h('h4', {}, '2. Para que os dados são usados'),
+    h('p', {}, finalidade || pvPreencher('[FINALIDADE DESTE CONTROLE]')),
+    h('h4', {}, '3. Quais dados pessoais são tratados'),
+    h('ul', {},
+      h('li', {}, 'Usuários do controle: nome e e-mail de acesso. A senha não fica gravada no arquivo de dados.'),
+      dadosPessoais.map((t) => h('li', {}, t))),
+    h('h4', {}, '4. Base legal'),
+    h('p', {}, 'Execução de contrato e legítimo interesse da empresa na gestão da obra (Lei 13.709/2018 – LGPD, art. 7º, incisos V e IX), ', pvPreencher('[CONFIRMAR COM O JURÍDICO]'), '.'),
+    h('h4', {}, '5. Onde os dados ficam e quem acessa'),
+    h('p', {}, 'No arquivo de dados (JSON) salvo pela equipe e, quando usada, na nuvem Google Firebase da empresa, separada por obra. O acesso é liberado pelo Portal KZ, por obra e por controle, com e-mail e senha individuais. Os dados não são vendidos nem compartilhados com terceiros; o único provedor técnico é o Google (login e nuvem). O controle não usa cookies de rastreamento nem ferramentas de análise de uso.'),
+    h('h4', {}, '6. Por quanto tempo'),
+    h('p', {}, 'Durante a obra e pelos prazos legais e contratuais de guarda ', pvPreencher('[PRAZO]'), '. Depois disso, os dados são excluídos ou anonimizados.'),
+    h('h4', {}, '7. Seus direitos'),
+    h('p', {}, 'O titular pode pedir confirmação, acesso, correção, anonimização ou exclusão dos seus dados (LGPD, art. 18) pelo e-mail ', pvPreencher('[E-MAIL DO ENCARREGADO]'), '.'));
+}
+
+/** Texto-modelo dos Termos de Uso; natureza explica o que as informacoes do controle sao (e nao sao). */
+function textoTermosPadrao({ natureza } = {}) {
+  return h('div', {},
+    h('h4', {}, '1. Uso interno'),
+    h('p', {}, 'Este controle é de uso interno e restrito à equipe autorizada de ', pvPreencher('[RAZÃO SOCIAL]'), '.'),
+    h('h4', {}, '2. Acesso pessoal'),
+    h('p', {}, 'O login é pessoal e intransferível. Não compartilhe sua senha nem o arquivo de dados com pessoas de fora da equipe.'),
+    h('h4', {}, '3. Natureza das informações'),
+    h('p', {}, natureza || 'As informações deste controle são de gestão da obra. Elas não substituem os documentos e registros oficiais (contábeis, fiscais, trabalhistas, de medição ou de qualidade).'),
+    h('h4', {}, '4. Dados pessoais'),
+    h('p', {}, 'Use os dados pessoais somente para a finalidade deste controle. Não exporte nem envie planilhas com dados pessoais para fora da equipe autorizada.'),
+    h('h4', {}, '5. Cópia de segurança'),
+    h('p', {}, 'Cada usuário é responsável por salvar o arquivo de dados (JSON) ou a versão na nuvem depois de fazer alterações.'),
+    h('h4', {}, '6. Registro de atividades'),
+    h('p', {}, 'Os salvamentos na nuvem ficam registrados com o nome do usuário e a data.'));
+}
+
+let _pvAceito = false;
+let _pvJanela = null;
+
+/**
+ * Janela "Privacidade e Termos de Uso" com as abas Aviso de Privacidade / Termos de Uso.
+ *   abrirPrivacidade({
+ *     aba: 0 | 1,                      // aba aberta
+ *     aceite: false,                   // true: pede "Li e estou de acordo" (Cancelar / Concordo e continuar)
+ *     onAceitar, onCancelar,
+ *     finalidade, dadosPessoais: [], natureza,   // textos proprios do controle (o resto vem do modelo)
+ *     textoPrivacidade, textoTermos,   // opcional: funcoes que devolvem o texto inteiro, no lugar do modelo
+ *   })  -> modal
+ */
+function abrirPrivacidade({
+  aba = 0, aceite = false, onAceitar, onCancelar,
+  finalidade, dadosPessoais, natureza, textoPrivacidade, textoTermos,
+} = {}) {
+  const secoes = [
+    typeof textoPrivacidade === 'function' ? textoPrivacidade() : textoPrivacidadePadrao({ finalidade, dadosPessoais }),
+    typeof textoTermos === 'function' ? textoTermos() : textoTermosPadrao({ natureza }),
+  ];
+  const texto = h('div', { class: 'ctc-pv__texto' });
+  const abas = ['Aviso de Privacidade', 'Termos de Uso'].map((t, i) => h('button', {
+    type: 'button', class: classes('ctc-pv__aba', i === aba && 'is-active'),
+    onClick: () => { abas.forEach((b, k) => b.classList.toggle('is-active', k === i)); texto.replaceChildren(secoes[i]); texto.scrollTop = 0; },
+  }, t));
+  texto.replaceChildren(secoes[aba] || secoes[0]);
+  const caixa = h('input', { type: 'checkbox' });
+  let aceitou = false;
+  const conteudo = [h('div', { class: 'ctc-pv__abas' }, abas), texto];
+  if (aceite) {
+    conteudo.push(h('div', { class: 'ctc-pv__aceite' },
+      h('label', { class: 'ctc-pv__flag' }, caixa,
+        h('span', {}, 'Li e estou de acordo com o ', h('b', {}, 'Aviso de Privacidade'), ' e os ', h('b', {}, 'Termos de Uso'), '.'))));
+  }
+  const modal = criarModal({
+    titulo: h('span', { class: 'ctc-pv__titulo' }, criarIcone('escudo', 18), 'Privacidade e Termos de Uso'),
+    tamanho: 'lg',
+    destruirAoFechar: true,
+    fecharAoClicarFora: !aceite,
+    fecharComEsc: !aceite,
+    conteudo: h('div', { class: 'ctc-pv' }, conteudo),
+    onFechar: () => { if (aceite && !aceitou && typeof onCancelar === 'function') setTimeout(onCancelar, 0); },
+    acoes: aceite
+      ? [{ texto: 'Cancelar', variante: 'outline' },
+        { texto: 'Concordo e continuar', variante: 'primary', onClick: () => {
+          if (!caixa.checked) return false;
+          if (aceitou) return true;   // clique duplo: entra uma vez so
+          aceitou = true;
+          _pvAceito = true;
+          if (typeof onAceitar === 'function') setTimeout(onAceitar, 0);
+          return true;
+        } }]
+      : [{ texto: 'Fechar', variante: 'primary' }],
+  });
+  if (aceite) {
+    modal.elemento.classList.add('ctc-pv--aceite');
+    const ok = [...modal.elemento.querySelectorAll('.ctc-modal__footer .ctc-btn')].pop();
+    ok.disabled = true;
+    caixa.addEventListener('change', () => { ok.disabled = !caixa.checked; });
+  }
+  modal.abrir();
+  return modal;
+}
+
+/**
+ * Pede o aceite uma vez a cada abertura do controle (cada carregamento da pagina) e depois segue direto.
+ *   exigirAceitePrivacidade({ finalidade, dadosPessoais, natureza, onCancelar }, continuar)
+ */
+function exigirAceitePrivacidade(opcoes = {}, continuar) {
+  if (_pvAceito) { continuar(); return; }
+  if (_pvJanela && _pvJanela.estaAberto()) return;   // clique duplo: uma janela so
+  _pvJanela = abrirPrivacidade({ ...opcoes, aceite: true, onAceitar: continuar });
+}
+
+/* ===== compartilhado/acesso-kz.js ===== */
+/* =============================================================================
+   KZ App Standard — compartilhado/acesso-kz.js
+   Versao: 1.7.0  (modulo novo da v1.7: login real no Firebase)
+
+   Substitui, nos aplicativos KZ, a senha mestre e os perfis gravados no JSON
+   por LOGIN DO FIREBASE (e-mail e senha) e PERMISSOES POR OBRA E CONTROLE,
+   garantidas pelas regras do Firestore (ver firestore.rules do Portal KZ).
+
+   Estrutura no Firestore:
+     gestores_gerais/{uid}                         gestores gerais (console)
+     usuarios/{uid}          { nome, email }       criado pela propria pessoa
+     usuarios_email/{email}  { uid, nome }         busca por e-mail
+     obras/{obra}            { nome, sigla, situacao, controles: { id: { nome, url, basico } } }
+     obras/{obra}/membros/{uid}  { uid, nome, email, gestor, papeis: { '*'|controle: 'leitor'|'editor'|'admin' } }
+     obras/{obra}/{controle}/... dados de cada controle
+
+   ESTRUTURA
+   01. Firebase (carregado sob demanda do gstatic)
+   02. Login, conta e senha
+   03. Perfil do usuario: gestor geral, obras e papeis
+   04. Gestao: obras, membros e usuarios
+   05. Telas: login, aguardando liberacao, painel da sessao
+   ========================================================================== */
+
+
+
+/* =============================================================================
+   01. FIREBASE
+   ========================================================================== */
+
+let pronto = null;
+let configFirebase = null;
+
+/**
+ * Inicia o Firebase (app padrao: o login fica compartilhado entre todos os
+ * aplicativos KZ abertos no mesmo endereco). Retorna { auth, db, fa, fs }.
+ */
+function iniciarFirebase(config) {
+  if (!pronto) {
+    configFirebase = config;
+    pronto = (async () => {
+      const endereco = `https://www.gstatic.com/firebasejs/${VERSAO_SDK_FIREBASE}`;
+      const [moduloApp, fa, fs] = await Promise.all([
+        import(`${endereco}/firebase-app.js`),
+        import(`${endereco}/firebase-auth.js`),
+        import(`${endereco}/firebase-firestore.js`),
+      ]);
+      const app = moduloApp.getApps().length ? moduloApp.getApp() : moduloApp.initializeApp(config);
+      return { auth: fa.getAuth(app), db: fs.getFirestore(app), fa, fs };
+    })().catch((erro) => { pronto = null; throw new Error(traduzirErroAcesso(erro)); });
+  }
+  return pronto;
+}
+
+async function sdk() {
+  if (!pronto) throw new Error('Firebase não iniciado: chame iniciarFirebase(config) antes.');
+  return pronto;
+}
+
+/** Mensagens em portugues para os erros do Firebase. */
+function traduzirErroAcesso(erro) {
+  const codigo = (erro && (erro.code || erro.message)) || String(erro);
+  const mapa = {
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/wrong-password': 'Senha atual incorreta.',
+    'auth/invalid-email': 'E-mail inválido.',
+    'auth/user-disabled': 'Usuário desativado. Fale com o gestor.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos ou redefina a senha.',
+    'auth/network-request-failed': 'Sem conexão com a internet.',
+    'auth/email-already-in-use': 'Já existe uma conta com este e-mail. Use "Entrar" ou "Esqueci a senha".',
+    'auth/weak-password': 'Senha fraca: use pelo menos 8 caracteres.',
+    'auth/admin-restricted-operation': 'O cadastro de novas contas está desativado. Peça ao gestor para criar o seu acesso.',
+    'auth/operation-not-allowed': 'Login por e-mail e senha não está ativado no Firebase.',
+    'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de trocar a senha.',
+    'permission-denied': 'Você não tem permissão para esta ação.',
+    unavailable: 'O Firebase não respondeu. Verifique a internet.',
+  };
+  if (mapa[codigo]) return mapa[codigo];
+  if (/permission/i.test(codigo)) return mapa['permission-denied'];
+  if (/importing|dynamically imported module|Failed to load module/i.test(codigo)) return 'Não foi possível carregar o Firebase. Verifique a internet ou se o acesso a gstatic.com está liberado.';
+  return codigo;
+}
+
+async function executar(operacao) {
+  try { return await operacao(await sdk()); }
+  catch (erro) {
+    const traduzido = new Error(traduzirErroAcesso(erro));
+    if (erro && erro.code) traduzido.code = erro.code;
+    throw traduzido;
+  }
+}
+
+
+/* =============================================================================
+   02. LOGIN, CONTA E SENHA
+   ========================================================================== */
+
+/** Chama onMudar(usuario | null) a cada entrada/saida. Ignora sessoes anonimas antigas. */
+async function observarLogin(onMudar) {
+  const { auth, fa } = await sdk();
+  return fa.onAuthStateChanged(auth, (usuario) => {
+    if (usuario && usuario.isAnonymous) { fa.signOut(auth); return; }
+    onMudar(usuario || null);
+  });
+}
+
+const entrar = (email, senha) => executar(({ auth, fa }) =>
+  fa.signInWithEmailAndPassword(auth, String(email).trim(), senha));
+
+const sair = () => executar(({ auth, fa }) => fa.signOut(auth));
+
+/** Envia o e-mail de redefinicao. Nao revela se o e-mail existe. */
+async function redefinirSenha(email) {
+  try { await executar(({ auth, fa }) => fa.sendPasswordResetEmail(auth, String(email).trim())); }
+  catch (erro) { if (/inválido|internet/i.test(erro.message)) throw erro; }
+}
+
+/** Cria a conta e o cadastro (usuarios + usuarios_email). A pessoa fica aguardando liberacao. */
+function criarConta({ nome, email, senha }) {
+  return executar(async ({ auth, db, fa, fs }) => {
+    const cred = await fa.createUserWithEmailAndPassword(auth, String(email).trim(), senha);
+    const u = cred.user;
+    const nomeLimpo = String(nome).trim();
+    await fa.updateProfile(u, { displayName: nomeLimpo });
+    await fs.setDoc(fs.doc(db, 'usuarios', u.uid), { nome: nomeLimpo, email: u.email, criadoEm: new Date().toISOString() });
+    await fs.setDoc(fs.doc(db, 'usuarios_email', u.email), { uid: u.uid, nome: nomeLimpo });
+    return u;
+  });
+}
+
+/** Senha aleatoria forte (usada quando a pessoa vai criar a propria senha pelo e-mail). */
+function senhaAleatoria() {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return Array.from(bytes, (b) => letras[b % letras.length]).join('');
+}
+
+/**
+ * Cadastra OUTRA pessoa pelo Portal, sem trocar o login de quem esta cadastrando.
+ * Usa uma segunda instancia do Firebase so em memoria: a conta nova grava o proprio
+ * cadastro (como as regras exigem) e a sessao temporaria e encerrada em seguida.
+ *   cadastrarPessoa({ nome, email, senha })  // sem senha: gera uma aleatoria
+ * Retorna { uid, nome, email, jaExistia }.
+ */
+function cadastrarPessoa({ nome, email, senha }) {
+  return executar(async ({ db, fs }) => {
+    const nomeLimpo = String(nome).trim();
+    const emailLimpo = String(email).trim().toLowerCase();
+    const existente = await fs.getDoc(fs.doc(db, 'usuarios_email', emailLimpo));
+    if (existente.exists()) return { ...existente.data(), email: emailLimpo, jaExistia: true };
+
+    const endereco = `https://www.gstatic.com/firebasejs/${VERSAO_SDK_FIREBASE}`;
+    const [moduloApp, fa2, fs2] = await Promise.all([
+      import(`${endereco}/firebase-app.js`),
+      import(`${endereco}/firebase-auth.js`),
+      import(`${endereco}/firebase-firestore.js`),
+    ]);
+    const nomeApp = `kz-cadastro-${Date.now()}`;
+    const app2 = moduloApp.initializeApp(configFirebase, nomeApp);
+    try {
+      const auth2 = fa2.initializeAuth(app2, { persistence: fa2.inMemoryPersistence });
+      let cred;
+      try {
+        cred = await fa2.createUserWithEmailAndPassword(auth2, emailLimpo, senha || senhaAleatoria());
+      } catch (erro) {
+        if (erro && erro.code === 'auth/email-already-in-use') {
+          const e = new Error('Já existe um login com este e-mail, mas sem cadastro no Portal.');
+          e.code = 'conta-sem-cadastro';
+          throw e;
+        }
+        throw erro;
+      }
+      try {
+        await fa2.updateProfile(cred.user, { displayName: nomeLimpo });
+        const db2 = fs2.getFirestore(app2);
+        await fs2.setDoc(fs2.doc(db2, 'usuarios', cred.user.uid), { nome: nomeLimpo, email: cred.user.email, criadoEm: new Date().toISOString() });
+        await fs2.setDoc(fs2.doc(db2, 'usuarios_email', cred.user.email), { uid: cred.user.uid, nome: nomeLimpo });
+      } catch (erro) {
+        // nao deixa conta pela metade: desfaz o login criado e informa o erro
+        await fa2.deleteUser(cred.user).catch(() => {});
+        throw erro;
+      }
+      await fa2.signOut(auth2);
+      return { uid: cred.user.uid, nome: nomeLimpo, email: cred.user.email, jaExistia: false };
+    } finally {
+      moduloApp.deleteApp(app2).catch(() => {});
+    }
+  });
+}
+
+/**
+ * E-mail para a pessoa criar (ou trocar) a senha. Depois de criar, o link leva ao Portal.
+ * Se o dominio do Portal ainda nao estiver autorizado no Firebase, envia sem o link de retorno.
+ */
+async function enviarEmailDeSenha(email, urlRetorno) {
+  const { auth, fa } = await sdk();
+  const destino = String(email).trim();
+  try {
+    await fa.sendPasswordResetEmail(auth, destino, urlRetorno ? { url: urlRetorno } : undefined);
+    return { comRetorno: Boolean(urlRetorno) };
+  } catch (erro) {
+    if (urlRetorno && /unauthorized-continue-uri|invalid-continue-uri|domain/i.test(erro.code || erro.message)) {
+      await fa.sendPasswordResetEmail(auth, destino);
+      return { comRetorno: false };
+    }
+    throw new Error(traduzirErroAcesso(erro));
+  }
+}
+
+/** Troca a senha de quem esta logado (confirma a senha atual antes). */
+function trocarSenha(senhaAtual, novaSenha) {
+  return executar(async ({ auth, fa }) => {
+    const u = auth.currentUser;
+    await fa.reauthenticateWithCredential(u, fa.EmailAuthProvider.credential(u.email, senhaAtual));
+    await fa.updatePassword(u, novaSenha);
+  });
+}
+
+
+/** Altera o nome de quem esta logado (cadastro e perfil do Firebase). */
+function alterarMeuNome(nome) {
+  return executar(async ({ auth, db, fa, fs }) => {
+    const u = auth.currentUser;
+    const nomeLimpo = String(nome || '').trim();
+    await fs.updateDoc(fs.doc(db, 'usuarios', u.uid), { nome: nomeLimpo });
+    await fa.updateProfile(u, { displayName: nomeLimpo });
+  });
+}
+
+
+/* =============================================================================
+   03. PERFIL DO USUARIO
+   ========================================================================== */
+
+const PAPEIS = { leitor: 'Leitor', editor: 'Editor', admin: 'Admin' };
+const NIVEL = { '': 0, leitor: 1, editor: 2, admin: 3 };
+
+/**
+ * Papel efetivo de um membro em um controle ('' = sem acesso). Gestor = admin de tudo.
+ * papeis[controle] = 'nenhum' bloqueia um controle mesmo quando '*' libera os demais.
+ */
+function papelNoControle(membro, controle) {
+  if (!membro) return '';
+  if (membro.gestor) return 'admin';
+  const papeis = membro.papeis || {};
+  const papel = papeis[controle] || papeis['*'] || '';
+  return PAPEIS[papel] ? papel : '';
+}
+const podeEditarPapel = (papel) => NIVEL[papel] >= NIVEL.editor;
+
+/**
+ * Carrega quem e o usuario e o que ele acessa:
+ * { uid, email, nome, gestorGeral, obras: [{ id, nome, sigla, situacao, controles, membro }] }
+ * Para o gestor geral, todas as obras aparecem como gestor.
+ */
+function carregarPerfil(usuario) {
+  return executar(async ({ db, fs }) => {
+    const [gg, cadastro, obrasSnap] = await Promise.all([
+      fs.getDoc(fs.doc(db, 'gestores_gerais', usuario.uid)),
+      fs.getDoc(fs.doc(db, 'usuarios', usuario.uid)),
+      fs.getDocs(fs.collection(db, 'obras')),
+    ]);
+    const gestorGeral = gg.exists();
+    const obras = [];
+    await Promise.all(obrasSnap.docs.map(async (d) => {
+      let membro = null;
+      if (gestorGeral) membro = { gestor: true, papeis: { '*': 'admin' } };
+      else {
+        const m = await fs.getDoc(fs.doc(db, 'obras', d.id, 'membros', usuario.uid));
+        if (m.exists()) membro = m.data();
+      }
+      if (membro) obras.push({ id: d.id, ...d.data(), membro });
+    }));
+    obras.sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    return {
+      uid: usuario.uid,
+      email: usuario.email,
+      nome: (cadastro.exists() && cadastro.data().nome) || usuario.displayName || usuario.email,
+      temCadastro: cadastro.exists(),
+      gestorGeral,
+      obras,
+    };
+  });
+}
+
+/**
+ * Obra dos aplicativos: vem do Portal (?obra=wsf3) ou da ultima obra escolhida no Portal.
+ * Retorna '' quando o aplicativo foi aberto sem obra.
+ */
+function obraDaUrl() {
+  let o = new URLSearchParams(window.location.search).get('obra');
+  if (!o) { try { o = localStorage.getItem('kz-portal-obra'); } catch { o = null; } }
+  return String(o || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+}
+
+/**
+ * Perfil de quem esta logado em um controle de uma obra.
+ * Retorna { papel: ''|'leitor'|'editor'|'admin', obra: { id, nome, sigla, ... } | null, nome }.
+ */
+function papelNaObra(obra, controle) {
+  return executar(async ({ auth, db, fs }) => {
+    const u = auth.currentUser;
+    const [gg, m, o, cadastro] = await Promise.all([
+      fs.getDoc(fs.doc(db, 'gestores_gerais', u.uid)),
+      fs.getDoc(fs.doc(db, 'obras', obra, 'membros', u.uid)),
+      fs.getDoc(fs.doc(db, 'obras', obra)),
+      fs.getDoc(fs.doc(db, 'usuarios', u.uid)),
+    ]);
+    const nome = (cadastro.exists() && cadastro.data().nome) || u.displayName || u.email;
+    if (!o.exists()) return { papel: '', obra: null, nome };
+    const papel = gg.exists() ? 'admin' : (m.exists() ? papelNoControle(m.data(), controle) : '');
+    return { papel, obra: { id: obra, ...o.data() }, nome };
+  });
+}
+
+/**
+ * Obras em que quem esta logado tem acesso a um controle (para abrir o controle direto,
+ * sem passar pelo Portal). Retorna [{ id, nome, sigla, papel }], ordenado pelo nome.
+ */
+function obrasComAcesso(controle) {
+  return executar(async ({ auth, db, fs }) => {
+    const u = auth.currentUser;
+    const [gg, obras] = await Promise.all([
+      fs.getDoc(fs.doc(db, 'gestores_gerais', u.uid)),
+      fs.getDocs(fs.collection(db, 'obras')),
+    ]);
+    const lista = await Promise.all(obras.docs.map(async (o) => {
+      if (o.data().situacao === 'encerrada' && !gg.exists()) return null;
+      let papel = '';
+      if (gg.exists()) papel = 'admin';
+      else {
+        const m = await fs.getDoc(fs.doc(db, 'obras', o.id, 'membros', u.uid));
+        if (m.exists()) papel = papelNoControle(m.data(), controle);
+      }
+      return papel ? { id: o.id, nome: o.data().nome, sigla: o.data().sigla, papel } : null;
+    }));
+    return lista.filter(Boolean).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  });
+}
+
+/**
+ * Tela para escolher a obra quando a pessoa tem acesso ao controle em mais de uma.
+ *   escolherObra({ titulo, obras, onEscolher(obra), onSair })  -> { remover }
+ */
+function criarTelaEscolhaObra({ logo = 'KZ', titulo, obras, onEscolher, onSair }) {
+  const elemento = cartaoEntrada({ logo, titulo, subtitulo: 'Escolha a obra' },
+    h('section', { class: 'ctc-landing__section' },
+      ...obras.map((o) => criarBotao({
+        texto: `${o.sigla} — ${o.nome}`, variante: 'outline', bloco: true,
+        onClick: () => { elemento.remove(); onEscolher(o); },
+      })),
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'ghost', bloco: true, onClick: onSair })));
+  document.body.append(elemento);
+  return { remover: () => elemento.remove() };
+}
+
+/** Tela de aviso dos controles (sem acesso, obra nao encontrada etc.), sem citar o Portal. */
+function criarTelaAviso({ logo = 'KZ', titulo, aviso, mensagem, acoes = [], onSair }) {
+  const elemento = cartaoEntrada({ logo, titulo },
+    h('section', { class: 'ctc-landing__section' },
+      criarAlerta({ tipo: 'warning', titulo: aviso, mensagem }),
+      ...acoes,
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'ghost', bloco: true, onClick: onSair })));
+  document.body.append(elemento);
+  return { remover: () => elemento.remove() };
+}
+
+/**
+ * Versoes salvas de um controle DENTRO da obra, usando o login do Firebase.
+ * Mesmos metodos e formato do armazenamento de versoes do padrao:
+ *   obras/{obra}/{controle}/{id}            -> { nome, salvoEm, autor, tamanho }
+ *   obras/{obra}/{controle}_conteudo/{id}   -> { conteudo: "<base JSON em texto>" }
+ */
+function criarArmazenamentoObra({ obra, controle, limite = 900000 }) {
+  const colecao = ['obras', obra, controle];
+  const colecaoConteudo = ['obras', obra, `${controle}_conteudo`];
+  const serializar = (base) => {
+    const conteudo = JSON.stringify(base);
+    if (conteudo.length > limite) throw new Error(`A base tem ${Math.round(conteudo.length / 1024)} KB e passa do limite de cerca de 900 KB por salvamento. Reduza a logo ou fale com o suporte.`);
+    return conteudo;
+  };
+  return {
+    descricao: `Nuvem KZ — obra ${obra.toUpperCase()}`,
+    usandoFirebase: () => true,
+    obterConfig: () => null,
+    configurar: async () => { throw new Error('A nuvem é configurada pelo Portal KZ.'); },
+    removerConfig: () => {},
+    listar: () => executar(async ({ db, fs }) => {
+      const r = await fs.getDocs(fs.query(fs.collection(db, ...colecao), fs.orderBy('salvoEm', 'desc')));
+      return r.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }),
+    salvar: ({ nome, base, autor }) => executar(async ({ db, fs }) => {
+      const conteudo = serializar(base);
+      const ref = fs.doc(fs.collection(db, ...colecao));
+      const meta = { nome: String(nome).trim(), salvoEm: new Date().toISOString(), autor: autor || '', tamanho: conteudo.length };
+      const lote = fs.writeBatch(db);
+      lote.set(ref, meta);
+      lote.set(fs.doc(db, ...colecaoConteudo, ref.id), { conteudo });
+      await lote.commit();
+      return { id: ref.id, ...meta };
+    }),
+    substituir: (id, { base, autor }) => executar(async ({ db, fs }) => {
+      const conteudo = serializar(base);
+      const refMeta = fs.doc(db, ...colecao, id);
+      const atual = await fs.getDoc(refMeta);
+      if (!atual.exists()) throw new Error('Versão não encontrada na nuvem.');
+      const meta = { ...atual.data(), salvoEm: new Date().toISOString(), autor: autor || atual.data().autor || '', tamanho: conteudo.length };
+      const lote = fs.writeBatch(db);
+      lote.set(refMeta, meta);
+      lote.set(fs.doc(db, ...colecaoConteudo, id), { conteudo });
+      await lote.commit();
+      return { id, ...meta };
+    }),
+    abrir: (id) => executar(async ({ db, fs }) => {
+      const [meta, dados] = await Promise.all([fs.getDoc(fs.doc(db, ...colecao, id)), fs.getDoc(fs.doc(db, ...colecaoConteudo, id))]);
+      if (!meta.exists() || !dados.exists()) throw new Error('Versão não encontrada na nuvem.');
+      return { id, ...meta.data(), base: JSON.parse(dados.data().conteudo) };
+    }),
+    remover: (id) => executar(async ({ db, fs }) => {
+      const lote = fs.writeBatch(db);
+      lote.delete(fs.doc(db, ...colecao, id));
+      lote.delete(fs.doc(db, ...colecaoConteudo, id));
+      await lote.commit();
+    }),
+  };
+}
+
+/** Garante o cadastro de quem foi criado pelo console (sem passar por "Criar conta"). */
+function garantirCadastro(usuario, nome) {
+  return executar(async ({ db, fs }) => {
+    const nomeLimpo = String(nome || usuario.displayName || usuario.email.split('@')[0]).trim();
+    await fs.setDoc(fs.doc(db, 'usuarios', usuario.uid), { nome: nomeLimpo, email: usuario.email, criadoEm: new Date().toISOString() });
+    const ref = fs.doc(db, 'usuarios_email', usuario.email);
+    if (!(await fs.getDoc(ref)).exists()) await fs.setDoc(ref, { uid: usuario.uid, nome: nomeLimpo });
+  });
+}
+
+
+/* =============================================================================
+   04. GESTAO: OBRAS, MEMBROS E USUARIOS
+   ========================================================================== */
+
+/** Codigo da obra a partir da sigla: "WSF3" -> "wsf3", "Obra Nova 1" -> "obra-nova-1". */
+function codigoObra(texto) {
+  return String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+
+/** Cria uma obra (gestor geral). Falha se o codigo ja existir. */
+function criarObra({ codigo, nome, sigla, controles, autor }) {
+  return executar(async ({ db, fs }) => {
+    const ref = fs.doc(db, 'obras', codigo);
+    if ((await fs.getDoc(ref)).exists()) throw new Error(`Já existe uma obra com o código "${codigo}".`);
+    const agora = new Date().toISOString();
+    await fs.setDoc(ref, { nome, sigla, situacao: 'ativa', controles, criadoEm: agora, criadoPor: autor, atualizadoEm: agora, atualizadoPor: autor });
+  });
+}
+
+/** Atualiza campos da obra (gestor geral: tudo; gestor da obra: so "controles"). */
+const atualizarObra = (codigo, campos, autor) => executar(({ db, fs }) =>
+  fs.updateDoc(fs.doc(db, 'obras', codigo), { ...campos, atualizadoEm: new Date().toISOString(), atualizadoPor: autor }));
+
+/**
+ * Grava so os controles que mudaram (controles.<id>), sem regravar a lista inteira:
+ * assim duas pessoas mexendo na mesma obra nao apagam a alteracao uma da outra.
+ * alterados: { id: controle }  removidos: [id]
+ */
+const atualizarControlesObra = (codigo, alterados, removidos, autor) => executar(({ db, fs }) => {
+  const args = [];
+  Object.entries(alterados).forEach(([id, c]) => args.push(new fs.FieldPath('controles', id), c));
+  removidos.forEach((id) => args.push(new fs.FieldPath('controles', id), fs.deleteField()));
+  args.push('atualizadoEm', new Date().toISOString(), 'atualizadoPor', autor);
+  return fs.updateDoc(fs.doc(db, 'obras', codigo), ...args);
+});
+
+const listarMembros = (obra) => executar(async ({ db, fs }) =>
+  (await fs.getDocs(fs.collection(db, 'obras', obra, 'membros'))).docs.map((d) => d.data()));
+
+const salvarMembro = (obra, membro, autor) => executar(({ db, fs }) =>
+  fs.setDoc(fs.doc(db, 'obras', obra, 'membros', membro.uid), {
+    uid: membro.uid, nome: membro.nome || '', email: membro.email || '',
+    gestor: Boolean(membro.gestor), papeis: membro.papeis || {},
+    atualizadoEm: new Date().toISOString(), atualizadoPor: autor,
+  }));
+
+const removerMembro = (obra, uid) => executar(({ db, fs }) =>
+  fs.deleteDoc(fs.doc(db, 'obras', obra, 'membros', uid)));
+
+/** Procura uma conta pelo e-mail exato. Retorna { uid, nome, email } ou null. */
+const buscarUsuarioPorEmail = (email) => executar(async ({ db, fs }) => {
+  const limpo = String(email || '').trim().toLowerCase();
+  const d = await fs.getDoc(fs.doc(db, 'usuarios_email', limpo));
+  return d.exists() ? { ...d.data(), email: limpo } : null;
+});
+
+/** Quantos documentos ha numa colecao (caminho em partes: ['obras', 'wsf3', 'efetivo']). */
+const contarDocumentos = (partes) => executar(async ({ db, fs }) =>
+  (await fs.getCountFromServer(fs.collection(db, ...partes))).data().count);
+
+/**
+ * Copia uma colecao antiga (formato de antes do Portal) para obras/{obra}/{controle}.
+ * - A colecao antiga NAO e alterada (fica como backup).
+ * - Documento que ja existe no destino e foi atualizado DEPOIS da origem nao e sobrescrito.
+ * - comConteudo: versoes do padrao (lista em "origem" + conteudo em "origem_conteudo"):
+ *   o conteudo de cada versao e copiado JUNTO com a lista, com a mesma decisao.
+ * Retorna { total, copiados, ignorados }.
+ */
+function migrarColecao({ origem, obra, controle, comConteudo = false, onProgresso }) {
+  return executar(async ({ db, fs }) => {
+    const snap = await fs.getDocs(fs.collection(db, origem));
+    const dataDe = (d) => String(d.updatedAt || d.atualizadoEm || d.salvoEmISO || d.salvoEm || d.createdAt || '');
+    let copiados = 0;
+    let ignorados = 0;
+    for (const doc of snap.docs) {
+      const destino = fs.doc(db, 'obras', obra, controle, doc.id);
+      const dados = doc.data();
+      const atual = await fs.getDoc(destino);
+      if (atual.exists() && dataDe(atual.data()) > dataDe(dados)) {
+        ignorados += 1;
+      } else {
+        const marca = { _migradoDe: origem, _migradoEm: new Date().toISOString() };
+        if (comConteudo) {
+          const conteudo = await fs.getDoc(fs.doc(db, `${origem}_conteudo`, doc.id));
+          const lote = fs.writeBatch(db);
+          lote.set(destino, { ...dados, ...marca });
+          if (conteudo.exists()) lote.set(fs.doc(db, 'obras', obra, `${controle}_conteudo`, doc.id), conteudo.data());
+          await lote.commit();
+        } else {
+          await fs.setDoc(destino, { ...dados, ...marca });
+        }
+        copiados += 1;
+      }
+      if (typeof onProgresso === 'function') onProgresso(copiados + ignorados, snap.size);
+    }
+    return { total: snap.size, copiados, ignorados };
+  });
+}
+
+/** Todos os cadastros (somente gestor geral). */
+const listarUsuarios = () => executar(async ({ db, fs }) =>
+  (await fs.getDocs(fs.collection(db, 'usuarios'))).docs.map((d) => ({ uid: d.id, ...d.data() })));
+
+
+/* =============================================================================
+   05. TELAS
+   ========================================================================== */
+
+function cartaoEntrada({ logo, titulo, subtitulo, rodape }, ...secoes) {
+  return h('div', { class: 'ctc-landing' },
+    h('div', { class: 'ctc-landing__card' },
+      h('div', { class: 'ctc-landing__brand' },
+        logo ? h('div', { class: 'ctc-landing__logo' }, conteudoLogo(logo)) : null,
+        h('h1', { class: 'ctc-landing__title' }, titulo),
+        subtitulo ? h('p', { class: 'ctc-landing__subtitle' }, subtitulo) : null),
+      ...secoes,
+      rodape ? h('div', { class: 'ctc-landing__footer' }, rodape) : null));
+}
+
+function abrirCriarConta() {
+  const formulario = criarFormulario({
+    colunas: 1,
+    semBotoes: true,
+    campos: [
+      { nome: 'nome', rotulo: 'Nome completo', obrigatorio: true, regras: { minCaracteres: 3, maxCaracteres: 80 } },
+      { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, atributos: { autocomplete: 'username' } },
+      { nome: 'senha', rotulo: 'Senha (mínimo 8 caracteres)', tipo: 'senha', obrigatorio: true, regras: { minCaracteres: 8 }, atributos: { autocomplete: 'new-password' } },
+      {
+        nome: 'senha2', rotulo: 'Repita a senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'new-password' },
+        regras: { validar: (v, valores) => (v === valores.senha ? true : 'As senhas não conferem.') },
+      },
+    ],
+    onEnviar: async (v) => {
+      try {
+        await criarConta(v);
+        modal.fechar();
+        toast.sucesso('Conta criada', 'Aguarde um gestor liberar o seu acesso às obras.');
+      } catch (erro) {
+        formulario.definirErro(/e-mail/i.test(erro.message) ? 'email' : 'senha', erro.message);
+      }
+    },
+  });
+  const modal = criarModal({
+    titulo: 'Criar conta',
+    tamanho: 'sm',
+    destruirAoFechar: true,
+    conteudo: [
+      criarAlerta({ tipo: 'info', mensagem: 'Depois de criar a conta, um gestor precisa liberar as obras e os controles que você vai acessar.' }),
+      formulario.elemento,
+    ],
+    acoes: [
+      { texto: 'Cancelar', variante: 'outline' },
+      { texto: 'Criar conta', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+    ],
+  });
+  modal.abrir();
+}
+
+async function abrirEsqueciSenha(emailInicial = '') {
+  const email = await solicitarValor({
+    titulo: 'Redefinir senha',
+    rotulo: 'Seu e-mail',
+    tipo: 'email',
+    valor: emailInicial,
+    obrigatorio: true,
+    textoConfirmar: 'Enviar link',
+  });
+  if (!email) return;
+  try {
+    await redefinirSenha(email);
+    toast.sucesso('Verifique seu e-mail', 'Se o e-mail estiver cadastrado, chegará um link para criar nova senha (veja também o spam).');
+  } catch (erro) {
+    toast.erro('Não foi possível enviar', erro.message);
+  }
+}
+
+/**
+ * Tela de login (substitui a tela de entrada com senha mestre da v1.6).
+ *   criarTelaLogin({ logo, titulo, subtitulo, rodape, permitirCriarConta })
+ * O que acontece depois do login e decidido por observarLogin no aplicativo.
+ */
+function criarTelaLogin({ logo, titulo = 'Aplicativo KZ', subtitulo = 'Entre com seu e-mail e senha', rodape, permitirCriarConta = true } = {}) {
+  const formulario = criarFormulario({
+    colunas: 1,
+    textoEnviar: 'Entrar',
+    campos: [
+      { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, atributos: { autocomplete: 'username' } },
+      { nome: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'current-password' } },
+    ],
+    onEnviar: async ({ email, senha }) => {
+      try { await entrar(email, senha); }
+      catch (erro) { formulario.definirErro('senha', erro.message); }
+    },
+  });
+
+  const elemento = cartaoEntrada({ logo, titulo, subtitulo, rodape },
+    h('section', { class: 'ctc-landing__section' },
+      h('div', { class: 'ctc-landing__section-title' }, 'Acesso'),
+      formulario.elemento,
+      criarBotao({ texto: 'Esqueci a senha', variante: 'ghost', bloco: true, onClick: () => abrirEsqueciSenha(formulario.obterValores().email) })),
+    permitirCriarConta ? h('section', { class: 'ctc-landing__section' },
+      h('div', { class: 'ctc-landing__section-title' }, 'Primeiro acesso'),
+      criarBotao({ texto: 'Criar conta', icone: 'usuario', variante: 'outline', bloco: true, onClick: abrirCriarConta })) : null);
+
+  return {
+    elemento,
+    mostrar: (alvo = document.body) => { formulario.limparErros(); alvo.append(elemento); },
+    remover: () => elemento.remove(),
+  };
+}
+
+/** Tela de quem entrou mas ainda nao tem nenhuma obra liberada. */
+function criarTelaAguardando({ logo, titulo, perfil, rodape, onAtualizar, onSair }) {
+  const botaoAtualizar = criarBotao({ texto: 'Verificar de novo', icone: 'check', variante: 'primary', bloco: true });
+  botaoAtualizar.addEventListener('click', () => comCarregamento(botaoAtualizar, onAtualizar));
+  const elemento = cartaoEntrada({ logo, titulo, subtitulo: `Olá, ${perfil.nome}`, rodape },
+    h('section', { class: 'ctc-landing__section' },
+      criarAlerta({
+        tipo: 'info',
+        titulo: 'Aguardando liberação',
+        mensagem: `Sua conta (${perfil.email}) foi criada, mas ainda não tem nenhuma obra liberada. Peça ao gestor da sua obra para adicionar você.`,
+      }),
+      botaoAtualizar,
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'outline', bloco: true, onClick: onSair })));
+  return { elemento, mostrar: (alvo = document.body) => alvo.append(elemento), remover: () => elemento.remove() };
+}
+
+function abrirTrocarSenha() {
+  const formulario = criarFormulario({
+    colunas: 1,
+    semBotoes: true,
+    campos: [
+      { nome: 'atual', rotulo: 'Senha atual', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'current-password' } },
+      { nome: 'nova', rotulo: 'Nova senha (mínimo 8 caracteres)', tipo: 'senha', obrigatorio: true, regras: { minCaracteres: 8 }, atributos: { autocomplete: 'new-password' } },
+      {
+        nome: 'nova2', rotulo: 'Repita a nova senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'new-password' },
+        regras: { validar: (v, valores) => (v === valores.nova ? true : 'As senhas não conferem.') },
+      },
+    ],
+    onEnviar: async ({ atual, nova }) => {
+      try {
+        await trocarSenha(atual, nova);
+        modal.fechar();
+        toast.sucesso('Senha alterada', 'Use a nova senha no próximo acesso.');
+      } catch (erro) {
+        formulario.definirErro(/atual|incorret/i.test(erro.message) ? 'atual' : 'nova', erro.message);
+      }
+    },
+  });
+  const modal = criarModal({
+    titulo: 'Trocar senha',
+    tamanho: 'sm',
+    destruirAoFechar: true,
+    conteudo: formulario.elemento,
+    acoes: [
+      { texto: 'Cancelar', variante: 'outline' },
+      { texto: 'Trocar senha', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+    ],
+  });
+  modal.abrir();
+}
+
+/**
+ * Painel da sessao (botao do canto superior direito):
+ *   abrirPainelSessao({ perfil, descricao, abasExtras: [{ id, texto, conteudo }], onSair, onNomeAlterado })
+ */
+function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, onNomeAlterado }) {
+  let modal = null;
+  async function alterarNome() {
+    modal.fechar();
+    const nome = await solicitarValor({
+      titulo: 'Alterar meu nome', rotulo: 'Nome completo', valor: perfil.nome, obrigatorio: true,
+      regras: { minCaracteres: 3, maxCaracteres: 80 }, textoConfirmar: 'Salvar',
+    });
+    if (!nome || nome.trim() === perfil.nome) return;
+    try {
+      await alterarMeuNome(nome);
+      toast.sucesso('Nome alterado', nome.trim());
+      if (typeof onNomeAlterado === 'function') onNomeAlterado(nome.trim());
+    } catch (erro) {
+      toast.erro('Nome não alterado', erro.message);
+    }
+  }
+  const sessao = h('div', { class: 'ctc-stack' },
+    h('p', { class: 'ctc-text-strong' }, perfil.nome),
+    h('p', { class: 'ctc-text-muted ctc-text-sm' }, perfil.email),
+    descricao ? h('p', { class: 'ctc-text-sm' }, descricao) : null,
+    criarAlerta({ tipo: 'info', mensagem: 'Você continua conectado neste navegador até clicar em "Sair". Em computador compartilhado, sempre saia ao terminar.' }),
+    h('div', { class: 'ctc-cluster' },
+      criarBotao({ texto: 'Alterar meu nome', icone: 'editar', variante: 'outline', onClick: alterarNome }),
+      criarBotao({ texto: 'Trocar senha', icone: 'configuracao', variante: 'outline', onClick: () => { modal.fechar(); abrirTrocarSenha(); } }),
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'danger-soft', onClick: () => { modal.fechar(); onSair(); } })));
+  const abas = criarAbas({
+    dentroDeModal: true,
+    abas: [{ id: 'sessao', texto: 'Sessão', conteudo: sessao }, ...abasExtras],
+  });
+  modal = criarModal({
+    titulo: 'Sessão',
+    destruirAoFechar: true,
+    conteudo: abas.elemento,
+    acoes: [{ texto: 'Fechar', variante: 'primary' }],
+  });
+  modal.abrir();
+}
+
 /* ===== app.js ===== */
 /* =============================================================================
-   Controle de Óleo Diesel — app.js
-   Versao: 1.5.0 (todas as skills: indicador vermelho calmo, icones em quadrados, abas com icone, linhas sem fundo amarelo, grafico com resumo, uma acao principal)
-   1.4.0 (visual: icones Kubai duotone nos botoes e indicadores; movimento Oil Motion nos botoes, janelas e numeros)
+   Controle de Combustível — app.js
+   Versao: 2.0.0 (CTC App Standard v1.10.0: fluxo de abertura do Grupo CSD — login do
+          Portal KZ -> Privacidade e Termos de Uso -> tela de entrada -> carregamento
+          -> boas-vindas; nome unico "Controle de Combustível"; visual so do padrao)
+   1.5.0 (indicador vermelho calmo, abas com icone, grafico com resumo, uma acao principal)
    1.3.0 (painel gerencial: KPIs com comparacao, Pendencias com acao, litros por equipamento)
-   1.2.1 (entrada direta pelo papel no Portal; tela unica; Vincular NF com valor total; Controlador no menu com aba Relatorios)
-   Feito a partir do CTC App Base (CTC App Standard v1.8.0).
+   1.2.1 (tela unica; Vincular NF com valor total; aba Relatorios no Controlador)
+   Feito a partir do CTC App Base (CTC App Standard v1.10.0).
 
    FLUXO
    1. Almoxarifado lanca cada abastecimento: data, maquina, litros (horimetro e
@@ -6618,171 +7609,47 @@ function mostrarCarregamento(tipo, sub = '', { logo, rodape = '', titulo, etapas
    REGRAS DESTE ARQUIVO
    - Interface montada SOMENTE com componentes de ./compartilhado/componentes.js
    - Logica comum SOMENTE de ./compartilhado/funcionalidades.js
+   - Login e nuvem do Portal KZ SOMENTE de ./compartilhado/acesso-kz.js
    - Nenhum estilo proprio: toda a aparencia vem de design-system.css
 
    ESTRUTURA
-   00. Configuracao de acesso e base
+   00. Configuracao de acesso e base (Portal KZ, Privacidade, carregamento)
    01. Dados (estrutura e base de demonstracao ficticia)
    02. Utilitarios
-   03. Pagina: Painel
-   04. Pagina: Abastecimentos
-   05. Pagina: Vincular NF
-   06. Pagina: Notas fiscais
-   07. Pagina: Relatorio por NF (Excel e impressao)
-   08. Pagina: Maquinas
-   09. Montagem do aplicativo (tela de entrada -> aplicativo)
+   03. Tela unica: painel e lancamentos
+   04. Vincular NF / Notas fiscais
+   05. Relatorios (aba do Controlador)
+   06. Lancamento de abastecimento
+   07. Relatorio por NF (Excel e impressao)
+   08. Equipamentos
+   09. Montagem do aplicativo (base da obra, menu, paginas, boas-vindas)
+   10. Abertura: Portal KZ -> tela de entrada -> Privacidade e Termos (ao Entrar)
    ========================================================================== */
 
 
 
-/* =============================================================================
-   v1.4.0 — VISUAL: icones Kubai (duotone) e movimento dos botoes/janelas (Oil Motion)
-   So este arquivo muda: a biblioteca em ./compartilhado fica intacta.
-   Icones: Kubai Icons, estilo duotone (MIT, (c) 2026 Kubai087 e contribuidores),
-   convertidos para o ICONES (cor principal = cor do texto; secundaria = 40%).
-   ========================================================================== */
-const ICONES_KUBAI = {
-  "info": "<g transform=\"scale(1.5)\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M8 7.625V11.625\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6.875 4.75A1.125 1.125 0 1 1 9.125 4.75A1.125 1.125 0 1 1 6.875 4.75Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "alerta": "<g transform=\"scale(1.5)\"><path d=\"M4.913 5.145C6.187 3.021 6.868 1.887 8 1.887C9.132 1.887 9.813 3.021 11.087 5.145L13.129 8.548C14.479 10.798 15.182 11.971 14.608 12.985C14.034 14 12.666 14 10.042 14L5.958 14C3.334 14 1.966 14 1.392 12.985C0.818 11.971 1.521 10.798 2.871 8.548Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M8 6V8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6.875 11.375A1.125 1.125 0 1 1 9.125 11.375A1.125 1.125 0 1 1 6.875 11.375Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "erro": "<g transform=\"scale(1.5)\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5.75 5.75L10.25 10.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10.25 5.75L5.75 10.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "sucesso": "<g transform=\"scale(1.5)\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5.25 7.75L7.25 9.75L10.75 6.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "busca": "<defs><mask id=\"kb-busca-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M1 6.75A5.75 5.75 0 1 1 12.5 6.75A5.75 5.75 0 1 1 1 6.75Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-busca-g1)\"><path d=\"M10.379 10.379C10.867 9.891 11.658 9.891 12.146 10.379L14.621 12.854C15.109 13.342 15.109 14.133 14.621 14.621L14.621 14.621C14.133 15.109 13.342 15.109 12.854 14.621L10.379 12.146C9.891 11.658 9.891 10.867 10.379 10.379Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M1 6.75A5.75 5.75 0 1 1 12.5 6.75A5.75 5.75 0 1 1 1 6.75Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M4 7A3 3 0 0 1 7 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "painel": "<g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L5.7 2C6.443 2 6.914 2 7.207 2.293C7.5 2.586 7.5 3.057 7.5 3.8L7.5 7.2C7.5 7.943 7.5 8.414 7.207 8.707C6.914 9 6.443 9 5.7 9L3.8 9C3.057 9 2.586 9 2.293 8.707C2 8.414 2 7.943 2 7.2Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M2 11.333C2 11.057 2 10.586 2.293 10.293C2.586 10 3.057 10 3.333 10L5.7 10C6.443 10 6.914 10 7.207 10.293C7.5 10.586 7.5 11.057 7.5 11.8L7.5 12.2C7.5 12.943 7.5 13.414 7.207 13.707C6.914 14 6.443 14 5.7 14L4.667 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 11.333Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M8.5 3.8C8.5 3.057 8.5 2.586 8.793 2.293C9.086 2 9.557 2 10.3 2L11.333 2C11.886 2 12.828 2 13.414 2.586C14 3.172 14 4.114 14 4.667L14 4.667C14 4.943 14 5.414 13.707 5.707C13.414 6 12.943 6 12.667 6L10.3 6C9.557 6 9.086 6 8.793 5.707C8.5 5.414 8.5 4.943 8.5 4.2Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M8.5 8.8C8.5 8.057 8.5 7.586 8.793 7.293C9.086 7 9.557 7 10.3 7L12.2 7C12.943 7 13.414 7 13.707 7.293C14 7.586 14 8.057 14 8.8L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L10.3 14C9.557 14 9.086 14 8.793 13.707C8.5 13.414 8.5 12.943 8.5 12.2Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g>",
-  "tabela": "<defs><clipPath id=\"kb-tabela-c0\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M-1 -1L17 -1L17 5L-1 5Z\"/></clipPath><clipPath id=\"kb-tabela-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M-1 6L17 6L17 9.5L-1 9.5Z\"/></clipPath><mask id=\"kb-tabela-x1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M7.5 -1L8.5 -1L8.5 17L7.5 17Z\" fill=\"#000\" stroke=\"none\"/></mask><clipPath id=\"kb-tabela-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M-1 10.5L17 10.5L17 17.5L-1 17.5Z\"/></clipPath><mask id=\"kb-tabela-x2\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M7.5 -1L8.5 -1L8.5 17L7.5 17Z\" fill=\"#000\" stroke=\"none\"/></mask></defs><g transform=\"scale(1.5)\"><g clip-path=\"url(#kb-tabela-c0)\"><path d=\"M1 7.4C1 5.171 1 3.757 1.879 2.879C2.757 2 4.171 2 6.4 2L9.6 2C11.829 2 13.243 2 14.121 2.879C15 3.757 15 5.171 15 7.4L15 8.6C15 10.829 15 12.243 14.121 13.121C13.243 14 11.829 14 9.6 14L6.4 14C4.171 14 2.757 14 1.879 13.121C1 12.243 1 10.829 1 8.6Z\" fill=\"currentColor\" stroke=\"none\"/></g><g mask=\"url(#kb-tabela-x1)\"><g clip-path=\"url(#kb-tabela-c1)\"><path d=\"M1 7.4C1 5.171 1 3.757 1.879 2.879C2.757 2 4.171 2 6.4 2L9.6 2C11.829 2 13.243 2 14.121 2.879C15 3.757 15 5.171 15 7.4L15 8.6C15 10.829 15 12.243 14.121 13.121C13.243 14 11.829 14 9.6 14L6.4 14C4.171 14 2.757 14 1.879 13.121C1 12.243 1 10.829 1 8.6Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g><g mask=\"url(#kb-tabela-x2)\"><g clip-path=\"url(#kb-tabela-c2)\"><path d=\"M1 7.4C1 5.171 1 3.757 1.879 2.879C2.757 2 4.171 2 6.4 2L9.6 2C11.829 2 13.243 2 14.121 2.879C15 3.757 15 5.171 15 7.4L15 8.6C15 10.829 15 12.243 14.121 13.121C13.243 14 11.829 14 9.6 14L6.4 14C4.171 14 2.757 14 1.879 13.121C1 12.243 1 10.829 1 8.6Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g></g>",
-  "documento": "<g transform=\"scale(1.5)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5 5.875C5 5.53 5.28 5.25 5.625 5.25L10.375 5.25C10.72 5.25 11 5.53 11 5.875L11 5.875C11 6.22 10.72 6.5 10.375 6.5L5.625 6.5C5.28 6.5 5 6.22 5 5.875Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5 8.5C5 8.155 5.28 7.875 5.625 7.875L10.375 7.875C10.72 7.875 11 8.155 11 8.5L11 8.5C11 8.845 10.72 9.125 10.375 9.125L5.625 9.125C5.28 9.125 5 8.845 5 8.5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5 11.125C5 10.78 5.28 10.5 5.625 10.5L7.875 10.5C8.22 10.5 8.5 10.78 8.5 11.125L8.5 11.125C8.5 11.47 8.22 11.75 7.875 11.75L5.625 11.75C5.28 11.75 5 11.47 5 11.125Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "grafico": "<g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M2 9.167C2 8.557 2 8.086 2.293 7.793C2.586 7.5 3.057 7.5 3.667 7.5L3.667 7.5C4.276 7.5 4.748 7.5 5.04 7.793C5.333 8.086 5.333 8.557 5.333 9.167L5.333 12.333C5.333 12.943 5.333 13.414 5.04 13.707C4.748 14 4.276 14 3.667 14L3.667 14C3.057 14 2.586 14 2.293 13.707C2 13.414 2 12.943 2 12.333Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M6.333 3.667C6.333 3.057 6.333 2.586 6.626 2.293C6.919 2 7.39 2 8 2L8 2C8.61 2 9.081 2 9.374 2.293C9.667 2.586 9.667 3.057 9.667 3.667L9.667 12.333C9.667 12.943 9.667 13.414 9.374 13.707C9.081 14 8.61 14 8 14L8 14C7.39 14 6.919 14 6.626 13.707C6.333 13.414 6.333 12.943 6.333 12.333Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10.667 6.667C10.667 6.057 10.667 5.586 10.96 5.293C11.252 5 11.724 5 12.333 5L12.333 5C12.943 5 13.414 5 13.707 5.293C14 5.586 14 6.057 14 6.667L14 12.333C14 12.943 14 13.414 13.707 13.707C13.414 14 12.943 14 12.333 14L12.333 14C11.724 14 11.252 14 10.96 13.707C10.667 13.414 10.667 12.943 10.667 12.333Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g>",
-  "barras": "<g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M2 10.667C2 10.057 2 9.586 2.293 9.293C2.586 9 3.057 9 3.667 9L3.667 9C4.276 9 4.748 9 5.04 9.293C5.333 9.586 5.333 10.057 5.333 10.667L5.333 12.333C5.333 12.943 5.333 13.414 5.04 13.707C4.748 14 4.276 14 3.667 14L3.667 14C3.057 14 2.586 14 2.293 13.707C2 13.414 2 12.943 2 12.333Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M6.333 7.167C6.333 6.557 6.333 6.086 6.626 5.793C6.919 5.5 7.39 5.5 8 5.5L8 5.5C8.61 5.5 9.081 5.5 9.374 5.793C9.667 6.086 9.667 6.557 9.667 7.167L9.667 12.333C9.667 12.943 9.667 13.414 9.374 13.707C9.081 14 8.61 14 8 14L8 14C7.39 14 6.919 14 6.626 13.707C6.333 13.414 6.333 12.943 6.333 12.333Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M10.667 3.667C10.667 3.057 10.667 2.586 10.96 2.293C11.252 2 11.724 2 12.333 2L12.333 2C12.943 2 13.414 2 13.707 2.293C14 2.586 14 3.057 14 3.667L14 12.333C14 12.943 14 13.414 13.707 13.707C13.414 14 12.943 14 12.333 14L12.333 14C11.724 14 11.252 14 10.96 13.707C10.667 13.414 10.667 12.943 10.667 12.333Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "moeda": "<defs><mask id=\"kb-moeda-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M5.5 9.25A4.75 4.75 0 1 1 15 9.25A4.75 4.75 0 1 1 5.5 9.25Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-moeda-g1)\"><path d=\"M1 6.75A4.75 4.75 0 1 1 10.5 6.75A4.75 4.75 0 1 1 1 6.75Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M5.5 9.25A4.75 4.75 0 1 1 15 9.25A4.75 4.75 0 1 1 5.5 9.25Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M9.634 8.146C9.779 7.861 9.943 7.537 10.25 7.537C10.557 7.537 10.721 7.861 10.866 8.146L10.866 8.146C10.904 8.22 10.965 8.341 11.062 8.412C11.16 8.483 11.294 8.504 11.376 8.517L11.376 8.517C11.692 8.566 12.051 8.622 12.146 8.914C12.241 9.207 11.983 9.463 11.756 9.688L11.756 9.688C11.697 9.747 11.601 9.842 11.564 9.957C11.527 10.072 11.548 10.206 11.561 10.288L11.561 10.288C11.612 10.603 11.67 10.962 11.421 11.142C11.173 11.323 10.849 11.157 10.565 11.012L10.565 11.011C10.491 10.974 10.371 10.912 10.25 10.912C10.129 10.912 10.009 10.974 9.935 11.011L9.935 11.012C9.651 11.157 9.327 11.323 9.079 11.142C8.83 10.962 8.888 10.603 8.939 10.288L8.939 10.288C8.952 10.206 8.973 10.072 8.936 9.957C8.899 9.842 8.803 9.747 8.744 9.688L8.744 9.688C8.517 9.463 8.259 9.207 8.354 8.914C8.449 8.622 8.808 8.566 9.124 8.517L9.124 8.517C9.206 8.504 9.34 8.483 9.438 8.412C9.535 8.341 9.596 8.22 9.634 8.146Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "calendario": "<defs><mask id=\"kb-calendario-g4\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M4.875 2.625C4.875 2.28 5.155 2 5.5 2L5.5 2C5.845 2 6.125 2.28 6.125 2.625L6.125 4.375C6.125 4.72 5.845 5 5.5 5L5.5 5C5.155 5 4.875 4.72 4.875 4.375ZM9.875 2.625C9.875 2.28 10.155 2 10.5 2L10.5 2C10.845 2 11.125 2.28 11.125 2.625L11.125 4.375C11.125 4.72 10.845 5 10.5 5L10.5 5C10.155 5 9.875 4.72 9.875 4.375Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.846\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g mask=\"url(#kb-calendario-g4)\"><path d=\"M2 8C2 6.143 2 4.964 2.732 4.232C3.464 3.5 4.643 3.5 6.5 3.5L9.5 3.5C11.357 3.5 12.536 3.5 13.268 4.232C14 4.964 14 6.143 14 8L14 9.5C14 11.357 14 12.536 13.268 13.268C12.536 14 11.357 14 9.5 14L6.5 14C4.643 14 3.464 14 2.732 13.268C2 12.536 2 11.357 2 9.5Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g mask=\"url(#kb-calendario-g4)\"><path d=\"M4.625 8.5A0.625 0.625 0 1 1 5.875 8.5A0.625 0.625 0 1 1 4.625 8.5ZM4.625 11.25A0.625 0.625 0 1 1 5.875 11.25A0.625 0.625 0 1 1 4.625 11.25ZM7.375 8.5A0.625 0.625 0 1 1 8.625 8.5A0.625 0.625 0 1 1 7.375 8.5ZM7.375 11.25A0.625 0.625 0 1 1 8.625 11.25A0.625 0.625 0 1 1 7.375 11.25ZM10.125 8.5A0.625 0.625 0 1 1 11.375 8.5A0.625 0.625 0 1 1 10.125 8.5ZM10.125 11.25A0.625 0.625 0 1 1 11.375 11.25A0.625 0.625 0 1 1 10.125 11.25Z\" fill=\"currentColor\" stroke=\"none\"/></g><g mask=\"url(#kb-calendario-g4)\"><path d=\"M2 8C2 6.143 2 4.964 2.732 4.232C3.464 3.5 4.643 3.5 6.5 3.5L9.5 3.5C11.357 3.5 12.536 3.5 13.268 4.232C14 4.964 14 6.143 14 8L14 9.5C14 11.357 14 12.536 13.268 13.268C12.536 14 11.357 14 9.5 14L6.5 14C4.643 14 3.464 14 2.732 13.268C2 12.536 2 11.357 2 9.5Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g mask=\"url(#kb-calendario-g4)\"><path d=\"M4.625 8.5A0.625 0.625 0 1 1 5.875 8.5A0.625 0.625 0 1 1 4.625 8.5ZM4.625 11.25A0.625 0.625 0 1 1 5.875 11.25A0.625 0.625 0 1 1 4.625 11.25ZM7.375 8.5A0.625 0.625 0 1 1 8.625 8.5A0.625 0.625 0 1 1 7.375 8.5ZM7.375 11.25A0.625 0.625 0 1 1 8.625 11.25A0.625 0.625 0 1 1 7.375 11.25ZM10.125 8.5A0.625 0.625 0 1 1 11.375 8.5A0.625 0.625 0 1 1 10.125 8.5ZM10.125 11.25A0.625 0.625 0 1 1 11.375 11.25A0.625 0.625 0 1 1 10.125 11.25Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M4.875 2.625C4.875 2.28 5.155 2 5.5 2L5.5 2C5.845 2 6.125 2.28 6.125 2.625L6.125 4.375C6.125 4.72 5.845 5 5.5 5L5.5 5C5.155 5 4.875 4.72 4.875 4.375ZM9.875 2.625C9.875 2.28 10.155 2 10.5 2L10.5 2C10.845 2 11.125 2.28 11.125 2.625L11.125 4.375C11.125 4.72 10.845 5 10.5 5L10.5 5C10.155 5 9.875 4.72 9.875 4.375Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "configuracao": "<g transform=\"scale(1.5)\"><path d=\"M2.75 8A5.25 5.25 0 1 1 13.25 8A5.25 5.25 0 1 1 2.75 8ZM12.2 8C12.2 7.493 12.2 7.139 12.42 6.92C12.639 6.7 12.993 6.7 13.5 6.7L13.7 6.7C14.207 6.7 14.561 6.7 14.78 6.92C15 7.139 15 7.493 15 8L15 8C15 8.507 15 8.861 14.78 9.08C14.561 9.3 14.207 9.3 13.7 9.3L13.5 9.3C12.993 9.3 12.639 9.3 12.42 9.08C12.2 8.861 12.2 8.507 12.2 8ZM10.97 10.97C11.329 10.611 11.578 10.361 11.889 10.361C12.2 10.361 12.45 10.611 12.808 10.97L12.95 11.111C13.308 11.47 13.558 11.72 13.558 12.031C13.558 12.341 13.308 12.591 12.95 12.95L12.95 12.95C12.591 13.308 12.341 13.558 12.031 13.558C11.72 13.558 11.47 13.308 11.111 12.95L10.97 12.808C10.611 12.45 10.361 12.2 10.361 11.889C10.361 11.578 10.611 11.329 10.97 10.97ZM8 12.2C8.507 12.2 8.861 12.2 9.08 12.42C9.3 12.639 9.3 12.993 9.3 13.5L9.3 13.7C9.3 14.207 9.3 14.561 9.08 14.78C8.861 15 8.507 15 8 15L8 15C7.493 15 7.139 15 6.92 14.78C6.7 14.561 6.7 14.207 6.7 13.7L6.7 13.5C6.7 12.993 6.7 12.639 6.92 12.42C7.139 12.2 7.493 12.2 8 12.2ZM5.03 10.97C5.389 11.329 5.639 11.578 5.639 11.889C5.639 12.2 5.389 12.45 5.03 12.808L4.889 12.95C4.53 13.308 4.28 13.558 3.969 13.558C3.659 13.558 3.409 13.308 3.05 12.95L3.05 12.95C2.692 12.591 2.442 12.341 2.442 12.031C2.442 11.72 2.692 11.47 3.05 11.111L3.192 10.97C3.55 10.611 3.8 10.361 4.111 10.361C4.422 10.361 4.671 10.611 5.03 10.97ZM3.8 8C3.8 8.507 3.8 8.861 3.58 9.08C3.361 9.3 3.007 9.3 2.5 9.3L2.3 9.3C1.793 9.3 1.439 9.3 1.22 9.08C1 8.861 1 8.507 1 8L1 8C1 7.493 1 7.139 1.22 6.92C1.439 6.7 1.793 6.7 2.3 6.7L2.5 6.7C3.007 6.7 3.361 6.7 3.58 6.92C3.8 7.139 3.8 7.493 3.8 8ZM5.03 5.03C4.671 5.389 4.422 5.639 4.111 5.639C3.8 5.639 3.55 5.389 3.192 5.03L3.05 4.889C2.692 4.53 2.442 4.28 2.442 3.969C2.442 3.659 2.692 3.409 3.05 3.05L3.05 3.05C3.409 2.692 3.659 2.442 3.969 2.442C4.28 2.442 4.53 2.692 4.889 3.05L5.03 3.192C5.389 3.55 5.639 3.8 5.639 4.111C5.639 4.422 5.389 4.671 5.03 5.03ZM8 3.8C7.493 3.8 7.139 3.8 6.92 3.58C6.7 3.361 6.7 3.007 6.7 2.5L6.7 2.3C6.7 1.793 6.7 1.439 6.92 1.22C7.139 1 7.493 1 8 1L8 1C8.507 1 8.861 1 9.08 1.22C9.3 1.439 9.3 1.793 9.3 2.3L9.3 2.5C9.3 3.007 9.3 3.361 9.08 3.58C8.861 3.8 8.507 3.8 8 3.8ZM10.97 5.03C10.611 4.671 10.361 4.422 10.361 4.111C10.361 3.8 10.611 3.55 10.97 3.192L11.111 3.05C11.47 2.692 11.72 2.442 12.031 2.442C12.341 2.442 12.591 2.692 12.95 3.05L12.95 3.05C13.308 3.409 13.558 3.659 13.558 3.969C13.558 4.28 13.308 4.53 12.95 4.889L12.808 5.03C12.45 5.389 12.2 5.639 11.889 5.639C11.578 5.639 11.329 5.389 10.97 5.03Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5.75 8A2.25 2.25 0 1 1 10.25 8A2.25 2.25 0 1 1 5.75 8Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "usuario": "<g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M5 5A3 3 0 1 1 11 5A3 3 0 1 1 5 5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M2 12.846C2 10.722 3.722 9 5.846 9L10.154 9C12.278 9 14 10.722 14 12.846L14 12.846C14 13.483 13.483 14 12.846 14L3.154 14C2.517 14 2 13.483 2 12.846Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g>",
-  "sair": "<defs><mask id=\"kb-sair-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M5 8C5 7.586 5.336 7.25 5.75 7.25L10.5 7.25L10.5 7.25C10.5 6.865 10.5 6.089 11.092 5.824C11.684 5.56 12.262 6.077 12.549 6.334L13.108 6.834C13.53 7.212 13.911 7.553 13.911 8C13.911 8.447 13.53 8.788 13.108 9.166L12.549 9.666C12.262 9.923 11.684 10.44 11.092 10.176C10.5 9.911 10.5 9.135 10.5 8.75L10.5 8.75L5.75 8.75C5.336 8.75 5 8.414 5 8Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.846\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g mask=\"url(#kb-sair-g1)\"><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L5.9 2C7.386 2 8.328 2 8.914 2.586C9.5 3.172 9.5 4.114 9.5 5.6L9.5 10.4C9.5 11.886 9.5 12.828 8.914 13.414C8.328 14 7.386 14 5.9 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><path d=\"M5 8C5 7.586 5.336 7.25 5.75 7.25L10.5 7.25L10.5 7.25C10.5 6.865 10.5 6.089 11.092 5.824C11.684 5.56 12.262 6.077 12.549 6.334L13.108 6.834C13.53 7.212 13.911 7.553 13.911 8C13.911 8.447 13.53 8.788 13.108 9.166L12.549 9.666C12.262 9.923 11.684 10.44 11.092 10.176C10.5 9.911 10.5 9.135 10.5 8.75L10.5 8.75L5.75 8.75C5.336 8.75 5 8.414 5 8Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "lixeira": "<g transform=\"scale(1.5)\"><path d=\"M2 3.25C2 3.134 2 2.851 2.176 2.676C2.351 2.5 2.634 2.5 2.75 2.5L6.5 2.5L6.5 2.08C6.5 1.634 6.5 1.351 6.676 1.176C6.851 1 7.134 1 7.58 1L8.42 1C8.866 1 9.149 1 9.324 1.176C9.5 1.351 9.5 1.634 9.5 2.08L9.5 2.5L13.25 2.5C13.366 2.5 13.649 2.5 13.824 2.676C14 2.851 14 3.134 14 3.25L14 3.25C14 3.366 14 3.649 13.824 3.824C13.649 4 13.366 4 13.25 4L2.75 4C2.634 4 2.351 4 2.176 3.824C2 3.649 2 3.366 2 3.25Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M3 6.8C3 6.057 3 5.586 3.293 5.293C3.586 5 4.057 5 4.8 5L11.2 5C11.943 5 12.414 5 12.707 5.293C13 5.586 13 6.057 13 6.8L13 10.5C13 12.357 13 13.536 12.268 14.268C11.536 15 10.357 15 8.5 15L7.5 15C5.643 15 4.464 15 3.732 14.268C3 13.536 3 12.357 3 10.5Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M6.25 8.125C6.25 7.78 6.53 7.5 6.875 7.5L6.875 7.5C7.22 7.5 7.5 7.78 7.5 8.125L7.5 11.875C7.5 12.22 7.22 12.5 6.875 12.5L6.875 12.5C6.53 12.5 6.25 12.22 6.25 11.875ZM8.75 8.125C8.75 7.78 9.03 7.5 9.375 7.5L9.375 7.5C9.72 7.5 10 7.78 10 8.125L10 11.875C10 12.22 9.72 12.5 9.375 12.5L9.375 12.5C9.03 12.5 8.75 12.22 8.75 11.875Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "editar": "<defs><clipPath id=\"kb-editar-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M-6 2.828L12 20.828L-6 20.828Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M3.8 14C3.057 14 2.586 14 2.293 13.707C2 13.414 2 12.943 2 12.2L2 11.172L9.286 3.886L12.114 6.714L4.828 14Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g clip-path=\"url(#kb-editar-c1)\"><path d=\"M3.8 14C3.057 14 2.586 14 2.293 13.707C2 13.414 2 12.943 2 12.2L2 11.172L9.286 3.886L12.114 6.714L4.828 14Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M9.993 3.178L10.311 2.86C10.837 2.335 11.17 2.002 11.584 2.002C11.998 2.002 12.332 2.335 12.857 2.86L13.14 3.143C13.665 3.668 13.998 4.002 13.998 4.416C13.998 4.83 13.665 5.163 13.14 5.689L12.822 6.007Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "download": "<defs><mask id=\"kb-download-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M7.25 2.75C7.25 2.336 7.586 2 8 2L8 2C8.414 2 8.75 2.336 8.75 2.75L8.75 7.5L8.75 7.5C9.135 7.5 9.911 7.5 10.176 8.092C10.44 8.684 9.923 9.262 9.666 9.549L9.166 10.108C8.788 10.53 8.447 10.911 8 10.911C7.553 10.911 7.212 10.53 6.834 10.108L6.334 9.549C6.077 9.262 5.56 8.684 5.824 8.092C6.089 7.5 6.865 7.5 7.25 7.5L7.25 7.5Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.846\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g mask=\"url(#kb-download-g1)\"><path d=\"M2 10.1C2 8.614 2 7.672 2.586 7.086C3.172 6.5 4.114 6.5 5.6 6.5L10.4 6.5C11.886 6.5 12.828 6.5 13.414 7.086C14 7.672 14 8.614 14 10.1L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><path d=\"M7.25 2.75C7.25 2.336 7.586 2 8 2L8 2C8.414 2 8.75 2.336 8.75 2.75L8.75 7.5L8.75 7.5C9.135 7.5 9.911 7.5 10.176 8.092C10.44 8.684 9.923 9.262 9.666 9.549L9.166 10.108C8.788 10.53 8.447 10.911 8 10.911C7.553 10.911 7.212 10.53 6.834 10.108L6.334 9.549C6.077 9.262 5.56 8.684 5.824 8.092C6.089 7.5 6.865 7.5 7.25 7.5L7.25 7.5Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "upload": "<defs><mask id=\"kb-upload-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5L8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.846\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g mask=\"url(#kb-upload-g1)\"><path d=\"M2 10.1C2 8.614 2 7.672 2.586 7.086C3.172 6.5 4.114 6.5 5.6 6.5L10.4 6.5C11.886 6.5 12.828 6.5 13.414 7.086C14 7.672 14 8.614 14 10.1L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><path d=\"M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5L8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "filtro": "<g transform=\"scale(1.5)\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M4.75 5.5H11.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 8H10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7.25 10.5H8.75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "olho": "<g transform=\"scale(1.5)\"><path d=\"M1.055 7.633A7.265 7.265 0 0 1 14.945 7.633A1.25 1.25 0 0 1 14.945 8.367A7.265 7.265 0 0 1 1.055 8.367A1.25 1.25 0 0 1 1.055 7.633Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5 8A3 3 0 1 1 11 8A3 3 0 1 1 5 8Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "salvar": "<defs><clipPath id=\"kb-salvar-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L10.4 2C11.886 2 12.828 2 13.414 2.586C14 3.172 14 4.114 14 5.6L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\"/></clipPath><clipPath id=\"kb-salvar-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L10.4 2C11.886 2 12.828 2 13.414 2.586C14 3.172 14 4.114 14 5.6L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L10.4 2C11.886 2 12.828 2 13.414 2.586C14 3.172 14 4.114 14 5.6L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g clip-path=\"url(#kb-salvar-c1)\"><path d=\"M5 2L10 2L10 3.7C10 4.443 10 4.914 9.707 5.207C9.414 5.5 8.943 5.5 8.2 5.5L6.8 5.5C6.057 5.5 5.586 5.5 5.293 5.207C5 4.914 5 4.443 5 3.7Z\" fill=\"currentColor\" stroke=\"none\"/></g><g clip-path=\"url(#kb-salvar-c2)\"><path d=\"M4 11.2C4 10.085 4 9.379 4.439 8.939C4.879 8.5 5.585 8.5 6.7 8.5L9.3 8.5C10.415 8.5 11.121 8.5 11.561 8.939C12 9.379 12 10.085 12 11.2L12 14L4 14Z\" fill=\"currentColor\" stroke=\"none\"/></g></g></g>",
-  "caixa": "<defs><clipPath id=\"kb-caixa-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M2 5.5C2 4.643 2 3.464 2.732 2.732C3.464 2 4.643 2 5.5 2L10.5 2C11.357 2 12.536 2 13.268 2.732C14 3.464 14 4.643 14 5.5L14 5.5L2 5.5Z\"/></clipPath><clipPath id=\"kb-caixa-c3\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M2 6.5L14 6.5L14 9.5C14 11.357 14 12.536 13.268 13.268C12.536 14 11.357 14 9.5 14L6.5 14C4.643 14 3.464 14 2.732 13.268C2 12.536 2 11.357 2 9.5Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M2 5.5C2 4.643 2 3.464 2.732 2.732C3.464 2 4.643 2 5.5 2L10.5 2C11.357 2 12.536 2 13.268 2.732C14 3.464 14 4.643 14 5.5L14 5.5L2 5.5Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M2 6.5L14 6.5L14 9.5C14 11.357 14 12.536 13.268 13.268C12.536 14 11.357 14 9.5 14L6.5 14C4.643 14 3.464 14 2.732 13.268C2 12.536 2 11.357 2 9.5Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g clip-path=\"url(#kb-caixa-c2)\"><path d=\"M6.5 2L9.5 2L9.5 5.5L6.5 5.5Z\" fill=\"currentColor\" stroke=\"none\"/></g><g clip-path=\"url(#kb-caixa-c3)\"><path d=\"M6.5 6.5L9.5 6.5L9.5 8C9.5 8.443 9.5 8.914 9.207 9.207C8.914 9.5 8.443 9.5 8 9.5L8 9.5C7.557 9.5 7.086 9.5 6.793 9.207C6.5 8.914 6.5 8.443 6.5 8Z\" fill=\"currentColor\" stroke=\"none\"/></g></g></g>",
-  "sinc": "<g transform=\"scale(1.5)\"><path d=\"M2.023 7.477A6 6 0 0 1 12.243 3.757\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.911 4.777C14.943 5.343 14.971 5.853 14.655 6.169C14.339 6.485 13.829 6.457 13.263 6.425L13.263 6.425C12.129 6.363 11.354 6.32 11.123 5.714C10.891 5.109 11.44 4.56 12.243 3.757L12.243 3.757C13.046 2.954 13.595 2.405 14.2 2.637C14.806 2.868 14.849 3.643 14.911 4.777Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.977 8.523A6 6 0 0 1 3.757 12.243\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1.089 11.223C1.057 10.657 1.029 10.147 1.345 9.831C1.661 9.515 2.171 9.543 2.737 9.575L2.737 9.575C3.871 9.637 4.646 9.68 4.877 10.286C5.109 10.891 4.56 11.44 3.757 12.243L3.757 12.243C2.954 13.046 2.405 13.595 1.8 13.363C1.194 13.132 1.151 12.357 1.089 11.223Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "excel": "<defs><clipPath id=\"kb-excel-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M0 4.75L16 4.75L16 6.25L0 6.25Z\"/></clipPath><mask id=\"kb-excel-x1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M7.5 0L8.5 0L8.5 16L7.5 16Z\" fill=\"#000\" stroke=\"none\"/></mask><clipPath id=\"kb-excel-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M0 7.25L16 7.25L16 8.75L0 8.75Z\"/></clipPath><mask id=\"kb-excel-x2\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M7.5 0L8.5 0L8.5 16L7.5 16Z\" fill=\"#000\" stroke=\"none\"/></mask><clipPath id=\"kb-excel-c3\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M0 9.75L16 9.75L16 11.25L0 11.25Z\"/></clipPath><mask id=\"kb-excel-x3\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M7.5 0L8.5 0L8.5 16L7.5 16Z\" fill=\"#000\" stroke=\"none\"/></mask></defs><g transform=\"scale(1.5)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g mask=\"url(#kb-excel-x1)\"><g clip-path=\"url(#kb-excel-c1)\"><path d=\"M4.5 6.55C4.5 5.807 4.5 5.336 4.793 5.043C5.086 4.75 5.557 4.75 6.3 4.75L9.7 4.75C10.443 4.75 10.914 4.75 11.207 5.043C11.5 5.336 11.5 5.807 11.5 6.55L11.5 9.45C11.5 10.193 11.5 10.664 11.207 10.957C10.914 11.25 10.443 11.25 9.7 11.25L6.3 11.25C5.557 11.25 5.086 11.25 4.793 10.957C4.5 10.664 4.5 10.193 4.5 9.45Z\" fill=\"currentColor\" stroke=\"none\"/></g></g><g mask=\"url(#kb-excel-x2)\"><g clip-path=\"url(#kb-excel-c2)\"><path d=\"M4.5 6.55C4.5 5.807 4.5 5.336 4.793 5.043C5.086 4.75 5.557 4.75 6.3 4.75L9.7 4.75C10.443 4.75 10.914 4.75 11.207 5.043C11.5 5.336 11.5 5.807 11.5 6.55L11.5 9.45C11.5 10.193 11.5 10.664 11.207 10.957C10.914 11.25 10.443 11.25 9.7 11.25L6.3 11.25C5.557 11.25 5.086 11.25 4.793 10.957C4.5 10.664 4.5 10.193 4.5 9.45Z\" fill=\"currentColor\" stroke=\"none\"/></g></g><g mask=\"url(#kb-excel-x3)\"><g clip-path=\"url(#kb-excel-c3)\"><path d=\"M4.5 6.55C4.5 5.807 4.5 5.336 4.793 5.043C5.086 4.75 5.557 4.75 6.3 4.75L9.7 4.75C10.443 4.75 10.914 4.75 11.207 5.043C11.5 5.336 11.5 5.807 11.5 6.55L11.5 9.45C11.5 10.193 11.5 10.664 11.207 10.957C10.914 11.25 10.443 11.25 9.7 11.25L6.3 11.25C5.557 11.25 5.086 11.25 4.793 10.957C4.5 10.664 4.5 10.193 4.5 9.45Z\" fill=\"currentColor\" stroke=\"none\"/></g></g></g>",
-  "relatorio": "<g transform=\"scale(1.5)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M4.75 8.75C4.75 8.336 5.086 8 5.5 8L5.5 8C5.914 8 6.25 8.336 6.25 8.75L6.25 12L4.75 12Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M7.25 5.75C7.25 5.336 7.586 5 8 5L8 5C8.414 5 8.75 5.336 8.75 5.75L8.75 12L7.25 12Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M9.75 7.5C9.75 7.086 10.086 6.75 10.5 6.75L10.5 6.75C10.914 6.75 11.25 7.086 11.25 7.5L11.25 12L9.75 12Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "historico": "<g transform=\"scale(1.5)\"><path d=\"M3.757 3.757A6 6 0 1 1 2.091 9.042\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1.089 4.777C1.152 3.644 1.194 2.869 1.8 2.637C2.406 2.406 2.955 2.955 3.757 3.757L3.757 3.757C4.56 4.56 5.109 5.109 4.877 5.714C4.646 6.32 3.871 6.363 2.738 6.425L2.738 6.425C2.172 6.457 1.662 6.485 1.346 6.169C1.03 5.853 1.058 5.343 1.089 4.777Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8 4.75V8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 8H10.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "copiar": "<defs><mask id=\"kb-copiar-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M2 8.6C2 7.114 2 6.172 2.586 5.586C3.172 5 4.114 5 5.6 5L6.9 5C8.386 5 9.328 5 9.914 5.586C10.5 6.172 10.5 7.114 10.5 8.6L10.5 11.4C10.5 12.886 10.5 13.828 9.914 14.414C9.328 15 8.386 15 6.9 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-copiar-g1)\"><path d=\"M5.5 4.6C5.5 3.114 5.5 2.172 6.086 1.586C6.672 1 7.614 1 9.1 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 7.4C14 8.886 14 9.828 13.414 10.414C12.828 11 11.886 11 10.4 11L9.1 11C7.614 11 6.672 11 6.086 10.414C5.5 9.828 5.5 8.886 5.5 7.4Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M2 8.6C2 7.114 2 6.172 2.586 5.586C3.172 5 4.114 5 5.6 5L6.9 5C8.386 5 9.328 5 9.914 5.586C10.5 6.172 10.5 7.114 10.5 8.6L10.5 11.4C10.5 12.886 10.5 13.828 9.914 14.414C9.328 15 8.386 15 6.9 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g>",
-  "email": "<defs><mask id=\"kb-email-g2\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M1 7C1 5.143 1 3.964 1.732 3.232C2.464 2.5 3.643 2.5 5.5 2.5L10.5 2.5C12.357 2.5 13.536 2.5 14.268 3.232C15 3.964 15 5.143 15 7L15 9C15 10.857 15 12.036 14.268 12.768C13.536 13.5 12.357 13.5 10.5 13.5L5.5 13.5C3.643 13.5 2.464 13.5 1.732 12.768C1 12.036 1 10.857 1 9Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></mask><clipPath id=\"kb-email-c3\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M-0.75 -0.75A8.75 8.75 0 1 1 16.75 -0.75A8.75 8.75 0 1 1 -0.75 -0.75Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-email-g2)\"><path d=\"M3.5 5.8C3.5 5.057 3.5 4.586 3.793 4.293C4.086 4 4.557 4 5.3 4L10.7 4C11.443 4 11.914 4 12.207 4.293C12.5 4.586 12.5 5.057 12.5 5.8L12.5 10.2C12.5 10.943 12.5 11.414 12.207 11.707C11.914 12 11.443 12 10.7 12L5.3 12C4.557 12 4.086 12 3.793 11.707C3.5 11.414 3.5 10.943 3.5 10.2Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g mask=\"url(#kb-email-g2)\"><path d=\"M5.5 5.875C5.5 5.53 5.78 5.25 6.125 5.25L9.875 5.25C10.22 5.25 10.5 5.53 10.5 5.875L10.5 5.875C10.5 6.22 10.22 6.5 9.875 6.5L6.125 6.5C5.78 6.5 5.5 6.22 5.5 5.875Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M1 7C1 5.143 1 3.964 1.732 3.232C2.464 2.5 3.643 2.5 5.5 2.5L10.5 2.5C12.357 2.5 13.536 2.5 14.268 3.232C15 3.964 15 5.143 15 7L15 9C15 10.857 15 12.036 14.268 12.768C13.536 13.5 12.357 13.5 10.5 13.5L5.5 13.5C3.643 13.5 2.464 13.5 1.732 12.768C1 12.036 1 10.857 1 9Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g clip-path=\"url(#kb-email-c3)\"><path d=\"M1 7C1 5.143 1 3.964 1.732 3.232C2.464 2.5 3.643 2.5 5.5 2.5L10.5 2.5C12.357 2.5 13.536 2.5 14.268 3.232C15 3.964 15 5.143 15 7L15 9C15 10.857 15 12.036 14.268 12.768C13.536 13.5 12.357 13.5 10.5 13.5L5.5 13.5C3.643 13.5 2.464 13.5 1.732 12.768C1 12.036 1 10.857 1 9Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "escudo": "<g transform=\"scale(1.5)\"><path d=\"M2 5.968L2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 5.968A10 10 0 0 1 8.571 14.862A1.25 1.25 0 0 1 7.429 14.862A10 10 0 0 1 2 5.968Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5.5 7.75L7.25 9.5L10.5 6.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "globo": "<defs><clipPath id=\"kb-globo-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\"/></clipPath><clipPath id=\"kb-globo-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g clip-path=\"url(#kb-globo-c1)\"><path d=\"M8 1.625A3 6.375 0 0 1 8 14.375A3 6.375 0 0 1 8 1.625Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g clip-path=\"url(#kb-globo-c2)\"><path d=\"M1.625 8H14.375\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>",
-  "mapa": "<defs><clipPath id=\"kb-mapa-c0\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M0 0L5.667 0L5.667 16L0 16Z\"/></clipPath><clipPath id=\"kb-mapa-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M5.667 0L10.334 0L10.334 16L5.667 16Z\"/></clipPath><clipPath id=\"kb-mapa-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M10.333 0L16 0L16 16L10.333 16Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><g clip-path=\"url(#kb-mapa-c0)\"><path d=\"M1 5.468C1 4.656 1 4.105 1.288 3.71C1.576 3.315 2.1 3.146 2.874 2.898L5.116 2.177C5.344 2.104 5.51 2.05 5.667 2.05C5.824 2.05 5.99 2.104 6.218 2.177L9.782 3.323C10.01 3.396 10.176 3.45 10.333 3.45C10.49 3.45 10.656 3.396 10.884 3.323L11.474 3.133C12.929 2.666 13.767 2.396 14.384 2.846C15 3.295 15 4.175 15 5.704L15 10.532C15 11.344 15 11.895 14.712 12.29C14.424 12.685 13.9 12.854 13.126 13.102L10.884 13.823C10.656 13.896 10.49 13.95 10.333 13.95C10.176 13.95 10.01 13.896 9.782 13.823L6.218 12.677C5.99 12.604 5.824 12.55 5.667 12.55C5.51 12.55 5.344 12.604 5.116 12.677L4.526 12.867C3.071 13.334 2.233 13.604 1.616 13.154C1 12.705 1 11.825 1 10.296Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g clip-path=\"url(#kb-mapa-c1)\"><path d=\"M1 5.468C1 4.656 1 4.105 1.288 3.71C1.576 3.315 2.1 3.146 2.874 2.898L5.116 2.177C5.344 2.104 5.51 2.05 5.667 2.05C5.824 2.05 5.99 2.104 6.218 2.177L9.782 3.323C10.01 3.396 10.176 3.45 10.333 3.45C10.49 3.45 10.656 3.396 10.884 3.323L11.474 3.133C12.929 2.666 13.767 2.396 14.384 2.846C15 3.295 15 4.175 15 5.704L15 10.532C15 11.344 15 11.895 14.712 12.29C14.424 12.685 13.9 12.854 13.126 13.102L10.884 13.823C10.656 13.896 10.49 13.95 10.333 13.95C10.176 13.95 10.01 13.896 9.782 13.823L6.218 12.677C5.99 12.604 5.824 12.55 5.667 12.55C5.51 12.55 5.344 12.604 5.116 12.677L4.526 12.867C3.071 13.334 2.233 13.604 1.616 13.154C1 12.705 1 11.825 1 10.296Z\" fill=\"currentColor\" stroke=\"none\"/></g><g clip-path=\"url(#kb-mapa-c2)\"><path d=\"M1 5.468C1 4.656 1 4.105 1.288 3.71C1.576 3.315 2.1 3.146 2.874 2.898L5.116 2.177C5.344 2.104 5.51 2.05 5.667 2.05C5.824 2.05 5.99 2.104 6.218 2.177L9.782 3.323C10.01 3.396 10.176 3.45 10.333 3.45C10.49 3.45 10.656 3.396 10.884 3.323L11.474 3.133C12.929 2.666 13.767 2.396 14.384 2.846C15 3.295 15 4.175 15 5.704L15 10.532C15 11.344 15 11.895 14.712 12.29C14.424 12.685 13.9 12.854 13.126 13.102L10.884 13.823C10.656 13.896 10.49 13.95 10.333 13.95C10.176 13.95 10.01 13.896 9.782 13.823L6.218 12.677C5.99 12.604 5.824 12.55 5.667 12.55C5.51 12.55 5.344 12.604 5.116 12.677L4.526 12.867C3.071 13.334 2.233 13.604 1.616 13.154C1 12.705 1 11.825 1 10.296Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g>",
-  "camadas": "<g transform=\"scale(1.5)\"><path d=\"M7.177 2.223C7.517 2.09 7.763 1.993 8 1.993C8.237 1.993 8.483 2.09 8.823 2.223L10.735 2.975C12.496 3.666 13.265 3.968 13.265 4.65C13.265 5.332 12.496 5.634 10.735 6.325L8.823 7.077C8.483 7.21 8.237 7.307 8 7.307C7.763 7.307 7.517 7.21 7.177 7.077L5.265 6.325C3.504 5.634 2.735 5.332 2.735 4.65C2.735 3.968 3.504 3.666 5.265 2.975Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M1 7.26C1 6.887 1 6.428 1.328 6.205C1.655 5.981 2.083 6.149 2.43 6.286L7.342 8.215C7.614 8.322 7.811 8.4 8 8.4C8.189 8.4 8.386 8.322 8.658 8.215L13.57 6.286C13.917 6.149 14.345 5.981 14.672 6.205C15 6.428 15 6.887 15 7.26L15 7.26C15 7.434 15 7.694 14.87 7.885C14.739 8.076 14.497 8.172 14.336 8.235L8.658 10.465C8.386 10.572 8.189 10.65 8 10.65C7.811 10.65 7.614 10.572 7.342 10.465L1.664 8.235C1.503 8.172 1.261 8.076 1.13 7.885C1 7.694 1 7.434 1 7.26Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M1 10.584C1 10.211 1 9.752 1.328 9.529C1.655 9.305 2.083 9.473 2.43 9.61L7.342 11.539C7.614 11.646 7.811 11.724 8 11.724C8.189 11.724 8.386 11.646 8.658 11.539L13.57 9.61C13.917 9.473 14.345 9.305 14.672 9.529C15 9.752 15 10.211 15 10.584L15 10.584C15 10.758 15 11.018 14.87 11.209C14.739 11.4 14.497 11.496 14.336 11.559L8.658 13.789C8.386 13.896 8.189 13.974 8 13.974C7.811 13.974 7.614 13.896 7.342 13.789L1.664 11.559C1.503 11.496 1.261 11.4 1.13 11.209C1 11.018 1 10.758 1 10.584Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g>",
-  "alvo": "<defs><mask id=\"kb-alvo-x1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M4.25 8A3.75 3.75 0 1 1 11.75 8A3.75 3.75 0 1 1 4.25 8Z\" fill=\"#000\" stroke=\"none\"/></mask><mask id=\"kb-alvo-g3\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M8 8L12 4\" fill=\"none\" stroke=\"#000\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-alvo-g3)\"><path d=\"M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g mask=\"url(#kb-alvo-g3)\"><g mask=\"url(#kb-alvo-x1)\"><path d=\"M3 8A5 5 0 1 1 13 8A5 5 0 1 1 3 8Z\" fill=\"currentColor\" stroke=\"none\"/></g></g><g mask=\"url(#kb-alvo-g3)\"><path d=\"M6.25 8A1.75 1.75 0 1 1 9.75 8A1.75 1.75 0 1 1 6.25 8Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M8 8L12 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "avanco": "<g transform=\"scale(1.5)\"><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><path d=\"M2 6.5C2 4.643 2 3.464 2.732 2.732C3.464 2 4.643 2 6.5 2L9.5 2C11.357 2 12.536 2 13.268 2.732C14 3.464 14 4.643 14 6.5L14 9.5C14 11.357 14 12.536 13.268 13.268C12.536 14 11.357 14 9.5 14L6.5 14C4.643 14 3.464 14 2.732 13.268C2 12.536 2 11.357 2 9.5Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M4.25 10L7.25 7L9 8.75L11.75 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.385\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9.25 6H11.75V8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.385\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>",
-  "ficha": "<defs><mask id=\"kb-ficha-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M5 2.5C5 2.057 5 1.586 5.293 1.293C5.586 1 6.057 1 6.5 1L9.5 1C9.943 1 10.414 1 10.707 1.293C11 1.586 11 2.057 11 2.5L11 2.5C11 2.943 11 3.414 10.707 3.707C10.414 4 9.943 4 9.5 4L6.5 4C6.057 4 5.586 4 5.293 3.707C5 3.414 5 2.943 5 2.5Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-ficha-g1)\"><path d=\"M2 6.1C2 4.614 2 3.672 2.586 3.086C3.172 2.5 4.114 2.5 5.6 2.5L10.4 2.5C11.886 2.5 12.828 2.5 13.414 3.086C14 3.672 14 4.614 14 6.1L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><path d=\"M5 2.5C5 2.057 5 1.586 5.293 1.293C5.586 1 6.057 1 6.5 1L9.5 1C9.943 1 10.414 1 10.707 1.293C11 1.586 11 2.057 11 2.5L11 2.5C11 2.943 11 3.414 10.707 3.707C10.414 4 9.943 4 9.5 4L6.5 4C6.057 4 5.586 4 5.293 3.707C5 3.414 5 2.943 5 2.5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5 7.875C5 7.53 5.28 7.25 5.625 7.25L10.375 7.25C10.72 7.25 11 7.53 11 7.875L11 7.875C11 8.22 10.72 8.5 10.375 8.5L5.625 8.5C5.28 8.5 5 8.22 5 7.875Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5 10.5C5 10.155 5.28 9.875 5.625 9.875L7.875 9.875C8.22 9.875 8.5 10.155 8.5 10.5L8.5 10.5C8.5 10.845 8.22 11.125 7.875 11.125L5.625 11.125C5.28 11.125 5 10.845 5 10.5Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "cubo": "<defs><clipPath id=\"kb-cubo-c0\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M8 8L17 2.8L17 -2L-1 -2L-1 2.8Z\"/></clipPath><mask id=\"kb-cubo-x0\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M8 8L1.765 4.4M8 8L14.235 4.4M8 8V16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></mask><clipPath id=\"kb-cubo-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M8 8L-1 2.8L-1 18L8 18Z\"/></clipPath><mask id=\"kb-cubo-x1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M8 8L1.765 4.4M8 8L14.235 4.4M8 8V16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></mask><clipPath id=\"kb-cubo-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M8 8L8 18L17 18L17 2.8Z\"/></clipPath><mask id=\"kb-cubo-x2\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M8 8L1.765 4.4M8 8L14.235 4.4M8 8V16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></mask><clipPath id=\"kb-cubo-c3\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M8 8L8 18L17 18L17 2.8Z\"/></clipPath><mask id=\"kb-cubo-x3\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M8 8L1.765 4.4M8 8L14.235 4.4M8 8V16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></mask><clipPath id=\"kb-cubo-c4\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M8 8L-1 2.8L-1 18L8 18Z\"/></clipPath><mask id=\"kb-cubo-x4\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M8 8L1.765 4.4M8 8L14.235 4.4M8 8V16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-cubo-x0)\"><g clip-path=\"url(#kb-cubo-c0)\"><path d=\"M6.65 1.58C7.207 1.258 7.598 1.032 8 1.032C8.402 1.032 8.793 1.258 9.35 1.58L12.885 3.621C13.442 3.942 13.833 4.168 14.034 4.516C14.235 4.864 14.235 5.315 14.235 5.959L14.235 10.041C14.235 10.685 14.235 11.136 14.034 11.484C13.833 11.832 13.442 12.058 12.885 12.379L9.35 14.42C8.793 14.742 8.402 14.968 8 14.968C7.598 14.968 7.207 14.742 6.65 14.42L3.115 12.379C2.558 12.058 2.167 11.832 1.966 11.484C1.765 11.136 1.765 10.685 1.765 10.041L1.765 5.959C1.765 5.315 1.765 4.864 1.966 4.516C2.167 4.168 2.558 3.942 3.115 3.621Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g><g mask=\"url(#kb-cubo-x1)\"><g clip-path=\"url(#kb-cubo-c1)\"><path d=\"M6.65 1.58C7.207 1.258 7.598 1.032 8 1.032C8.402 1.032 8.793 1.258 9.35 1.58L12.885 3.621C13.442 3.942 13.833 4.168 14.034 4.516C14.235 4.864 14.235 5.315 14.235 5.959L14.235 10.041C14.235 10.685 14.235 11.136 14.034 11.484C13.833 11.832 13.442 12.058 12.885 12.379L9.35 14.42C8.793 14.742 8.402 14.968 8 14.968C7.598 14.968 7.207 14.742 6.65 14.42L3.115 12.379C2.558 12.058 2.167 11.832 1.966 11.484C1.765 11.136 1.765 10.685 1.765 10.041L1.765 5.959C1.765 5.315 1.765 4.864 1.966 4.516C2.167 4.168 2.558 3.942 3.115 3.621Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g><g mask=\"url(#kb-cubo-x2)\"><g clip-path=\"url(#kb-cubo-c2)\"><path d=\"M6.65 1.58C7.207 1.258 7.598 1.032 8 1.032C8.402 1.032 8.793 1.258 9.35 1.58L12.885 3.621C13.442 3.942 13.833 4.168 14.034 4.516C14.235 4.864 14.235 5.315 14.235 5.959L14.235 10.041C14.235 10.685 14.235 11.136 14.034 11.484C13.833 11.832 13.442 12.058 12.885 12.379L9.35 14.42C8.793 14.742 8.402 14.968 8 14.968C7.598 14.968 7.207 14.742 6.65 14.42L3.115 12.379C2.558 12.058 2.167 11.832 1.966 11.484C1.765 11.136 1.765 10.685 1.765 10.041L1.765 5.959C1.765 5.315 1.765 4.864 1.966 4.516C2.167 4.168 2.558 3.942 3.115 3.621Z\" fill=\"currentColor\" stroke=\"none\"/></g></g><g mask=\"url(#kb-cubo-x3)\"><g clip-path=\"url(#kb-cubo-c3)\"><path d=\"M6.65 1.58C7.207 1.258 7.598 1.032 8 1.032C8.402 1.032 8.793 1.258 9.35 1.58L12.885 3.621C13.442 3.942 13.833 4.168 14.034 4.516C14.235 4.864 14.235 5.315 14.235 5.959L14.235 10.041C14.235 10.685 14.235 11.136 14.034 11.484C13.833 11.832 13.442 12.058 12.885 12.379L9.35 14.42C8.793 14.742 8.402 14.968 8 14.968C7.598 14.968 7.207 14.742 6.65 14.42L3.115 12.379C2.558 12.058 2.167 11.832 1.966 11.484C1.765 11.136 1.765 10.685 1.765 10.041L1.765 5.959C1.765 5.315 1.765 4.864 1.966 4.516C2.167 4.168 2.558 3.942 3.115 3.621Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g></g><g mask=\"url(#kb-cubo-x4)\"><g clip-path=\"url(#kb-cubo-c4)\"><path d=\"M6.65 1.58C7.207 1.258 7.598 1.032 8 1.032C8.402 1.032 8.793 1.258 9.35 1.58L12.885 3.621C13.442 3.942 13.833 4.168 14.034 4.516C14.235 4.864 14.235 5.315 14.235 5.959L14.235 10.041C14.235 10.685 14.235 11.136 14.034 11.484C13.833 11.832 13.442 12.058 12.885 12.379L9.35 14.42C8.793 14.742 8.402 14.968 8 14.968C7.598 14.968 7.207 14.742 6.65 14.42L3.115 12.379C2.558 12.058 2.167 11.832 1.966 11.484C1.765 11.136 1.765 10.685 1.765 10.041L1.765 5.959C1.765 5.315 1.765 4.864 1.966 4.516C2.167 4.168 2.558 3.942 3.115 3.621Z\" fill=\"currentColor\" stroke=\"none\"/></g></g></g>",
-  "combustivel": "<g transform=\"scale(1.5)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L6.4 1C7.886 1 8.828 1 9.414 1.586C10 2.172 10 3.114 10 4.6L10 13.2C10 13.943 10 14.414 9.707 14.707C9.414 15 8.943 15 8.2 15L3.8 15C3.057 15 2.586 15 2.293 14.707C2 14.414 2 13.943 2 13.2Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M4 4.75C4 4.057 4 3.586 4.293 3.293C4.586 3 5.057 3 5.75 3L6.25 3C6.943 3 7.414 3 7.707 3.293C8 3.586 8 4.057 8 4.75L8 4.75C8 5.443 8 5.914 7.707 6.207C7.414 6.5 6.943 6.5 6.25 6.5L5.75 6.5C5.057 6.5 4.586 6.5 4.293 6.207C4 5.914 4 5.443 4 4.75Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M11.75 4.75H12.25A1 1 0 0 1 13.25 5.75V11.75A1 1 0 0 1 12.25 12.75H11.75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "posto": "<g transform=\"scale(1.5)\"><path d=\"M1 3C1 2.448 1.448 2 2 2L14 2C14.552 2 15 2.448 15 3L15 3C15 3.552 14.552 4 14 4L2 4C1.448 4 1 3.552 1 3Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M3 8.5C3 7.114 3 6.172 3.586 5.586C4.172 5 5.114 5 6.5 5L6.5 5C7.886 5 8.828 5 9.414 5.586C10 6.172 10 7.114 10 8.5L10 12.2C10 12.943 10 13.414 9.707 13.707C9.414 14 8.943 14 8.2 14L4.8 14C4.057 14 3.586 14 3.293 13.707C3 13.414 3 12.943 3 12.2Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M4.5 7.75C4.5 7.293 4.5 6.939 4.72 6.72C4.939 6.5 5.293 6.5 5.75 6.5L7.25 6.5C7.707 6.5 8.061 6.5 8.28 6.72C8.5 6.939 8.5 7.293 8.5 7.75L8.5 7.75C8.5 8.207 8.5 8.561 8.28 8.78C8.061 9 7.707 9 7.25 9L5.75 9C5.293 9 4.939 9 4.72 8.78C4.5 8.561 4.5 8.207 4.5 7.75Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M11.75 7.75H12.25A1 1 0 0 1 13.25 8.75V12.5A1 1 0 0 1 12.25 13.5H11.75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "equipamento": "<defs><clipPath id=\"kb-equipamento-c2\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M12.25 0L16.25 0L16.25 7.75L12.25 7.75Z\"/></clipPath><mask id=\"kb-equipamento-g3\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M2.25 11.25A2.25 2.25 0 1 1 6.75 11.25A2.25 2.25 0 1 1 2.25 11.25ZM10.5 11.25A2.25 2.25 0 1 1 15 11.25A2.25 2.25 0 1 1 10.5 11.25Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></mask><mask id=\"kb-equipamento-x3\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3.625 11.25A0.875 0.875 0 1 1 5.375 11.25A0.875 0.875 0 1 1 3.625 11.25Z\" fill=\"#000\" stroke=\"none\"/><path d=\"M11.875 11.25A0.875 0.875 0 1 1 13.625 11.25A0.875 0.875 0 1 1 11.875 11.25Z\" fill=\"#000\" stroke=\"none\"/></mask></defs><g transform=\"scale(1.5)\"><g mask=\"url(#kb-equipamento-g3)\"><path d=\"M1 6.1C1 4.614 1 3.672 1.586 3.086C2.172 2.5 3.114 2.5 4.6 2.5L6.4 2.5C7.886 2.5 8.828 2.5 9.414 3.086C10 3.672 10 4.614 10 6.1L10 7.9C10 9.386 10 10.328 9.414 10.914C8.828 11.5 7.886 11.5 6.4 11.5L4.6 11.5C3.114 11.5 2.172 11.5 1.586 10.914C1 10.328 1 9.386 1 7.9Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g mask=\"url(#kb-equipamento-g3)\"><path d=\"M11 6.6C11 6.057 11 5.586 11.293 5.293C11.586 5 12.057 5 12.6 5L12.6 5C13.415 5 14.121 5 14.561 5.439C15 5.879 15 6.585 15 7.4L15 9.1C15 9.915 15 10.621 14.561 11.061C14.121 11.5 13.415 11.5 12.6 11.5L12.6 11.5C12.057 11.5 11.586 11.5 11.293 11.207C11 10.914 11 10.443 11 9.9Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/></g><g mask=\"url(#kb-equipamento-g3)\"><g clip-path=\"url(#kb-equipamento-c2)\"><path d=\"M11 6.6C11 6.057 11 5.586 11.293 5.293C11.586 5 12.057 5 12.6 5L12.6 5C13.415 5 14.121 5 14.561 5.439C15 5.879 15 6.585 15 7.4L15 9.1C15 9.915 15 10.621 14.561 11.061C14.121 11.5 13.415 11.5 12.6 11.5L12.6 11.5C12.057 11.5 11.586 11.5 11.293 11.207C11 10.914 11 10.443 11 9.9Z\" fill=\"currentColor\" stroke=\"none\"/></g></g><g mask=\"url(#kb-equipamento-x3)\"><path d=\"M2.25 11.25A2.25 2.25 0 1 1 6.75 11.25A2.25 2.25 0 1 1 2.25 11.25ZM10.5 11.25A2.25 2.25 0 1 1 15 11.25A2.25 2.25 0 1 1 10.5 11.25Z\" fill=\"currentColor\" stroke=\"none\"/></g></g>",
-  "nota": "<g transform=\"scale(1.5)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 13L2 13ZM2 13A2 2 0 1 1 6 13A2 2 0 1 1 2 13ZM6 13A2 2 0 1 1 10 13A2 2 0 1 1 6 13ZM10 13A2 2 0 1 1 14 13A2 2 0 1 1 10 13Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5 4.875C5 4.53 5.28 4.25 5.625 4.25L10.375 4.25C10.72 4.25 11 4.53 11 4.875L11 4.875C11 5.22 10.72 5.5 10.375 5.5L5.625 5.5C5.28 5.5 5 5.22 5 4.875ZM5 7.5C5 7.155 5.28 6.875 5.625 6.875L10.375 6.875C10.72 6.875 11 7.155 11 7.5L11 7.5C11 7.845 10.72 8.125 10.375 8.125L5.625 8.125C5.28 8.125 5 7.845 5 7.5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5 10.125C5 9.78 5.28 9.5 5.625 9.5L7.875 9.5C8.22 9.5 8.5 9.78 8.5 10.125L8.5 10.125C8.5 10.47 8.22 10.75 7.875 10.75L5.625 10.75C5.28 10.75 5 10.47 5 10.125Z\" fill=\"currentColor\" stroke=\"none\"/></g>",
-  "nota-ok": "<defs><clipPath id=\"kb-nota-ok-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M10 -1L16 -1L16 5L11.8 5C11.057 5 10.586 5 10.293 4.707C10 4.414 10 3.943 10 3.2Z\"/></clipPath></defs><g transform=\"scale(1.5)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L9.254 1C9.562 1 9.785 1 9.968 1.076C10.152 1.152 10.31 1.31 10.527 1.527L13.473 4.473C13.69 4.69 13.848 4.848 13.924 5.032C14 5.215 14 5.438 14 5.746L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><g clip-path=\"url(#kb-nota-ok-c1)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L9.254 1C9.562 1 9.785 1 9.968 1.076C10.152 1.152 10.31 1.31 10.527 1.527L13.473 4.473C13.69 4.69 13.848 4.848 13.924 5.032C14 5.215 14 5.438 14 5.746L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\" stroke=\"none\"/></g><path d=\"M5.75 9L7.25 10.5L10.25 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  "litros": "<g transform=\"scale(1.5)\"><path d=\"M7.355 1.287A0.75 0.75 0 0 1 8.645 1.287L12.3 7.449A5 5 0 1 1 3.7 7.449Z\" fill=\"currentColor\" fill-opacity=\".4\" stroke=\"none\"/><path d=\"M5.25 10A2.75 2.75 0 0 0 8 12.75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+
+/* Icones deste controle que nao existem no conjunto padrao: mesmo desenho de linha
+   (grade 24, traco 2, cantos redondos), entram no ICONES sem trocar os do padrao. */
+const ICONES_COMBUSTIVEL = {
+  combustivel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M2.5 21h13"/><path d="M7 8h4"/><path d="M14 10h2a2 2 0 0 1 2 2v4.5a1.5 1.5 0 0 0 3 0V8.5L18 5.5"/>',
+  equipamento: '<path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 10h4.2l3.3 3.3v3.2h-7.5"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+  litros: '<path d="M12 2.8s6.5 6.7 6.5 11.4a6.5 6.5 0 0 1-13 0C5.5 9.5 12 2.8 12 2.8z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
 };
-Object.assign(ICONES, ICONES_KUBAI);
-
-/* Movimento (regras Oil Motion): botao afunda a 97% na hora do clique e volta com mola;
-   janela abre de 96% com fade e fecha mais rapido; brilho que corre so no botao principal;
-   numeros do painel sobem uma vez ao entrar; "reduzir movimento" do sistema e respeitado. */
-const ESTILO_MOVIMENTO = `
-:root {
-  --mov-snap: linear(0, 0.0543, 0.1756, 0.3201, 0.4626, 0.59, 0.697, 0.7828, 0.8491, 0.8987, 0.9346, 0.9598, 0.977, 0.9883, 1);
-  --mov-snap-dur: 229ms;
-  --mov-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --mov-exit: cubic-bezier(0.55, 0, 1, 0.45);
-}
-.ctc-main .ctc-btn:not(.ctc-btn--icon) {
-  transition: transform var(--mov-snap-dur) var(--mov-snap), box-shadow 180ms var(--mov-out), filter 160ms var(--mov-out), background-color 160ms var(--mov-out), border-color 160ms var(--mov-out);
-}
-.ctc-main .ctc-btn:not(.ctc-btn--icon):not(:disabled):hover { transform: translateY(-2px); }
-.ctc-main .ctc-btn:not(.ctc-btn--icon):not(:disabled):active { transform: scale(.97); filter: brightness(.95); transition: transform 100ms var(--mov-out), filter 100ms var(--mov-out); }
-.ctc-main .ctc-btn:not(.ctc-btn--icon):not(.ctc-btn--primary):not(:disabled):hover::after,
-.ctc-modal .ctc-btn:not(.ctc-btn--icon):not(.ctc-btn--primary):not(:disabled):hover::after { animation: none; }
-.ctc-btn--icon { transition: transform var(--mov-snap-dur) var(--mov-snap), background-color 140ms var(--mov-out), color 140ms var(--mov-out); }
-.ctc-btn--icon:not(:disabled):active { transform: scale(.95); transition: transform 100ms var(--mov-out); }
-.ctc-modal .ctc-btn:not(.ctc-btn--icon) { transition: transform var(--mov-snap-dur) var(--mov-snap), background 180ms var(--mov-out), box-shadow 180ms var(--mov-out); }
-.ctc-modal .ctc-btn:not(.ctc-btn--icon):not(:disabled):hover { transform: scale(1.02); }
-.ctc-modal .ctc-btn:not(.ctc-btn--icon):not(:disabled):active { transform: scale(.97); transition: transform 100ms var(--mov-out); }
-.ctc-btn > svg, .ctc-kpi__icon svg { flex: none; }
-.ctc-modal { opacity: 0; transition: opacity 130ms var(--mov-exit), display 130ms allow-discrete; }
-.ctc-modal.is-open { opacity: 1; transition: opacity 200ms var(--mov-out), display 200ms allow-discrete; }
-.ctc-modal__dialog { animation: none; opacity: 0; transform: translateY(4px) scale(.96); transform-origin: 50% 40%; transition: transform 130ms var(--mov-exit), opacity 130ms var(--mov-exit); }
-.ctc-modal.is-open .ctc-modal__dialog { opacity: 1; transform: none; transition: transform 420ms var(--mov-out), opacity 200ms var(--mov-out); }
-@starting-style {
-  .ctc-modal.is-open { opacity: 0; }
-  .ctc-modal.is-open .ctc-modal__dialog { opacity: 0; transform: translateY(4px) scale(.96); }
-}
-.ctc-kpi__value { font-variant-numeric: tabular-nums; }
-/* v1.5.0 (refactoring-ui + dashboard-design) */
-.ctc-kpi:not(.ctc-kpi--solid) .ctc-kpi__icon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 10px; background: var(--ctc-neutral-100); color: var(--ctc-neutral-600); margin-bottom: var(--ctc-sp-2); }
-.ctc-kpi--danger .ctc-kpi__icon { background: var(--ctc-white) !important; color: var(--ctc-danger-strong) !important; }
-.ctc-main .ctc-row--warning > td, .ctc-main .ctc-table .ctc-row--warning > td.ctc-col--sticky { background: transparent; }
-.ctc-tab { display: inline-flex; align-items: center; gap: 6px; }
-.ctc-tab svg { opacity: .75; }
-.ctc-tab[aria-selected="true"] svg { opacity: 1; }
-.cb-fatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ctc-sp-3); padding-top: var(--ctc-sp-3); border-top: 1px solid var(--ctc-neutral-100); }
-.cb-fato { display: flex; flex-direction: column; gap: 2px; }
-.cb-fato span { font-size: var(--ctc-fs-xs); color: var(--ctc-color-text-subtle); }
-.cb-fato b { font-size: var(--ctc-fs-lg, 18px); font-weight: 600; color: var(--ctc-neutral-700); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) {
-  .ctc-btn, .ctc-btn:hover, .ctc-btn:active, .ctc-modal__dialog, .ctc-modal.is-open .ctc-modal__dialog { transform: none !important; }
-}
-`;
-document.head.appendChild(h('style', { id: 'estilo-movimento' }, ESTILO_MOVIMENTO));
-
-/** Numeros do painel sobem do zero ate o valor (480 ms), so na primeira vez que o painel aparece. */
-let movKpiAnimado = false;
-function movContarKpi(el) {
-  const final = el.textContent;
-  const partes = [];
-  const molde = final.replace(/\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?/g, (m) => {
-    const casas = m.includes(',') ? m.split(',')[1].length : 0;
-    partes.push({ valor: Number(m.replace(/\./g, '').replace(',', '.')), casas });
-    return '\u0000';
-  });
-  if (!partes.length) return;
-  const inicio = performance.now();
-  let terminou = false;
-  const passo = (agora) => {
-    if (terminou || !el.isConnected) return;
-    const p = Math.min(1, Math.max(0, (agora - inicio) / 480));
-    const k = 1 - Math.pow(1 - p, 3);
-    let i = 0;
-    el.textContent = p >= 1 ? final : molde.replace(/\u0000/g, () => {
-      const { valor, casas } = partes[i++];
-      return (valor * k).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
-    });
-    if (p < 1) requestAnimationFrame(passo); else terminou = true;
-  };
-  requestAnimationFrame(passo);
-  setTimeout(() => { terminou = true; if (el.isConnected) el.textContent = final; }, 600);   /* garante o valor final mesmo com a aba em segundo plano */
-}
-new MutationObserver(() => {
-  if (movKpiAnimado || document.querySelector('#ctc-boasvindas.on, #ctc-carregando.on')) return;
-  const valores = document.querySelectorAll('.ctc-main .ctc-kpi__value');
-  if (!valores.length) return;
-  movKpiAnimado = true;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  valores.forEach(movContarKpi);
-}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+Object.keys(ICONES_COMBUSTIVEL).forEach((nome) => { if (!ICONES[nome]) ICONES[nome] = ICONES_COMBUSTIVEL[nome]; });
 
 
 /* =============================================================================
    00. CONFIGURACAO DE ACESSO E BASE
    ========================================================================== */
 
-/** Identificador do formato da base JSON deste aplicativo. */
+/** Identificador do formato da base JSON (mantido da v1.x para abrir as bases ja exportadas). */
 const FORMATO_BASE = 'controle-diesel';
+/** Inicio do nome dos arquivos exportados (JSON). */
+const PREFIXO_ARQUIVO = 'controle-de-combustivel';
 
 /**
- * Senha do administrador: guardado SOMENTE o resumo SHA-256 de "sal:senha".
+ * Senha do administrador (so vale sem o Portal, em testes): guardado SOMENTE o resumo SHA-256 de "sal:senha".
  * Para trocar: python -c "import hashlib;print(hashlib.sha256(b'ctc-admin:NOVA_SENHA').hexdigest())"
  */
 const ADMINISTRADOR = {
@@ -6796,432 +7663,61 @@ const sessao = criarSessao();
 let baseDemonstrativa = false;   // true quando nenhum JSON foi importado
 let appAtual = null;
 
-/** Versoes de "Salvar na nuvem": Firebase quando configurado, senao o navegador. */
-const armazenamento = criarArmazenamentoNuvem({
-  chave: 'controle-diesel',
-  colecao: 'controle_diesel_versoes',
+/**
+ * ACESSO PELO PORTAL KZ (fluxo de abertura do Grupo CSD).
+ *   https://kzplanejamentoecustos-boop.github.io/PortalKZ/#inicio
+ * O acesso de cada pessoa (Leitor / Editor / Admin) e liberado NO PORTAL, por obra e por controle.
+ *   controle: codigo do controle cadastrado na obra, no Portal (obras/{obra} -> controles.{codigo})
+ *   link:     trecho do endereco publicado do controle (acha o codigo quando a obra usa outro)
+ *   exigir:   false SO para testes locais sem login (o padrao e sempre true)
+ */
+const PORTAL_KZ = {
+  exigir: true,
+  nome: 'Controle de Combustível',
+  controle: 'combustivel',
+  link: 'controle-de-combustivel',
+  firebase: {
+    apiKey: 'AIzaSyCk1hdv3h8A2gDOcaZDRuRtceDiG2bvXOc',
+    authDomain: 'kz-planejamento-e-custos.firebaseapp.com',
+    projectId: 'kz-planejamento-e-custos',
+    storageBucket: 'kz-planejamento-e-custos.firebasestorage.app',
+    messagingSenderId: '755715307647',
+    appId: '1:755715307647:web:6573d0437b23b880bae74a',
+  },
+};
+
+/** Textos proprios deste controle no Aviso de Privacidade e nos Termos de Uso (o resto vem do modelo). */
+const PRIVACIDADE = {
+  finalidade: 'Exclusivamente para o controle do combustível da obra: abastecimentos dos equipamentos, notas fiscais dos fornecedores, conferência de litros e valores e relatórios por NF.',
+  dadosPessoais: [
+    'Colaboradores que lançam abastecimentos e vinculam notas fiscais: nome (registrado em cada lançamento).',
+  ],
+  natureza: 'Os litros e valores são informações de gestão da obra. Eles não substituem as notas fiscais nem os registros contábeis, fiscais e contratuais oficiais.',
+};
+
+/** Etapas mostradas no carregamento da base: descrevem o que ESTE controle faz. */
+const ETAPAS_CARREGAMENTO_APP = {
+  json: ['Lendo o arquivo da base', 'Conferindo a estrutura dos dados', 'Carregando equipamentos e abastecimentos', 'Conferindo as notas fiscais', 'Base pronta'],
+  nuvem: ['Baixando da nuvem da obra', 'Conferindo a estrutura dos dados', 'Carregando equipamentos e abastecimentos', 'Conferindo as notas fiscais', 'Base pronta'],
+};
+
+/**
+ * Onde ficam as versoes da nuvem:
+ * - com o Portal KZ: na nuvem da obra (obras/{obra}/{controle}), trocado no login (secao 10);
+ * - sem o Portal (so testes): Firebase configurado pelo administrador ou o proprio navegador.
+ */
+let armazenamento = criarArmazenamentoNuvem({
+  chave: 'controle-combustivel',
+  colecao: 'controle_combustivel_versoes',
   alternativo: criarArmazenamentoNavegador({
-    banco: 'controle-diesel',
+    banco: 'controle-combustivel',
     descricao: 'neste navegador (Firebase ainda não configurado)',
   }),
 });
 
 /** Logo, titulo e subtitulo do cabecalho; gravados na base em "identidade". */
-const IDENTIDADE_PADRAO = { logo: null, titulo: 'Controle de Óleo Diesel', subtitulo: '' };
+const IDENTIDADE_PADRAO = { logo: null, titulo: 'Controle de Combustível', subtitulo: '' };
 let identidade = { ...IDENTIDADE_PADRAO };
-
-
-/* =============================================================================
-   00b. LOGIN DO PORTAL KZ (v1.1)
-   Mesmo Firebase do Portal KZ: quem ja entrou no Portal e reconhecido aqui.
-   O papel da pessoa neste controle, na obra (definido pelo gestor no Portal), libera:
-     Leitor -> Visualizador | Editor -> + Controlador | Admin/gestor -> + Administrador.
-   Com o login, os dados ficam na obra: obras/{obra}/{controle}/principal (uma base por obra,
-   compartilhada por todos), gravada pelo botao "Salvar na obra".
-   Sem o login (arquivo aberto do computador), vale o acesso antigo da tela de entrada.
-   ========================================================================== */
-
-const FIREBASE_KZ = {
-  apiKey: 'AIzaSyCk1hdv3h8A2gDOcaZDRuRtceDiG2bvXOc',
-  authDomain: 'kz-planejamento-e-custos.firebaseapp.com',
-  projectId: 'kz-planejamento-e-custos',
-  storageBucket: 'kz-planejamento-e-custos.firebasestorage.app',
-  messagingSenderId: '755715307647',
-  appId: '1:755715307647:web:6573d0437b23b880bae74a',
-};
-const NOME_CONTROLE_KZ = 'Controle de Combustível';
-const CONTROLE_KZ_PADRAO = 'combustivel';               // codigo do controle no catalogo do Portal
-const LINK_CONTROLE_KZ = 'controle-de-combustivel';     // trecho do link do controle cadastrado no Portal
-const ID_BASE_OBRA = 'principal';
-const NOME_PAPEL_KZ = { leitor: 'Leitor', editor: 'Editor', admin: 'Admin' };
-
-const KZ = (() => {
-  let pronto = null;
-
-  function traduzir(erro) {
-    const c = (erro && (erro.code || erro.message)) || String(erro);
-    if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return 'E-mail ou senha incorretos.';
-    if (/too-many-requests/.test(c)) return 'Muitas tentativas. Aguarde alguns minutos ou redefina a senha.';
-    if (/network-request-failed|unavailable/.test(c)) return 'Sem conexão com a internet.';
-    if (/user-disabled/.test(c)) return 'Usuário desativado. Fale com o gestor.';
-    if (/permission/i.test(c)) return 'Você não tem permissão para esta ação no Portal KZ.';
-    if (/importing|dynamically imported module|Failed to load module|Failed to fetch/i.test(c)) return 'Não foi possível carregar o Firebase. Verifique a internet.';
-    return c;
-  }
-
-  /** App padrao do Firebase com a config da KZ: o login fica compartilhado com o Portal. */
-  function iniciar() {
-    if (!pronto) {
-      pronto = (async () => {
-        const endereco = `https://www.gstatic.com/firebasejs/${VERSAO_SDK_FIREBASE}`;
-        const [moduloApp, fa, fs] = await Promise.all([
-          import(`${endereco}/firebase-app.js`),
-          import(`${endereco}/firebase-auth.js`),
-          import(`${endereco}/firebase-firestore.js`),
-        ]);
-        const padrao = moduloApp.getApps().find((a) => a.name === '[DEFAULT]');
-        const app = !padrao ? moduloApp.initializeApp(FIREBASE_KZ)
-          : (padrao.options.projectId === FIREBASE_KZ.projectId ? padrao
-            : (moduloApp.getApps().find((a) => a.name === 'kz-portal') || moduloApp.initializeApp(FIREBASE_KZ, 'kz-portal')));
-        return { auth: fa.getAuth(app), db: fs.getFirestore(app), fa, fs };
-      })().catch((erro) => { pronto = null; throw new Error(traduzir(erro)); });
-    }
-    return pronto;
-  }
-
-  async function executar(operacao) {
-    try { return await operacao(await iniciar()); } catch (erro) { throw new Error(traduzir(erro)); }
-  }
-
-  const usuarioAtual = () => executar(({ auth, fa }) => new Promise((resolver) => {
-    const parar = fa.onAuthStateChanged(auth, (u) => { parar(); resolver(u && !u.isAnonymous ? u : null); });
-  }));
-  const entrar = (email, senha) => executar(({ auth, fa }) => fa.signInWithEmailAndPassword(auth, String(email).trim(), senha));
-  const redefinirSenha = (email) => executar(({ auth, fa }) => fa.sendPasswordResetEmail(auth, String(email).trim()));
-
-  /** Obra: vem do Portal (?obra=wsf3) ou da ultima obra escolhida no Portal (mesmo site). */
-  function obraDaUrl() {
-    let o = new URLSearchParams(window.location.search).get('obra');
-    if (!o) { try { o = localStorage.getItem('kz-portal-obra'); } catch (erro) { o = null; } }
-    return String(o || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-  }
-
-  function papelNoControle(membro, controle) {
-    if (!membro) return '';
-    if (membro.gestor) return 'admin';
-    const papeis = membro.papeis || {};
-    const papel = papeis[controle] || papeis['*'] || '';
-    return NOME_PAPEL_KZ[papel] ? papel : '';
-  }
-
-  /** Codigo deste controle na obra: o controle cadastrado no Portal cujo link aponta para este app. */
-  function codigoNaObra(obra) {
-    const controles = (obra && obra.controles) || {};
-    const porLink = Object.keys(controles).find((k) => String((controles[k] || {}).url || '').toLowerCase().includes(LINK_CONTROLE_KZ));
-    return porLink || CONTROLE_KZ_PADRAO;
-  }
-
-  const acessoNaObra = (obra) => executar(async ({ auth, db, fs }) => {
-    const u = auth.currentUser;
-    const [gg, m, o, cadastro] = await Promise.all([
-      fs.getDoc(fs.doc(db, 'gestores_gerais', u.uid)),
-      fs.getDoc(fs.doc(db, 'obras', obra, 'membros', u.uid)),
-      fs.getDoc(fs.doc(db, 'obras', obra)),
-      fs.getDoc(fs.doc(db, 'usuarios', u.uid)),
-    ]);
-    const nome = (cadastro.exists() && cadastro.data().nome) || u.displayName || u.email;
-    if (!o.exists()) return { papel: '', gestor: false, controle: CONTROLE_KZ_PADRAO, obra: null, nome };
-    const dadosObra = { id: obra, ...o.data() };
-    const controle = codigoNaObra(dadosObra);
-    const papel = gg.exists() ? 'admin' : (m.exists() ? papelNoControle(m.data(), controle) : '');
-    const gestor = gg.exists() || Boolean(m.exists() && m.data().gestor);
-    return { papel, gestor, controle, obra: dadosObra, nome };
-  });
-
-  const obrasComAcesso = () => executar(async ({ auth, db, fs }) => {
-    const u = auth.currentUser;
-    const [gg, obras] = await Promise.all([fs.getDoc(fs.doc(db, 'gestores_gerais', u.uid)), fs.getDocs(fs.collection(db, 'obras'))]);
-    const lista = await Promise.all(obras.docs.map(async (d) => {
-      const o = { id: d.id, ...d.data() };
-      if (o.situacao === 'encerrada' && !gg.exists()) return null;
-      let papel = gg.exists() ? 'admin' : '';
-      if (!papel) {
-        const m = await fs.getDoc(fs.doc(db, 'obras', d.id, 'membros', u.uid)).catch(() => null);
-        if (m && m.exists()) papel = papelNoControle(m.data(), codigoNaObra(o));
-      }
-      return papel ? { id: o.id, nome: o.nome, sigla: o.sigla, papel } : null;
-    }));
-    return lista.filter(Boolean).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-  });
-
-  /** Divide o texto em pacotes de ate ~900 KB (o Firestore aceita no maximo 1 MB por documento). */
-  function dividirEmPacotes(texto, maxBytes = 900000) {
-    const cod = new TextEncoder();
-    const pacotes = [];
-    let i = 0;
-    while (i < texto.length) {
-      let fim = Math.min(texto.length, i + maxBytes);
-      while (cod.encode(texto.slice(i, fim)).length > maxBytes) fim = i + Math.floor((fim - i) * 0.9);
-      const c = texto.charCodeAt(fim - 1);
-      if (fim < texto.length && c >= 0xd800 && c <= 0xdbff) fim -= 1;
-      pacotes.push(texto.slice(i, fim));
-      i = fim;
-    }
-    return pacotes.length ? pacotes : [''];
-  }
-
-  /**
-   * Base unica da obra:
-   *   obras/{obra}/{controle}/principal                          -> { salvoEm, autor, tamanho, pacotes, slot }
-   *   obras/{obra}/{controle}_conteudo/principal/pacotes/{slot}000.. -> { texto }
-   * Grava no slot que nao esta em uso e so no fim troca o apontador: se a internet cair
-   * no meio, a versao anterior segue inteira.
-   */
-  function criarNuvemObra({ obra, controle }) {
-    const refMeta = (db, fs) => fs.doc(db, 'obras', obra, controle, ID_BASE_OBRA);
-    const refPacote = (db, fs, slot, i) => fs.doc(db, 'obras', obra, `${controle}_conteudo`, ID_BASE_OBRA, 'pacotes', `${slot}${String(i).padStart(3, '0')}`);
-    const meta = () => executar(async ({ db, fs }) => {
-      const m = await fs.getDoc(refMeta(db, fs));
-      return m.exists() ? m.data() : null;
-    });
-    return {
-      meta,
-      ler: () => executar(async ({ db, fs }) => {
-        const m = await fs.getDoc(refMeta(db, fs));
-        if (!m.exists()) return null;
-        const d = m.data();
-        const partes = await Promise.all(Array.from({ length: d.pacotes || 0 }, (_, i) => fs.getDoc(refPacote(db, fs, d.slot, i))));
-        if (partes.some((p) => !p.exists())) throw new Error('Base da obra incompleta na nuvem (faltam pacotes).');
-        const texto = partes.map((p) => p.data().texto).join('');
-        if (d.tamanho && texto.length !== d.tamanho) throw new Error('Base da obra incompleta na nuvem (tamanho não confere).');
-        return { meta: d, base: JSON.parse(texto) };
-      }),
-      gravar: (base, autor) => executar(async ({ db, fs }) => {
-        const atual = await fs.getDoc(refMeta(db, fs));
-        const slot = atual.exists() && atual.data().slot === 'a' ? 'b' : 'a';
-        const texto = JSON.stringify(base);
-        const pacotes = dividirEmPacotes(texto);
-        for (let i = 0; i < pacotes.length; i += 5) {
-          const lote = fs.writeBatch(db);
-          pacotes.slice(i, i + 5).forEach((t, j) => lote.set(refPacote(db, fs, slot, i + j), { texto: t }));
-          await lote.commit();
-        }
-        const novo = { salvoEm: new Date().toISOString(), autor: autor || '', tamanho: texto.length, pacotes: pacotes.length, slot };
-        await fs.setDoc(refMeta(db, fs), novo);
-        return novo;
-      }),
-    };
-  }
-
-  return { usuarioAtual, entrar, redefinirSenha, obraDaUrl, acessoNaObra, obrasComAcesso, criarNuvemObra };
-})();
-
-let obraNuvem = KZ.obraDaUrl();
-let usuarioKZ = null;          // { email, nome, papel, gestor, sigla, obra, controle }
-let nuvemObra = null;
-let modoPortal = false;        // aplicativo aberto pelo login do Portal
-let salvoEmCarregado = null;   // salvoEm da base da obra quando foi aberta (para avisar se outra pessoa salvou)
-
-function pedirLoginKZ() {
-  return new Promise((resolver) => {
-    let usuario = null;
-    const formulario = criarFormulario({
-      colunas: 1,
-      semBotoes: true,
-      campos: [
-        { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, atributos: { autocomplete: 'username' } },
-        { nome: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'current-password' } },
-      ],
-      onEnviar: async ({ email, senha }) => {
-        try {
-          const r = await KZ.entrar(email, senha);
-          usuario = r && r.user ? r.user : await KZ.usuarioAtual();
-          modal.fechar();
-        } catch (erro) {
-          formulario.definirErro('senha', erro.message);
-        }
-      },
-    });
-    const esqueci = async () => {
-      const { email } = formulario.obterValores();
-      if (!email) { formulario.definirErro('email', 'Digite o seu e-mail para receber o link.'); return; }
-      try { await KZ.redefinirSenha(email); } catch (erro) { /* nao revela se o e-mail existe */ }
-      toast.info('Redefinição de senha', `Se ${email} tiver acesso ao Portal KZ, chegará um e-mail com o link (olhe também o spam).`);
-    };
-    const modal = criarModal({
-      titulo: 'Entrar — login do Portal KZ',
-      tamanho: 'sm',
-      destruirAoFechar: true,
-      conteudo: [h('p', { class: 'ctc-text-sm ctc-text-muted' }, `Use o mesmo e-mail e senha do Portal KZ. O seu acesso ao ${NOME_CONTROLE_KZ} (Leitor, Editor ou Admin) é o liberado pelo gestor da obra.`), formulario.elemento],
-      onFechar: () => resolver(usuario),
-      acoes: [
-        { texto: 'Esqueci a senha', variante: 'ghost', fechar: false, onClick: esqueci },
-        { texto: 'Cancelar', variante: 'outline' },
-        { texto: 'Entrar', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
-      ],
-    });
-    modal.abrir();
-  });
-}
-
-/** Modal de escolha (lista ou botao segmentado). Retorna o valor escolhido ou null. */
-function escolherOpcao({ titulo, rotulo, opcoes, valor, texto, segmentado = false }) {
-  return new Promise((resolver) => {
-    let resposta = null;
-    let atual = valor ?? opcoes[0].valor;
-    const seletor = segmentado
-      ? criarSegmentado({ rotulo, opcoes, valor: atual, onMudar: (v) => { atual = v; } })
-      : null;
-    const formulario = segmentado ? null : criarFormulario({
-      colunas: 1, semBotoes: true, valores: { opcao: atual },
-      campos: [{ nome: 'opcao', rotulo, tipo: 'select', obrigatorio: true, opcoes }],
-      onEnviar: ({ opcao }) => { resposta = opcao; modal.fechar(); },
-    });
-    const modal = criarModal({
-      titulo, tamanho: 'sm', destruirAoFechar: true,
-      conteudo: [texto ? h('p', { class: 'ctc-text-sm ctc-text-muted' }, texto) : null, segmentado ? seletor.elemento : formulario.elemento],
-      onFechar: () => resolver(resposta),
-      acoes: [
-        { texto: 'Cancelar', variante: 'outline' },
-        {
-          texto: 'Continuar', variante: 'primary', fechar: false,
-          onClick: () => { if (segmentado) { resposta = atual; modal.fechar(); } else formulario.enviar(); },
-        },
-      ],
-    });
-    modal.abrir();
-  });
-}
-
-async function escolherObraKZ() {
-  const lista = await KZ.obrasComAcesso();
-  if (!lista.length) throw new Error(`Seu login não tem acesso ao ${NOME_CONTROLE_KZ} em nenhuma obra. Fale com o gestor da obra.`);
-  if (lista.length === 1) return lista[0].id;
-  return escolherOpcao({
-    titulo: 'Qual obra?', rotulo: 'Obra',
-    opcoes: lista.map((o) => ({ valor: o.id, texto: `${o.sigla ? `${o.sigla} — ` : ''}${o.nome || o.id}` })),
-  });
-}
-
-let garantindoKZ = null;
-/** Confere o login do Portal, a obra e o papel neste controle (pede o login se pedirLogin). */
-function garantirLoginKZ({ pedirLogin = true } = {}) {
-  if (usuarioKZ) return Promise.resolve(usuarioKZ);
-  if (!garantindoKZ) {
-    garantindoKZ = (async () => {
-      let user = await KZ.usuarioAtual();
-      if (!user && pedirLogin) user = await pedirLoginKZ();
-      if (!user) throw new Error('Login cancelado.');
-      if (!obraNuvem) {
-        const escolhida = await escolherObraKZ();
-        if (!escolhida) throw new Error('Nenhuma obra escolhida (cancelado).');
-        obraNuvem = escolhida;
-      }
-      const acesso = await KZ.acessoNaObra(obraNuvem);
-      if (!acesso.obra) throw new Error(`A obra "${obraNuvem}" não existe no Portal KZ. Confira o link recebido.`);
-      if (!acesso.papel) throw new Error(`Seu login (${user.email}) não tem acesso ao ${NOME_CONTROLE_KZ} na obra ${acesso.obra.sigla || obraNuvem}. Fale com o gestor da obra.`);
-      nuvemObra = KZ.criarNuvemObra({ obra: obraNuvem, controle: acesso.controle });
-      usuarioKZ = { email: user.email, nome: acesso.nome, papel: acesso.papel, gestor: acesso.gestor, sigla: acesso.obra.sigla || obraNuvem, obra: obraNuvem, controle: acesso.controle };
-      try { localStorage.setItem('kz-portal-obra', obraNuvem); } catch (erro) { /* sem armazenamento */ }
-      atualizarBlocoPortal();
-      return usuarioKZ;
-    })().finally(() => { garantindoKZ = null; });
-  }
-  return garantindoKZ;
-}
-
-/** Perfis liberados pelo papel no Portal: Leitor so consulta; Admin (ou gestor) tem tudo. */
-function perfisDoPapel({ papel, gestor }) {
-  const lista = [{ valor: 'visualizador', texto: 'Visualizador' }];
-  if (papel === 'editor' || papel === 'admin' || gestor) lista.push({ valor: 'controlador', texto: 'Controlador' });
-  if (papel === 'admin' || gestor) lista.push({ valor: 'administrador', texto: 'Administrador' });
-  return lista;
-}
-
-/** Entrada pelo login do Portal: escolhe o perfil, abre a base da obra e entra no aplicativo. */
-async function entrarPeloPortal() {
-  try {
-    await garantirLoginKZ();
-  } catch (erro) {
-    if (!/cancelado/i.test(erro.message)) toast.aviso('Login do Portal KZ', erro.message);
-    return;
-  }
-  /* v1.2.1: sem janela de escolha: entra direto com o maior perfil liberado pelo papel no Portal
-     (Leitor = Visualizador, Editor = Controlador, Admin/gestor = Administrador). */
-  const opcoes = perfisDoPapel(usuarioKZ);
-  const perfil = opcoes[opcoes.length - 1].valor;
-
-  const carregando = mostrarCarregamento('nuvem', `Obra ${usuarioKZ.sigla}`, { logo: MARCA.logo });
-  let lido;
-  try {
-    lido = await nuvemObra.ler();
-    if (lido && lido.base && lido.base.formato !== FORMATO_BASE) throw new Error('A base salva na obra não é deste controle.');
-    await carregando.fim(true);
-  } catch (erro) {
-    await carregando.fim(false, erro.message);
-    toast.erro('Não foi possível abrir a base da obra', erro.message);
-    return;
-  }
-  const base = lido ? lido.base : { ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: `Obra ${usuarioKZ.sigla}` }, dados: { maquinas: [], abastecimentos: [], nfs: [] } };
-  salvoEmCarregado = lido ? lido.meta.salvoEm : null;
-  modoPortal = true;
-  telaEntrada.remover();
-  abrirAplicativo({
-    perfil,
-    usuario: { nome: usuarioKZ.nome, login: usuarioKZ.email },
-    base,
-    nomeArquivo: `Obra ${usuarioKZ.sigla} (Portal KZ)`,
-  });
-  if (!lido) {
-    toast.info('Primeiro acesso nesta obra', perfil === 'visualizador'
-      ? 'Ainda não há dados salvos nesta obra.'
-      : 'Comece cadastrando os equipamentos. Use "Salvar na obra" para gravar.');
-  }
-}
-
-/** Grava a base atual na obra (todos os que entram pelo Portal veem esta versao). */
-async function salvarNaObra() {
-  if (!modoPortal || !nuvemObra || !sessao.podeEditar()) return;
-  try {
-    const remoto = await nuvemObra.meta();
-    if (remoto && remoto.salvoEm !== salvoEmCarregado) {
-      const ok = await confirmar({
-        titulo: 'Outra pessoa salvou depois que você abriu',
-        mensagem: `${remoto.autor || 'Alguém'} salvou em ${formatarData(remoto.salvoEm, 'data-hora')}. Se salvar agora, o que essa pessoa gravou será substituído pelo que está na sua tela. `
-          + 'Para não perder nada: cancele, anote os seus lançamentos novos, use "Atualizar" e lance de novo.',
-        textoConfirmar: 'Salvar mesmo assim',
-        perigo: true,
-      });
-      if (!ok) return;
-    }
-    const base = { ...obterBaseParaSalvar(), salvoEm: new Date().toISOString() };
-    const meta = await nuvemObra.gravar(base, quemEsta());
-    salvoEmCarregado = meta.salvoEm;
-    sessao.limparAlteracoes(sessao.obter().nomeArquivo);
-    toast.sucesso('Salvo na obra', `${usuarioKZ.sigla} · ${formatarData(meta.salvoEm, 'data-hora')}`);
-  } catch (erro) {
-    toast.erro('Não foi possível salvar na obra', erro.message);
-  }
-}
-
-/** Recarrega a base da obra (o que os outros salvaram). */
-async function atualizarDaObra() {
-  if (!modoPortal || !nuvemObra) return;
-  if (sessao.obter().alteracoes && !(await confirmar({
-    titulo: 'Descartar o que não foi salvo?',
-    mensagem: 'Há alterações na sua tela que ainda não foram salvas na obra. Ao atualizar, elas serão perdidas.',
-    textoConfirmar: 'Atualizar mesmo assim',
-    perigo: true,
-  }))) return;
-  try {
-    const lido = await nuvemObra.ler();
-    if (!lido) { toast.info('Nada salvo na obra ainda'); return; }
-    const { perfil, usuario, nomeArquivo } = sessao.obter();
-    sessao.iniciar({ perfil, usuario, base: lido.base, nomeArquivo });
-    carregarDados(lido.base);
-    salvoEmCarregado = lido.meta.salvoEm;
-    atualizarPagina();
-    toast.sucesso('Dados atualizados', `Salvo por ${lido.meta.autor || '—'} em ${formatarData(lido.meta.salvoEm, 'data-hora')}`);
-  } catch (erro) {
-    toast.erro('Não foi possível atualizar', erro.message);
-  }
-}
-
-/* Bloco "Portal KZ" na tela de entrada (montado com componentes do padrao). */
-const blocoPortal = h('div', { class: 'ctc-stack' });
-function atualizarBlocoPortal() {
-  const texto = usuarioKZ
-    ? `${usuarioKZ.nome} · ${NOME_PAPEL_KZ[usuarioKZ.papel] || usuarioKZ.papel} · obra ${usuarioKZ.sigla}`
-    : 'Use o mesmo e-mail e senha do Portal KZ. Os dados ficam salvos na obra e são vistos por toda a equipe.';
-  blocoPortal.replaceChildren(
-    h('div', { class: 'ctc-landing__section-title ctc-entrada-rotulo' }, 'PORTAL KZ'),
-    h('p', { class: 'ctc-text-sm ctc-text-muted' }, texto),
-    criarBotao({
-      texto: usuarioKZ ? `Entrar na obra ${usuarioKZ.sigla}` : 'Entrar com o login do Portal KZ',
-      icone: 'usuario', variante: 'primary', bloco: true, onClick: entrarPeloPortal,
-    }),
-  );
-}
 
 
 /* =============================================================================
@@ -7548,7 +8044,7 @@ function indicadoresControle() {
       progresso: { percentual: pct(litrosTotal - litrosPend, litrosTotal), variante: pendentes.length ? undefined : 'success' },
     }).elemento,
     criarKpi({
-      rotulo: 'NF conferidas', icone: 'nota-ok',
+      rotulo: 'NF conferidas', icone: 'sucesso',
       valor: nfs.length ? `${conferem} de ${nfs.length}` : '—',
       sub: nfs.length ? (conferem === nfs.length ? 'litros conferem' : `${nfs.length - conferem} com diferença de litros`) : `${ativos} equipamentos ativos`,
       variante: nfs.length && conferem < nfs.length ? 'danger' : undefined,
@@ -7571,12 +8067,12 @@ function painelPorEquipamento() {
     conteudo: itens.length
       ? h('div', { class: 'ctc-stack' },
         criarBarras({ itens, formato: 'numero', casas: 0 }),
-        h('div', { class: 'cb-fatos' },
+        h('div', { class: 'ctc-grid ctc-grid--3' },
           ...[
             ['Total 30 dias', fmtLitros(somar(recentes, 'litros'))],
             ['Média por dia', fmtLitros(Math.round(somar(recentes, 'litros') / 30))],
             ['Abastecimentos', formatarNumero(recentes.length)],
-          ].map(([r, v]) => h('div', { class: 'cb-fato' }, h('span', {}, r), h('b', {}, v)))))
+          ].map(([r, v]) => criarKpi({ rotulo: r, valor: v }).elemento)))
       : criarAlerta({ tipo: 'info', mensagem: 'Sem abastecimentos nos últimos 30 dias.' }),
   }).elemento;
 }
@@ -7593,7 +8089,7 @@ function painelPendencias() {
       tipo: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : 'warning',
       titulo: `${pendentes.length} abastecimentos sem NF · ${fmtLitros(somar(pendentes, 'litros'))}`,
       mensagem: `Mais antigo há ${maisAntigo} dias.`,
-      acoes: [{ texto: 'Vincular NF', icone: 'nota', variante: 'outline', apenasEdicao: true, onClick: () => abrirVincularNf() }],
+      acoes: [{ texto: 'Vincular NF', icone: 'documento', variante: 'outline', apenasEdicao: true, onClick: () => abrirVincularNf() }],
     }));
   }
   divergentes.forEach((r) => itens.push(criarAlerta({
@@ -7626,9 +8122,9 @@ function paginaControle() {
     ativa: abaAtiva,
     onMudar: (id) => { abaAtiva = id; },
     abas: [
-      { id: 'abastecimentos', texto: [criarIcone('combustivel', 16), `Abastecimentos (${abastecimentos.length})`], conteudo: tabelaAbastecimentos },
-      { id: 'notas', texto: [criarIcone('nota', 16), `Notas fiscais (${nfs.length})`], conteudo: tabelaNotas },
-      { id: 'equipamentos', texto: [criarIcone('equipamento', 16), `Equipamentos (${maquinas.length})`], conteudo: tabelaEquipamentos },
+      { id: 'abastecimentos', texto: [criarIcone('combustivel', 16), ` Abastecimentos (${abastecimentos.length})`], conteudo: tabelaAbastecimentos },
+      { id: 'notas', texto: [criarIcone('documento', 16), ` Notas fiscais (${nfs.length})`], conteudo: tabelaNotas },
+      { id: 'equipamentos', texto: [criarIcone('equipamento', 16), ` Equipamentos (${maquinas.length})`], conteudo: tabelaEquipamentos },
     ],
   });
 
@@ -8279,7 +8775,102 @@ async function excluirMaquina(maquina) {
 
 /* =============================================================================
    09. MONTAGEM DO APLICATIVO
+   Base da obra: uma versao fixa na nuvem da obra ("Base da obra"), que toda a equipe
+   abre com "Atualizar" e grava com "Salvar na obra". As outras versoes com nome
+   continuam em Controlador > Ferramentas e na tela de entrada.
    ========================================================================== */
+
+const NOME_BASE_OBRA = 'Base da obra';
+let salvoEmCarregado = null;   // salvoEm da "Base da obra" quando foi aberta (avisa se outra pessoa salvou depois)
+
+const comPortal = () => Boolean(acessoPortal);
+
+async function versaoBaseObra() {
+  const lista = await armazenamento.listar();
+  return lista.find((v) => v.nome === NOME_BASE_OBRA) || null;
+}
+
+/** Grava a base atual na "Base da obra" (todos que entram pelo Portal veem esta versao). */
+async function salvarNaObra() {
+  if (!comPortal() || !sessao.podeEditar()) return;
+  if (baseDemonstrativa && !(await confirmar({
+    titulo: 'Gravar a base de demonstração na obra?',
+    mensagem: 'A tela está com os dados fictícios de demonstração. Se salvar, eles substituem a Base da obra. Para trabalhar com os dados reais, use "Atualizar" primeiro.',
+    textoConfirmar: 'Salvar mesmo assim',
+    perigo: true,
+  }))) return;
+  let remoto;
+  try {
+    remoto = await versaoBaseObra();
+  } catch (erro) {
+    toast.erro('Não foi possível salvar na obra', erro.message);
+    return;
+  }
+  if (remoto && remoto.salvoEm !== salvoEmCarregado && !(await confirmar({
+    titulo: 'Outra pessoa salvou depois que você abriu',
+    mensagem: `${remoto.autor || 'Alguém'} salvou a Base da obra em ${formatarData(remoto.salvoEm, 'data-hora')}. Se salvar agora, o que essa pessoa gravou será substituído pelo que está na sua tela. `
+      + 'Para não perder nada: cancele, anote os seus lançamentos novos, use "Atualizar" e lance de novo.',
+    textoConfirmar: 'Salvar mesmo assim',
+    perigo: true,
+  }))) return;
+  const car = mostrarCarregamento('salvar', NOME_BASE_OBRA, { logo: identidade.logo || MARCA.logo });
+  try {
+    const base = { ...obterBaseParaSalvar(), salvoEm: new Date().toISOString() };
+    const meta = remoto
+      ? await armazenamento.substituir(remoto.id, { base, autor: quemEsta() })
+      : await armazenamento.salvar({ nome: NOME_BASE_OBRA, base, autor: quemEsta() });
+    salvoEmCarregado = meta.salvoEm;
+    sessao.limparAlteracoes(`Nuvem: ${NOME_BASE_OBRA}`);
+    baseDemonstrativa = false;
+    await car.fim(true);
+    toast.sucesso('Salvo na obra', `${acessoPortal.obra} · ${formatarData(meta.salvoEm, 'data-hora')}`);
+    atualizarPagina();
+  } catch (erro) {
+    await car.fim(false, erro.message);
+    toast.erro('Não foi possível salvar na obra', erro.message);
+  }
+}
+
+/** Recarrega a "Base da obra" (o que a equipe salvou). */
+async function atualizarDaObra() {
+  if (!comPortal()) return;
+  if (sessao.obter().alteracoes && !(await confirmar({
+    titulo: 'Descartar o que não foi salvo?',
+    mensagem: 'Há alterações na sua tela que ainda não foram salvas na obra. Ao atualizar, elas serão perdidas.',
+    textoConfirmar: 'Atualizar mesmo assim',
+    perigo: true,
+  }))) return;
+  const car = mostrarCarregamento('nuvem', NOME_BASE_OBRA, { logo: identidade.logo || MARCA.logo, etapas: ETAPAS_CARREGAMENTO_APP.nuvem });
+  try {
+    const remoto = await versaoBaseObra();
+    if (!remoto) {
+      await car.fim(true);
+      toast.info('Nada salvo na obra ainda', sessao.podeEditar() ? 'Lance os dados e use "Salvar na obra".' : 'Peça a quem lança os dados para salvar na obra.');
+      return;
+    }
+    const lido = await armazenamento.abrir(remoto.id);
+    if (!lido.base || lido.base.formato !== FORMATO_BASE) throw new Error('A versão salva na obra não é deste controle.');
+    const { perfil, usuario } = sessao.obter();
+    sessao.iniciar({ perfil, usuario, base: lido.base, nomeArquivo: `Nuvem: ${NOME_BASE_OBRA}` });
+    carregarDados(lido.base);
+    identidade = ajustarIdentidade(lido.base.identidade);
+    baseDemonstrativa = false;
+    salvoEmCarregado = remoto.salvoEm;
+    await car.fim(true);
+    atualizarPagina();
+    toast.sucesso('Dados atualizados', `Salvo por ${remoto.autor || '—'} em ${formatarData(remoto.salvoEm, 'data-hora')}`);
+  } catch (erro) {
+    await car.fim(false, erro.message);
+    toast.erro('Não foi possível atualizar', erro.message);
+  }
+}
+
+/** Identidade da base; o titulo antigo ("Controle de Óleo Diesel") passa para o nome atual. */
+function ajustarIdentidade(salva) {
+  const nova = { ...IDENTIDADE_PADRAO, ...(salva || {}) };
+  if (!nova.titulo || /óleo diesel/i.test(nova.titulo)) nova.titulo = IDENTIDADE_PADRAO.titulo;
+  return nova;
+}
 
 function abrirAjuda() {
   criarModal({
@@ -8290,16 +8881,16 @@ function abrirAjuda() {
         h('li', {}, 'Cadastrar equipamento: cadastre todos os equipamentos da obra (código e descrição).'),
         h('li', {}, 'Lançar abastecimento: a cada abastecimento, informe a data, o equipamento e os litros.'),
         h('li', {}, 'Vincular NF: quando chegar a NF, informe nº, data, empresa, descrição, quantidade (L) e valor unitário (o valor total é calculado). Embaixo, ligue os abastecimentos que entram nesta NF.'),
-        h('li', {}, 'Relatório: Menu > Controlador > aba Relatórios, escolha a NF e clique em Extrair relatório (Excel).')),
+        h('li', {}, 'Relatório: botão Controlador > aba Relatórios, escolha a NF e clique em Extrair relatório (Excel).')),
       criarAlerta({
         tipo: 'info', titulo: 'Perfis de acesso',
-        mensagem: 'Administrador cadastra os controladores. Controlador lança e vincula NF. Visualizador apenas consulta. Cada lançamento registra quem fez.',
+        mensagem: 'O acesso é liberado pelo gestor da obra no Portal KZ: Leitor consulta (Visualizador), Editor lança e vincula NF (Controlador), Admin tem tudo (Administrador). Cada lançamento registra quem fez.',
       }),
       criarAlerta({
         tipo: 'warning', titulo: 'Como salvar',
-        mensagem: modoPortal
-          ? 'Pelo Portal KZ: as alterações ficam na sua tela até clicar em "Salvar na obra". Use "Atualizar" para ver o que a equipe salvou.'
-          : 'As alterações ficam na tela até usar Menu > Controlador > Ferramentas > Salvar na nuvem (ou Exportar JSON).',
+        mensagem: comPortal()
+          ? 'As alterações ficam na sua tela até clicar em "Salvar na obra". Use "Atualizar" para abrir o que a equipe salvou. Versões com outro nome: Controlador > Ferramentas.'
+          : 'As alterações ficam na tela até usar Controlador > Ferramentas > Salvar na nuvem (ou Exportar JSON).',
       }),
       baseDemonstrativa ? criarAlerta({ tipo: 'info', mensagem: AVISO_FICTICIO }) : null,
     ],
@@ -8307,14 +8898,21 @@ function abrirAjuda() {
   }).abrir();
 }
 
-const MARCA = { logo: 'CTC', titulo: 'Controle de Óleo Diesel' };
+const MARCA = { logo: 'CTC', titulo: 'Controle de Combustível' };
 
 function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
-  baseDemonstrativa = !nomeArquivo && (base.dados?.abastecimentos || []).some((a) => String(a.lancadoPor).startsWith('Pessoa Fictícia'));
-  identidade = { ...IDENTIDADE_PADRAO, ...(base.identidade || {}) };
+  aplicativoAberto = true;
+  baseDemonstrativa = !nomeArquivo;
+  identidade = ajustarIdentidade(base.identidade);
   sessao.iniciar({ perfil, usuario, base, nomeArquivo });
   carregarDados(base);
   abaAtiva = 'abastecimentos';
+  salvoEmCarregado = null;
+  /* aberta pela tela de entrada como "Base da obra": guarda quando foi salva, para o aviso de "outra pessoa salvou" */
+  if (comPortal() && nomeArquivo === `Nuvem: ${NOME_BASE_OBRA}`) {
+    versaoBaseObra().then((v) => { if (v) salvoEmCarregado = v.salvoEm; }).catch(() => {});
+  }
+  /* o subtitulo mostra apenas o texto definido em "Editar cabecalho" */
   const subtituloCabecalho = () => identidade.subtitulo || '';
   const desligarProtecao = protegerSaida(sessao);
 
@@ -8322,17 +8920,16 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
   const sair = () => {
     desligarProtecao();
     const estado = sessao.obter();
-    // pelo Portal a base fica na obra: a tela inicial nao guarda uma copia dela
-    if (!estado.alteracoes && !modoPortal) {
+    if (!estado.alteracoes) {
       telaEntrada.definirBase({ ...obterBaseParaSalvar(), salvoEm: estado.ultimoSalvamento || estado.base.salvoEm || null }, estado.nomeArquivo);
     }
     app.destruir();
     appAtual = null;
-    modoPortal = false;
-    atualizarBlocoPortal();
+    aplicativoAberto = false;
     telaEntrada.mostrar();
   };
 
+  /* "Sair/Trocar" do menu: com alteracoes nao salvas, pergunta antes */
   const sairDoMenu = async () => {
     if (sessao.obter().alteracoes && !(await confirmar({
       titulo: 'Sair sem salvar?',
@@ -8349,11 +8946,11 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
     onClick: () => abrirPainelControlador({
       sessao,
       titulo: `Controlador — ${usuario ? usuario.nome : NOME_PERFIL[perfil]}`,
-      prefixoArquivo: FORMATO_BASE,
+      prefixoArquivo: PREFIXO_ARQUIVO,
       obterBaseParaSalvar,
-      // pelo Portal, a gravacao e o botao "Salvar na obra" do cabecalho
-      armazenamento: modoPortal ? undefined : armazenamento,
+      armazenamento,
       administrador: ADMINISTRADOR,
+      portal: acessoPortal,
       onEditarCabecalho: () => abrirEditorCabecalho({
         identidade,
         onSalvar: (nova) => {
@@ -8378,24 +8975,25 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       subtitulo: subtituloCabecalho(),
       acoes: [
         { texto: 'Ajuda', icone: 'info', variante: 'outline', onClick: abrirAjuda },
-        modoPortal ? { texto: 'Atualizar', icone: 'sinc', variante: 'outline', titulo: 'Buscar o que a equipe salvou na obra', onClick: atualizarDaObra } : null,
-        modoPortal ? { texto: 'Salvar na obra', icone: 'salvar', variante: 'primary', apenasEdicao: true, onClick: salvarNaObra } : null,
+        comPortal() ? { texto: 'Atualizar', icone: 'sinc', variante: 'outline', titulo: 'Abrir o que a equipe salvou na obra', onClick: atualizarDaObra } : null,
+        comPortal() ? { texto: 'Salvar na obra', icone: 'salvar', variante: 'primary', apenasEdicao: true, onClick: salvarNaObra } : null,
+        botaoControlador,
       ].filter(Boolean),
     },
     menu: {
       secoes: [
         {
           titulo: 'Principal',
-          itens: [{ id: 'controle', texto: 'Controle de combustível', icone: 'posto' }],
+          itens: [{ id: 'controle', texto: 'Controle de combustível', icone: 'combustivel' }],
         },
         {
           titulo: 'Ferramentas',
           itens: [{ id: 'controlador', texto: 'Controlador', icone: 'configuracao' }],
         },
       ],
-      /* "Controlador" saiu do cabecalho: abre o painel (Ferramentas, Sessao, Relatorios) */
+      /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v1.5.0 · CTC App Standard v1.8',
+      rodape: 'Controle de Combustível v2.0.0 · CTC App Standard v1.10',
     },
     paginas: {
       controle: {
@@ -8404,7 +9002,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
         acoes: [
           { texto: 'Cadastrar equipamento', icone: 'equipamento', variante: 'outline', apenasEdicao: true, onClick: () => abrirModalMaquina() },
           { texto: 'Lançar abastecimento', icone: 'combustivel', variante: 'outline', apenasEdicao: true, onClick: () => abrirModalAbastecimento() },
-          { texto: 'Vincular NF', icone: 'nota', variante: 'primary', apenasEdicao: true, onClick: () => abrirVincularNf() },
+          { texto: 'Vincular NF', icone: 'documento', variante: 'primary', apenasEdicao: true, onClick: () => abrirVincularNf() },
         ],
         render: paginaControle,
       },
@@ -8415,12 +9013,13 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
   });
   appAtual = app;
 
+  /* boas-vindas: logo da base, saudacao com o nome do colaborador; some em 5 s ou com clique/tecla */
   mostrarBoasVindas({
     nome: usuario ? usuario.nome : '',
     perfil: NOME_PERFIL[perfil] || perfil,
     visualizador: perfil === 'visualizador',
     aplicativo: identidade.titulo,
-    local: identidade.subtitulo,
+    local: identidade.subtitulo || (acessoPortal ? `Obra ${acessoPortal.obra}` : ''),
     logo: identidade.logo,
   });
 
@@ -8428,68 +9027,155 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
   window.ctcAppBase = { app, sessao };
 }
 
-/* Inicio: toda abertura passa pela tela de entrada */
-const telaEntrada = criarTelaEntrada({
-  logo: MARCA.logo,
-  titulo: MARCA.titulo,
-  subtitulo: 'Escolha como deseja acessar',
-  formato: FORMATO_BASE,
-  prefixoArquivo: FORMATO_BASE,
-  administrador: ADMINISTRADOR,
-  baseInicial: criarBaseDemonstrativa(),
-  armazenamento,
-  /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
-  criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
-  textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios.',
-  rodape: 'Controle de Óleo Diesel v1.5.0 — acesso pelo login do Portal KZ (ou pela base importada).',
-  onEntrar: abrirAplicativo,
-});
-telaEntrada.mostrar();
+/* =============================================================================
+   10. ABERTURA: PORTAL KZ -> TELA DE ENTRADA -> PRIVACIDADE E TERMOS (ao clicar em Entrar)
+   Fluxo de abertura do Grupo CSD (padrao v1.9.0), com uma mudanca pedida para este controle
+   (v2.0.0): a janela de Privacidade e Termos aparece DEPOIS de clicar em Entrar (ou Iniciar
+   controle), e nao antes da tela de entrada. Cancelar volta para a tela de entrada.
+   Depois do aceite: boas-vindas (secao 09).
+   ========================================================================== */
 
-/* v1.1: bloco "Portal KZ" na tela de entrada, acima do rodape */
-atualizarBlocoPortal();
-{
-  const cartao = telaEntrada.elemento.querySelector('.ctc-landing__card') || telaEntrada.elemento;
-  cartao.insertBefore(blocoPortal, cartao.querySelector('.ctc-landing__footer'));
+let telaEntrada = null;
+let acessoPortal = null;      // { nome, email, papel: 'leitor'|'editor'|'admin', obra }
+let aplicativoAberto = false;
+let telaPortal = null;        // tela do Portal na frente (login, escolha da obra, aviso)
 
-  /* v1.1.1: "Iniciar controle" e "Entrar" como Controlador/Administrador passam pelo login do Portal
-     (sem senha do administrador): a base da obra e criada na primeira gravacao.
-     So o Visualizador continua entrando direto (demonstracao ou base importada). */
-  const [, cartaoIniciar] = cartao.querySelectorAll('.ctc-entrada-acoes > *');
-  if (cartaoIniciar) {
-    cartaoIniciar.addEventListener('click', (evento) => {
-      evento.preventDefault();
-      evento.stopImmediatePropagation();
-      entrarPeloPortal();
-    }, true);
-    const textoSenha = [...cartaoIniciar.querySelectorAll('*')].find((el) => !el.children.length && /senha do admin/i.test(el.textContent));
-    if (textoSenha) textoSenha.textContent = 'Pelo login do Portal KZ';
-    cartaoIniciar.setAttribute('title', 'Abrir o controle da obra pelo login do Portal KZ (sem senha do administrador)');
-  }
-  const botaoEntrar = [...cartao.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Entrar');
-  if (botaoEntrar) {
-    botaoEntrar.addEventListener('click', (evento) => {
-      const marcado = cartao.querySelector('.ctc-entrada-perfis [aria-pressed="true"]');
-      const perfil = marcado ? marcado.textContent.trim().toLowerCase() : 'visualizador';
-      if (perfil === 'visualizador') return;
-      evento.preventDefault();
-      evento.stopImmediatePropagation();
-      entrarPeloPortal();
-    }, true);
-  }
+function trocarTelaPortal(nova) {
+  if (telaPortal) telaPortal.remover();
+  telaPortal = nova;
 }
 
-/* Quem ja entrou no Portal KZ (mesmo site e mesmo Firebase) e reconhecido sem digitar nada.
-   Aberto pelo link da obra (?obra=...), o login do Portal e pedido logo na entrada. */
-(async () => {
-  const pelaObra = Boolean(new URLSearchParams(window.location.search).get('obra'));
-  try {
-    await garantirLoginKZ({ pedirLogin: pelaObra });
-    if (pelaObra) entrarPeloPortal();
-  } catch (erro) {
-    if (pelaObra && !/cancelado/i.test(erro.message)) toast.aviso('Login do Portal KZ', erro.message);
+async function sairDoPortal() {
+  try { await sair(); } catch (erro) { toast.erro('Não foi possível sair', erro.message); }
+}
+
+function mostrarAviso(aviso, mensagem, acoes = []) {
+  trocarTelaPortal(criarTelaAviso({
+    logo: MARCA.logo, titulo: MARCA.titulo, aviso, mensagem, acoes,
+    onSair: PORTAL_KZ.exigir ? sairDoPortal : () => window.location.reload(),
+  }));
+}
+
+/** 3. Tela de entrada: perfis liberados pelo papel no Portal, sem senha local. */
+function mostrarEntrada() {
+  trocarTelaPortal(null);
+  if (!telaEntrada) {
+    telaEntrada = criarTelaEntrada({
+      logo: MARCA.logo,
+      titulo: MARCA.titulo,
+      subtitulo: 'Escolha como deseja acessar',
+      formato: FORMATO_BASE,
+      prefixoArquivo: PREFIXO_ARQUIVO,
+      administrador: ADMINISTRADOR,
+      baseInicial: criarBaseDemonstrativa(),
+      armazenamento,
+      /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
+      criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
+      textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
+      rodape: 'Controle de Combustível v2.0.0 — acesso liberado pelo Portal KZ; a proteção real fica nas regras da nuvem.',
+      portal: acessoPortal,
+      onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
+      privacidade: PRIVACIDADE,
+      etapasCarregamento: ETAPAS_CARREGAMENTO_APP,
+      onEntrar: pedirAceiteEEntrar,
+    });
+  } else {
+    telaEntrada.definirPortal(acessoPortal);
   }
-})();
+  telaEntrada.mostrar();
+}
+
+/** 3. Aviso de Privacidade e Termos de Uso: aceite a cada entrada, depois de clicar em Entrar. */
+function pedirAceiteEEntrar(entrada) {
+  exigirAceitePrivacidade({
+    ...PRIVACIDADE,
+    onCancelar: () => {
+      telaEntrada.mostrar();
+      toast.aviso('Aceite necessário', 'Para usar este controle é preciso ler e aceitar o Aviso de Privacidade e os Termos de Uso.');
+    },
+  }, () => abrirAplicativo(entrada));
+}
+
+/** Codigo do controle na obra: o cadastrado no Portal cujo link contem PORTAL_KZ.link. */
+async function acessoNoControle(obra) {
+  let acesso = await papelNaObra(obra, PORTAL_KZ.controle);
+  if (!acesso.obra) return { ...acesso, controle: PORTAL_KZ.controle };
+  const controles = acesso.obra.controles || {};
+  const id = Object.keys(controles).find((k) => String((controles[k] || {}).url || '').toLowerCase().includes(PORTAL_KZ.link)) || PORTAL_KZ.controle;
+  if (id !== PORTAL_KZ.controle) acesso = await papelNaObra(obra, id);
+  return { ...acesso, controle: id };
+}
+
+/** 1. Confere no Portal a obra e o papel de quem entrou. Devolve o acesso ou null (com a tela de aviso). */
+async function conferirAcessoPortal(usuario) {
+  let obra = obraDaUrl();
+  if (!obra) {
+    const obras = await obrasComAcesso(PORTAL_KZ.controle);
+    if (!obras.length) {
+      mostrarAviso('Sem acesso', `Seu login (${usuario.email}) não tem acesso ao ${PORTAL_KZ.nome} em nenhuma obra. Peça ao gestor da obra para liberar no Portal KZ.`);
+      return null;
+    }
+    if (obras.length === 1) obra = obras[0].id;
+    else {
+      obra = await new Promise((resolver) => {
+        trocarTelaPortal(criarTelaEscolhaObra({
+          logo: MARCA.logo, titulo: MARCA.titulo, obras,
+          onEscolher: (o) => resolver(o.id),
+          onSair: () => { resolver(null); sairDoPortal(); },
+        }));
+      });
+      if (!obra) return null;
+    }
+  }
+  const acesso = await acessoNoControle(obra);
+  if (!acesso.obra) {
+    mostrarAviso('Obra não encontrada', `A obra "${obra}" não existe no Portal KZ. Confira o link recebido.`);
+    return null;
+  }
+  if (!acesso.papel) {
+    mostrarAviso('Sem acesso', `Seu login (${usuario.email}) não tem acesso ao ${PORTAL_KZ.nome} na obra ${acesso.obra.sigla || obra}. Peça ao gestor da obra para liberar no Portal KZ.`);
+    return null;
+  }
+  try { localStorage.setItem('kz-portal-obra', obra); } catch (erro) { /* sem armazenamento local */ }
+  armazenamento = criarArmazenamentoObra({ obra, controle: acesso.controle });
+  return { nome: acesso.nome, email: usuario.email, papel: acesso.papel, obra: acesso.obra.sigla || obra };
+}
+
+/* Inicio: toda abertura passa por Portal KZ -> tela de entrada -> (Entrar) Privacidade e Termos */
+function iniciar() {
+  if (!PORTAL_KZ.exigir) { mostrarEntrada(); return; }
+  iniciarFirebase(PORTAL_KZ.firebase);
+  observarLogin(async (usuario) => {
+    if (aplicativoAberto) return;   // saiu em outra aba: o aplicativo aberto continua ate Sair/Trocar
+    if (!usuario) {
+      acessoPortal = null;
+      if (telaEntrada) { telaEntrada.remover(); telaEntrada = null; }
+      const telaLogin = criarTelaLogin({
+        logo: MARCA.logo,
+        titulo: MARCA.titulo,
+        subtitulo: 'Entre com o e-mail e a senha do Portal KZ',
+        rodape: 'O acesso a este controle é liberado pelo gestor da obra no Portal KZ.',
+        permitirCriarConta: false,
+      });
+      trocarTelaPortal(telaLogin);
+      telaLogin.mostrar();
+      return;
+    }
+    try {
+      const acesso = await conferirAcessoPortal(usuario);
+      if (!acesso) return;
+      acessoPortal = acesso;
+      mostrarEntrada();
+    } catch (erro) {
+      mostrarAviso('Não foi possível conferir o acesso', erro.message,
+        [criarBotao({ texto: 'Tentar de novo', icone: 'sinc', variante: 'primary', bloco: true, onClick: () => window.location.reload() })]);
+    }
+  }).catch((erro) => {
+    mostrarAviso('Não foi possível conectar ao Portal KZ', erro.message,
+      [criarBotao({ texto: 'Tentar de novo', icone: 'sinc', variante: 'primary', bloco: true, onClick: () => window.location.reload() })]);
+  });
+}
+iniciar();
 
 })();
 </script>
