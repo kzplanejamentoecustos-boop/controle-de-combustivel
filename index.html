@@ -8,7 +8,13 @@
 <style>
 /* =============================================================================
    CTC App Standard — Design System corporativo
-   Versao: 1.8.0
+   Versao: 1.10.0
+   1.10.0 - tela principal e celular v1.12 (secao 23): cabecalho baixo, doca de acoes, faixa de
+            indicadores, "O que precisa de atencao", abas em pilula, barra de navegacao embaixo
+            no celular com o botao amarelo, tabelas em cartoes, janelas em folha, escolha com um toque.
+   1.9.0 - visual v1.12 (secao 22): amarelo so na acao principal, marinho de apoio, contorno,
+           vermelho claro para excluir; fundo concreto; Bahnschrift nos numeros e titulos;
+           icones em pastilha; toque ao apertar e foco amarelo; tabela com cabecalho claro.
    1.8.0 — tela de entrada no formato do Controle de Custos Rev86: botao Ajuda no canto,
            opcoes do Importar maiores, "Comecar do zero", bloco "PORTAL KZ" embaixo e
            rodape sem linha (secao 21).
@@ -2301,6 +2307,621 @@ img { max-width: 100%; display: block; }
 .ctc-entrada__links .ctc-entrada__links-ico svg { vertical-align: -2px; margin-right: 4px; }
 .ctc-landing__card > .ctc-landing__footer { margin-top: 4px; }
 
+/* =============================================================================
+   22. VISUAL v1.12 (design-system 1.9.0) - proposta aprovada em 06/12/2026
+   Amarelo CTC so na acao principal (1 por tela), marinho para apoio, contorno para
+   o resto, vermelho claro para excluir. Fundo "concreto", numeros e titulos em
+   Bahnschrift (ja vem no Windows; sem fonte externa), icones em pastilha,
+   toque ao apertar (scale .97 / 160 ms) e foco amarelo no teclado.
+   Esta secao vem por ultimo e substitui o vidro das secoes 16 e 19.
+   ========================================================================== */
+:root {
+  --ctc-amarelo: #fdb913;
+  --ctc-amarelo-hover: #ffc83d;
+  --ctc-amarelo-borda: #c98f00;
+  --ctc-marinho: #1e3a5f;
+  --ctc-marinho-escuro: #13263f;
+  --ctc-marinho-hover: #2d4f7c;
+  --ctc-marinho-claro: #e8eef6;
+  --ctc-concreto: #eef1f4;
+  --ctc-linha: #d8dee6;
+  --ctc-linha-forte: #b9c3cf;
+  --ctc-verde: #1f7a4f;
+  --ctc-verde-claro: #e5f4ec;
+  --ctc-laranja: #b54708;
+  --ctc-laranja-claro: #fff1e0;
+  --ctc-vermelho: #b42318;
+  --ctc-vermelho-claro: #fdecea;
+  --ctc-font-num: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --ctc-ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --ctc-color-bg: var(--ctc-concreto);
+  --ctc-control-h-sm: 30px;
+  --ctc-control-h: 36px;
+  --ctc-control-h-lg: 46px;
+  --ctc-botao-principal: var(--ctc-marinho);
+  --ctc-botao-principal-hover: var(--ctc-marinho-hover);
+  --ctc-destaque: var(--ctc-amarelo);
+  --ctc-icone-acento: var(--ctc-marinho);
+}
+
+/* ---- Botoes: base solida, sem vidro ---- */
+.ctc-btn,
+.ctc-main .ctc-btn:not(.ctc-btn--icon),
+.ctc-modal .ctc-btn:not(.ctc-btn--icon) {
+  --_bg: #fff; --_fg: var(--ctc-marinho); --_bd: var(--ctc-linha-forte); --_bg-hover: var(--ctc-marinho-claro); --_ic: var(--ctc-marinho);
+  background: var(--_bg); color: var(--_fg); border: 1px solid var(--_bd);
+  border-radius: 10px; box-shadow: none; filter: none; letter-spacing: 0; font-weight: 600;
+  transition: transform 160ms var(--ctc-ease-saida), background-color 150ms ease, border-color 150ms ease;
+}
+.ctc-main .ctc-btn:not(.ctc-btn--icon)::before { content: none; }
+.ctc-main .ctc-btn:not(.ctc-btn--icon):not(.is-loading)::after,
+.ctc-modal .ctc-btn:not(.ctc-btn--icon):not(.is-loading)::after { content: none; animation: none; }
+.ctc-btn svg { color: var(--_ic); width: 17px; height: 17px; }
+.ctc-btn:hover,
+.ctc-main .ctc-btn:not(.ctc-btn--icon):not(:disabled):hover,
+.ctc-modal .ctc-btn:not(.ctc-btn--icon):not(:disabled):hover { background: var(--_bg-hover); transform: none; filter: none; box-shadow: none; }
+@media (hover: none) { .ctc-btn:hover { background: var(--_bg); } }
+.ctc-btn:active,
+.ctc-main .ctc-btn:not(.ctc-btn--icon):not(:disabled):active,
+.ctc-modal .ctc-btn:not(.ctc-btn--icon):not(:disabled):active { transform: scale(.97); filter: none; transition-duration: 160ms; }
+.ctc-btn:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: 2px; }
+.ctc-btn:disabled, .ctc-btn[aria-disabled="true"],
+.ctc-modal .ctc-btn:disabled { opacity: .45; transform: none; cursor: not-allowed; }
+
+/* variantes (mesmos nomes de sempre; vale em abas, paginas, paineis e janelas) */
+.ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success),
+.ctc-main :is(.ctc-toolbar, .ctc-page-header__actions, .ctc-panel__actions) .ctc-btn--primary:not(.ctc-btn--icon):not(.ctc-btn--excel):not(.ctc-btn--success),
+.ctc-modal .ctc-btn--primary:not(.ctc-btn--icon):not(.ctc-btn--excel):not(.ctc-btn--success) {
+  --_bg: var(--ctc-amarelo); --_fg: var(--ctc-marinho-escuro); --_bd: var(--ctc-amarelo-borda); --_bg-hover: var(--ctc-amarelo-hover); --_ic: var(--ctc-marinho-escuro);
+  background: var(--_bg); color: var(--_fg); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12);
+}
+.ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success):hover,
+.ctc-modal .ctc-btn--primary:not(.ctc-btn--icon):not(.ctc-btn--excel):not(.ctc-btn--success):not(:disabled):hover { background: var(--_bg-hover); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12); }
+.ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success) svg { color: var(--ctc-marinho-escuro); }
+.ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success):focus-visible { outline-color: var(--ctc-marinho); }
+.ctc-btn.ctc-btn--secondary,
+.ctc-main :is(.ctc-toolbar, .ctc-page-header__actions, .ctc-panel__actions) .ctc-btn--secondary:not(.ctc-btn--icon):not(.ctc-btn--excel):not(.ctc-btn--success) {
+  --_bg: var(--ctc-marinho); --_fg: #fff; --_bd: var(--ctc-marinho-escuro); --_bg-hover: var(--ctc-marinho-hover); --_ic: var(--ctc-amarelo);
+}
+.ctc-btn.ctc-btn--secondary svg { color: var(--ctc-amarelo); }
+.ctc-btn.ctc-btn--outline:not(.ctc-btn--excel):not(.ctc-btn--success),
+.ctc-main :is(.ctc-toolbar, .ctc-page-header__actions, .ctc-panel__actions) .ctc-btn--outline:not(.ctc-btn--icon):not(.ctc-btn--excel):not(.ctc-btn--success) {
+  --_bg: #fff; --_fg: var(--ctc-marinho); --_bd: var(--ctc-linha-forte); --_bg-hover: var(--ctc-marinho-claro); --_ic: var(--ctc-marinho);
+}
+.ctc-btn.ctc-btn--outline:not(.ctc-btn--excel):not(.ctc-btn--success) svg { color: var(--ctc-marinho); }
+.ctc-btn.ctc-btn--ghost:not(.ctc-btn--excel):not(.ctc-btn--success),
+.ctc-main :is(.ctc-toolbar, .ctc-page-header__actions, .ctc-panel__actions) .ctc-btn--ghost:not(.ctc-btn--icon):not(.ctc-btn--excel):not(.ctc-btn--success) {
+  --_bg: transparent; --_fg: var(--ctc-marinho); --_bd: transparent; --_bg-hover: var(--ctc-marinho-claro); --_ic: var(--ctc-marinho);
+}
+.ctc-btn.ctc-btn--success, .ctc-btn.ctc-btn--excel,
+.ctc-main :is(.ctc-toolbar, .ctc-page-header__actions, .ctc-panel__actions) :is(.ctc-btn--success, .ctc-btn--excel):not(.ctc-btn--icon) {
+  --_bg: var(--ctc-verde-claro); --_fg: var(--ctc-verde); --_bd: #b7dfc8; --_bg-hover: #d3ecdf; --_ic: var(--ctc-verde);
+}
+.ctc-btn.ctc-btn--danger-soft { --_bg: var(--ctc-vermelho-claro); --_fg: var(--ctc-vermelho); --_bd: #f5c2bd; --_bg-hover: #fadad6; --_ic: var(--ctc-vermelho); }
+.ctc-btn.ctc-btn--danger,
+.ctc-modal--danger .ctc-modal__footer .ctc-btn--danger { --_bg: var(--ctc-vermelho); --_fg: #fff; --_bd: #8f1c13; --_bg-hover: #912018; --_ic: #fff; background: var(--_bg); color: #fff; box-shadow: none; }
+.ctc-btn.ctc-btn--warning { --_bg: var(--ctc-laranja-claro); --_fg: var(--ctc-laranja); --_bd: #f6cf9f; --_bg-hover: #ffe4c2; --_ic: var(--ctc-laranja); }
+.ctc-modal :is(.ctc-btn--success, .ctc-btn--excel, .ctc-btn--danger-soft, .ctc-btn--warning):not(.ctc-btn--icon) { color: var(--_fg); }
+.ctc-main :is(.ctc-btn--success, .ctc-btn--excel, .ctc-btn--danger, .ctc-btn--danger-soft, .ctc-btn--warning) svg,
+.ctc-modal :is(.ctc-btn--success, .ctc-btn--excel, .ctc-btn--danger, .ctc-btn--danger-soft, .ctc-btn--warning) svg { color: var(--_ic); }
+.ctc-btn.is-loading::after,
+.ctc-modal .ctc-btn.is-loading::after { content: ""; border-color: var(--_fg); border-right-color: transparent; }
+.ctc-main :is(.ctc-toolbar, .ctc-page-header__actions, .ctc-panel__actions) .ctc-btn:not(.ctc-btn--icon) { font-size: 13px; }
+.ctc-btn--sm, .ctc-main .ctc-btn--sm:not(.ctc-btn--icon) { border-radius: 8px; font-size: 12.5px; }
+.ctc-btn--lg, .ctc-main .ctc-btn--lg:not(.ctc-btn--icon) { border-radius: 12px; font-size: 15px; }
+.ctc-btn__count { background: var(--ctc-amarelo); color: var(--ctc-marinho-escuro); }
+.ctc-modal__footer { gap: 10px; }
+
+/* ---- Cabecalho (fundo marinho): botoes de contorno claro; o principal fica branco ---- */
+.ctc-header { background: var(--ctc-marinho-escuro); }
+.ctc-header .ctc-btn:not(.ctc-btn--primary):not(.ctc-btn--excel):not(.ctc-btn--success),
+.ctc-header .ctc-btn:not(.ctc-btn--primary):not(.ctc-btn--excel):not(.ctc-btn--success):hover {
+  --_bg: transparent; --_fg: #e6edf6; --_bd: rgba(255, 255, 255, .26); --_bg-hover: rgba(255, 255, 255, .10); --_ic: #e6edf6;
+  height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; color: var(--_fg);
+  background: var(--_bg); border: 1px solid var(--_bd); box-shadow: none; transform: none;
+}
+.ctc-header .ctc-btn:not(.ctc-btn--primary):not(.ctc-btn--excel):not(.ctc-btn--success):hover { background: var(--_bg-hover); }
+.ctc-header .ctc-btn:active { transform: scale(.97); }
+.ctc-header .ctc-btn:not(.ctc-btn--primary):not(.ctc-btn--excel):not(.ctc-btn--success) svg { color: var(--_ic); width: 15px; height: 15px; }
+.ctc-header .ctc-btn.ctc-btn--primary { height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; }
+.ctc-header .ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success),
+.ctc-header .ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success):hover {
+  --_bg: #fff; --_fg: var(--ctc-marinho-escuro); --_bd: #fff; --_bg-hover: var(--ctc-marinho-claro); --_ic: var(--ctc-marinho);
+  background: var(--_bg); color: var(--_fg); box-shadow: none;
+}
+.ctc-header .ctc-btn.ctc-btn--primary:not(.ctc-btn--excel):not(.ctc-btn--success):hover { background: var(--_bg-hover); }
+.ctc-header .ctc-btn.ctc-btn--primary svg { color: var(--ctc-marinho); }
+.ctc-header__title { font-family: var(--ctc-font-num); font-weight: 600; letter-spacing: 0; }
+
+/* ---- Titulos e numeros em Bahnschrift ---- */
+.ctc-page-header__titles :is(h1, h2, h3, .ctc-title-page),
+.ctc-title-page { font-family: var(--ctc-font-num); font-weight: 600; color: var(--ctc-marinho-escuro); letter-spacing: 0; }
+.ctc-panel__title, .ctc-title-panel, .ctc-modal__title { font-family: var(--ctc-font-num); font-weight: 600; letter-spacing: 0; }
+.ctc-modal__title { font-size: 16px; }
+.ctc-kpi__value, .ctc-table td.ctc-col--num, .ctc-table tfoot td { font-family: var(--ctc-font-num); font-variant-numeric: tabular-nums; }
+
+/* ---- Paineis e cartoes: borda fina, canto 16 px, sem sombra pesada ---- */
+.ctc-panel { border: 1px solid var(--ctc-linha); border-radius: 16px; box-shadow: none; }
+.ctc-panel__header { border-bottom-color: var(--ctc-linha); }
+.ctc-panel__icon { color: var(--ctc-marinho); }
+.ctc-card { border-color: var(--ctc-linha); border-radius: 14px; }
+
+/* ---- Indicadores (KPI): icone em pastilha; o "solido" fica marinho com pastilha amarela ---- */
+.ctc-kpi { border: 1px solid var(--ctc-linha); border-radius: 16px; box-shadow: none; }
+.ctc-kpi:has(> .ctc-kpi__icon) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+.ctc-kpi__icon { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: var(--ctc-marinho-claro); color: var(--ctc-marinho); }
+.ctc-kpi__icon svg { width: 22px; height: 22px; }
+.ctc-kpi__label { font-size: 12.5px; font-weight: 600; color: #4b5868; }
+.ctc-kpi__value { font-size: 24px; font-weight: 600; color: var(--ctc-marinho-escuro); }
+.ctc-kpi--danger { background: #fff; border-color: #f3c5bf; box-shadow: inset 4px 0 0 var(--ctc-vermelho); }
+.ctc-kpi--danger .ctc-kpi__value { color: var(--ctc-vermelho); }
+.ctc-kpi--danger .ctc-kpi__icon { background: var(--ctc-vermelho-claro); color: var(--ctc-vermelho); }
+.ctc-kpi--warning { box-shadow: inset 4px 0 0 var(--ctc-laranja); }
+.ctc-kpi--warning .ctc-kpi__icon { background: var(--ctc-laranja-claro); color: var(--ctc-laranja); }
+.ctc-kpi--success { box-shadow: inset 4px 0 0 var(--ctc-verde); }
+.ctc-kpi--success .ctc-kpi__icon { background: var(--ctc-verde-claro); color: var(--ctc-verde); }
+.ctc-kpi--solid { background: var(--ctc-marinho-escuro); border-color: var(--ctc-marinho-escuro); }
+.ctc-kpi--solid .ctc-kpi__icon { background: var(--ctc-amarelo); color: var(--ctc-marinho-escuro); }
+.ctc-kpi--solid .ctc-kpi__label { color: #c7d3e2; }
+.ctc-kpi--solid .ctc-kpi__value { color: #fff; font-size: 26px; }
+.ctc-kpi--solid .ctc-kpi__sub { color: #c7d3e2; }
+.ctc-kpi--lg .ctc-kpi__value { font-weight: 600; }
+
+/* ---- Selos de situacao: pilula com ponto ---- */
+.ctc-badge { border-radius: 999px; font-weight: 600; gap: 6px; }
+.ctc-badge:is(.ctc-badge--success, .ctc-badge--warning, .ctc-badge--danger, .ctc-badge--info)::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none;
+}
+.ctc-badge--success { background: var(--ctc-verde-claro); color: var(--ctc-verde); }
+.ctc-badge--warning { background: var(--ctc-laranja-claro); color: var(--ctc-laranja); }
+.ctc-badge--danger { background: var(--ctc-vermelho-claro); color: var(--ctc-vermelho); }
+.ctc-badge--info { background: var(--ctc-marinho-claro); color: var(--ctc-marinho); }
+
+/* ---- Tabelas: cabecalho claro, linhas mais altas ---- */
+.ctc-table thead th,
+.ctc-table thead .ctc-col--sticky { background: #f6f8fa; color: #4b5868; border-bottom: 1px solid var(--ctc-linha); font-size: 12.5px; }
+.ctc-table th, .ctc-table td { padding-top: 9px; padding-bottom: 9px; }
+.ctc-table td { border-bottom-color: var(--ctc-linha); }
+.ctc-th-filter__btn:hover, .ctc-th-filter__btn.is-active { background: var(--ctc-marinho-claro); color: var(--ctc-marinho); }
+
+/* ---- Campos: foco amarelo ---- */
+.ctc-input:focus, .ctc-select:focus, .ctc-textarea:focus { border-color: var(--ctc-marinho); box-shadow: 0 0 0 3px rgba(253, 185, 19, .45); outline: none; }
+
+/* ---- Menu: item aberto marinho com faixa amarela (mantido) ---- */
+.ctc-app--menu-botao .ctc-sidebar__item.is-active,
+.ctc-app--menu-botao .ctc-sidebar__item[aria-current="page"] { background: var(--ctc-marinho); }
+
+/* ---- Movimento reduzido e toque ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ctc-btn, .ctc-main .ctc-btn:not(.ctc-btn--icon), .ctc-modal .ctc-btn:not(.ctc-btn--icon) { transition: background-color 150ms ease; }
+  .ctc-btn:active, .ctc-main .ctc-btn:not(.ctc-btn--icon):not(:disabled):active, .ctc-modal .ctc-btn:not(.ctc-btn--icon):not(:disabled):active { transform: none; }
+}
+@media (max-width: 760px) {
+  :root { --ctc-control-h: 42px; --ctc-control-h-sm: 34px; }
+}
+
+
+/* =============================================================================
+   23. TELA PRINCIPAL E CELULAR v1.12 (design-system 1.10.0, componentes 1.11.0)
+   Previa aprovada em 06/12/2026 como padrao: cabecalho baixo, doca de acoes
+   (a principal amarela), faixa unica de indicadores, "O que precisa de atencao",
+   abas em pilula e, no celular (ate 760 px): numero principal grande no topo,
+   barra de navegacao embaixo com o botao amarelo no centro, tabelas em cartoes,
+   janelas em folha que sobem de baixo e escolha com um toque.
+   ========================================================================== */
+
+/* ---- Cabecalho mais baixo: logo e botao Menu lado a lado ---- */
+.ctc-app--menu-botao { --ctc-header-h: 68px; }
+.ctc-app--menu-botao .ctc-header { gap: 16px; padding: 0 20px; }
+.ctc-header__brand-stack { flex-direction: row; align-items: center; width: auto; gap: 10px; }
+.ctc-header__brand-stack .ctc-header__logo { width: 96px; height: 44px; padding: 2px 6px; font-size: 18px; }
+.ctc-header__brand-stack .ctc-btn { width: auto; }
+.ctc-app--menu-botao .ctc-header__title { font-size: 18px; }
+
+/* ---- Titulo da pagina com linha de apoio ---- */
+.ctc-title-page { font-size: 24px; line-height: 1.2; }
+.ctc-page-header__desc { margin: 2px 0 0; font-size: 13px; color: #6b7786; }
+
+/* ---- Pastilha de icone ---- */
+.ctc-tile {
+  flex: none; width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--ctc-marinho-claro); color: var(--ctc-marinho);
+}
+.ctc-tile svg { width: 24px; height: 24px; }
+.ctc-tile--sm { width: 38px; height: 38px; border-radius: 10px; }
+.ctc-tile--sm svg { width: 20px; height: 20px; }
+.ctc-tile--principal { background: var(--ctc-marinho-escuro); color: var(--ctc-amarelo); }
+.ctc-tile--success { background: var(--ctc-verde-claro); color: var(--ctc-verde); }
+.ctc-tile--warning { background: var(--ctc-laranja-claro); color: var(--ctc-laranja); }
+.ctc-tile--danger { background: var(--ctc-vermelho-claro); color: var(--ctc-vermelho); }
+
+/* ---- Doca de acoes: o elemento marcante da tela ---- */
+.ctc-doca { display: flex; gap: 12px; }
+.ctc-doca__acao {
+  position: relative; flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 16px 18px; min-height: 84px;
+  border: 1px solid var(--ctc-linha); border-radius: 16px; background: #fff;
+  color: var(--ctc-marinho-escuro); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ctc-ease-saida), border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ctc-doca__acao:hover { border-color: var(--ctc-linha-forte); box-shadow: 0 1px 2px rgba(19, 38, 63, .06), 0 4px 14px rgba(19, 38, 63, .06); }
+  .ctc-doca__acao--principal:hover { background: var(--ctc-amarelo-hover); border-color: var(--ctc-amarelo-borda); }
+}
+.ctc-doca__acao:active { transform: scale(.985); }
+.ctc-doca__acao:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: 2px; }
+.ctc-doca__textos { min-width: 0; }
+.ctc-doca__titulo { display: block; font: 600 16px/1.25 var(--ctc-font-num); }
+.ctc-doca__desc { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: #6b7786; }
+.ctc-doca__contador {
+  margin-left: auto; align-self: flex-start; padding: 3px 9px; border-radius: 999px;
+  font: 600 12px var(--ctc-font-num); white-space: nowrap;
+  background: var(--ctc-laranja-claro); color: var(--ctc-laranja);
+}
+.ctc-doca__contador--success { background: var(--ctc-verde-claro); color: var(--ctc-verde); }
+.ctc-doca__contador--neutral { background: var(--ctc-concreto); color: #4b5868; }
+.ctc-doca__acao--principal {
+  flex-grow: 1.6; background: var(--ctc-amarelo); border-color: var(--ctc-amarelo-borda);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
+}
+.ctc-doca__acao--principal:focus-visible { outline-color: var(--ctc-marinho); }
+.ctc-doca__acao--principal .ctc-doca__titulo { font-size: 19px; }
+.ctc-doca__acao--principal .ctc-doca__desc { color: #5a4300; }
+.ctc-doca__acao--principal .ctc-tile { width: 52px; height: 52px; border-radius: 14px; }
+.ctc-doca__tecla {
+  margin-left: auto; padding: 2px 7px; border: 1px solid rgba(90, 67, 0, .35); border-radius: 6px;
+  font: 600 12px var(--ctc-font-num); color: #5a4300; background: transparent;
+}
+.ctc-doca__contador + .ctc-doca__tecla { margin-left: 8px; }
+
+/* ---- Faixa unica de indicadores ---- */
+.ctc-faixa { display: flex; background: #fff; border: 1px solid var(--ctc-linha); border-radius: 16px; }
+.ctc-faixa__item { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; align-content: start; padding: 16px 20px; }
+.ctc-faixa__item + .ctc-faixa__item { border-left: 1px solid var(--ctc-linha); }
+.ctc-faixa__item--destaque { flex-grow: 1.25; }
+.ctc-faixa__rotulo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4b5868; }
+.ctc-faixa__rotulo svg { flex: none; color: var(--ctc-marinho); }
+.ctc-faixa__valor { font: 600 28px/1.1 var(--ctc-font-num); color: var(--ctc-marinho-escuro); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ctc-faixa__item--destaque .ctc-faixa__valor { font-size: 32px; }
+.ctc-faixa__item--danger .ctc-faixa__valor { color: var(--ctc-vermelho); }
+.ctc-faixa__item--warning .ctc-faixa__valor { color: var(--ctc-laranja); }
+.ctc-faixa__item--success .ctc-faixa__valor { color: var(--ctc-verde); }
+.ctc-faixa__sub { font-size: 12.5px; line-height: 1.4; color: #6b7786; }
+.ctc-faixa__tendencia { font-weight: 600; color: var(--ctc-verde); }
+.ctc-faixa__tendencia--danger { color: var(--ctc-vermelho); }
+.ctc-faixa__tendencia--warning { color: var(--ctc-laranja); }
+.ctc-faixa__tendencia--neutral { color: #4b5868; }
+.ctc-faixa .ctc-progress { margin-top: 6px; }
+.ctc-faixa .ctc-badge { width: max-content; max-width: 100%; margin-top: 2px; }
+.ctc-faixa__saudacao { display: none; }
+
+/* ---- O que precisa de atencao ---- */
+.ctc-atencao { display: grid; }
+.ctc-atencao__item { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.ctc-atencao__item + .ctc-atencao__item { border-top: 1px solid var(--ctc-linha); }
+.ctc-atencao__item:first-child { padding-top: 4px; }
+.ctc-atencao__item:last-child { padding-bottom: 4px; }
+.ctc-atencao__textos { flex: 1; min-width: 0; }
+.ctc-atencao__textos strong { display: block; font-weight: 600; color: #1c2733; }
+.ctc-atencao__textos span { display: block; font-size: 12.5px; color: #6b7786; }
+.ctc-atencao__item > .ctc-btn { flex: none; }
+
+/* ---- Barras: a primeira (maior) em amarelo ---- */
+.ctc-bar-row:first-child .ctc-progress:not([class*="ctc-progress--"]) .ctc-progress__bar { background: var(--ctc-amarelo); }
+.ctc-bar-row__label { font-family: var(--ctc-font-num); font-weight: 600; color: var(--ctc-marinho-escuro); font-size: 13px; }
+.ctc-bar-row__value { font-family: var(--ctc-font-num); font-weight: 600; color: #1c2733; font-size: 13px; }
+
+/* ---- Abas da pagina em pilula ---- */
+.ctc-tabs {
+  display: inline-flex; max-width: 100%; gap: 4px; padding: 4px;
+  border: 0; border-radius: 12px; background: var(--ctc-concreto);
+}
+.ctc-tabs > .ctc-tab {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  border: 0; border-radius: 9px; color: #4b5868; font-size: 13px;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.ctc-tabs > .ctc-tab.is-active,
+.ctc-tabs > .ctc-tab[aria-selected="true"] {
+  background: #fff; color: var(--ctc-marinho-escuro); border-bottom-color: transparent;
+  box-shadow: 0 1px 3px rgba(19, 38, 63, .12);
+}
+.ctc-tabs > .ctc-tab svg { color: var(--ctc-marinho); }
+.ctc-tabs > .ctc-tab:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: 1px; }
+
+/* ---- Tabela em cartoes (so aparece no celular) ---- */
+.ctc-cartoes { display: none; }
+.ctc-cartao-linha {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: #fff; border: 1px solid var(--ctc-linha); border-radius: 14px;
+}
+.ctc-cartao-linha[tabindex] { cursor: pointer; }
+.ctc-cartao-linha:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: 2px; }
+.ctc-cartao-linha--warning { box-shadow: inset 4px 0 0 var(--ctc-laranja); }
+.ctc-cartao-linha--danger { box-shadow: inset 4px 0 0 var(--ctc-vermelho); }
+.ctc-cartao-linha--success { box-shadow: inset 4px 0 0 var(--ctc-verde); }
+.ctc-cartao-linha__textos { flex: 1; min-width: 0; display: grid; gap: 2px; justify-items: start; }
+.ctc-cartao-linha__titulo { font: 600 14px/1.3 var(--ctc-font-num); color: var(--ctc-marinho-escuro); overflow-wrap: anywhere; }
+.ctc-cartao-linha__sub { font-size: 12px; line-height: 1.35; color: #6b7786; overflow-wrap: anywhere; }
+.ctc-cartao-linha__selo { margin-top: 2px; }
+.ctc-cartao-linha__lado { flex: none; display: grid; justify-items: end; gap: 6px; }
+.ctc-cartao-linha__valor { font: 600 16px var(--ctc-font-num); color: #1c2733; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctc-cartao-linha__acoes { display: flex; gap: 6px; }
+.ctc-cartoes .ctc-empty { background: #fff; border: 1px dashed var(--ctc-linha-forte); border-radius: 14px; }
+.ctc-cartoes__total {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 12px;
+  border-radius: 12px; background: var(--ctc-marinho-claro); color: var(--ctc-marinho-escuro);
+}
+.ctc-cartoes__total-rotulo { margin-right: auto; font-size: 12.5px; font-weight: 600; }
+.ctc-cartoes__total-item { display: grid; justify-items: end; }
+.ctc-cartoes__total-item small { font-size: 11px; color: #4b5868; }
+.ctc-cartoes__total-item b { font: 600 15px var(--ctc-font-num); font-variant-numeric: tabular-nums; }
+
+/* ---- Escolha com um toque (criarCampo tipo 'cartoes') ---- */
+.ctc-escolha { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ctc-escolha__opcao {
+  position: relative; display: grid; gap: 2px; align-content: start; min-height: 56px; padding: 10px 26px 10px 12px;
+  border: 1px solid var(--ctc-linha-forte); border-radius: 12px; background: #fff;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ctc-ease-saida), border-color 150ms ease, background-color 150ms ease;
+}
+.ctc-escolha__opcao[hidden] { display: none; }
+.ctc-escolha__opcao:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .ctc-escolha__opcao:hover { border-color: var(--ctc-marinho); } }
+.ctc-escolha__radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.ctc-escolha__titulo { font: 600 13px/1.3 var(--ctc-font-num); color: var(--ctc-marinho-escuro); overflow-wrap: anywhere; }
+.ctc-escolha__sub { font-size: 11.5px; line-height: 1.3; color: #6b7786; }
+.ctc-escolha__opcao:has(.ctc-escolha__radio:checked) {
+  border-color: var(--ctc-marinho); background: var(--ctc-marinho-claro); box-shadow: inset 0 0 0 1px var(--ctc-marinho);
+}
+.ctc-escolha__opcao:has(.ctc-escolha__radio:checked)::after {
+  content: ""; position: absolute; top: 9px; right: 9px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ctc-amarelo); box-shadow: 0 0 0 2px var(--ctc-marinho);
+}
+.ctc-escolha__opcao:has(.ctc-escolha__radio:focus-visible) { outline: 3px solid var(--ctc-amarelo); outline-offset: 2px; }
+.ctc-escolha__opcao:has(.ctc-escolha__radio:disabled) { opacity: .5; cursor: not-allowed; }
+.ctc-escolha__mais { border-style: dashed; }
+.ctc-escolha__mais .ctc-escolha__titulo { color: #4b5868; }
+.ctc-escolha__busca { margin-bottom: 8px; }
+.ctc-field.is-invalid .ctc-escolha__opcao { border-color: var(--ctc-vermelho); }
+
+/* ---- Numero grande com atalhos (criarCampo { grande, atalhos }) ---- */
+.ctc-input-group--grande {
+  align-items: center; gap: 6px; height: 64px; padding: 0 10px 0 16px;
+  border: 1px solid var(--ctc-linha-forte); border-radius: 12px; background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.ctc-input-group--grande:focus-within { border-color: var(--ctc-marinho); box-shadow: 0 0 0 3px rgba(253, 185, 19, .45); }
+.ctc-input-group--grande > .ctc-input,
+.ctc-input-group--grande > .ctc-input:focus {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  font: 600 36px/1 var(--ctc-font-num); color: var(--ctc-marinho-escuro); text-align: left;
+}
+.ctc-input-group--grande > .ctc-input::placeholder { color: var(--ctc-linha-forte); }
+.ctc-input-group--grande > .ctc-input-group__addon,
+.ctc-input-group--grande > .ctc-input-group__addon:last-child,
+.ctc-input-group--grande > .ctc-input-group__addon:first-child {
+  padding: 0; border: 0; border-radius: 0; background: none; font: 600 18px var(--ctc-font-num); color: #6b7786;
+}
+.ctc-field.is-invalid .ctc-input-group--grande { border-color: var(--ctc-vermelho); }
+.ctc-atalhos { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; padding-left: 8px; }
+.ctc-atalhos__btn {
+  min-width: 44px; height: 34px; padding: 0 10px;
+  border: 1px solid var(--ctc-linha); border-radius: 8px; background: var(--ctc-concreto);
+  font: 600 13px var(--ctc-font-num); color: var(--ctc-marinho-escuro); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ctc-ease-saida), background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .ctc-atalhos__btn:hover { background: var(--ctc-marinho-claro); } }
+.ctc-atalhos__btn:active { transform: scale(.95); }
+.ctc-atalhos__btn:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: 1px; }
+.ctc-atalhos__btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---- Janelas: cabecalho claro com pastilha, rodape cinza ---- */
+.ctc-modal__dialog { border-radius: 20px; }
+.ctc-modal__header {
+  justify-content: flex-start; gap: 12px; padding: 16px 18px;
+  background: #fff; color: var(--ctc-marinho-escuro); border-bottom: 1px solid var(--ctc-linha);
+}
+.ctc-modal__titulos { flex: 1; min-width: 0; }
+.ctc-modal__title { font-size: 18px; line-height: 1.25; color: var(--ctc-marinho-escuro); }
+.ctc-modal__subtitulo { margin: 2px 0 0; font-size: 12.5px; color: #6b7786; }
+.ctc-modal__subtitulo[hidden] { display: none; }
+.ctc-modal__close {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  background: transparent; color: #4b5868; border: 0; box-shadow: none;
+  transition: background-color 150ms ease, transform 160ms var(--ctc-ease-saida);
+}
+.ctc-modal__close:hover { background: var(--ctc-marinho-claro); color: var(--ctc-marinho-escuro); transform: none; }
+.ctc-modal__close:active { transform: scale(.94); }
+.ctc-modal__close:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: 1px; }
+.ctc-modal--danger .ctc-modal__header { background: var(--ctc-vermelho-claro); border-bottom-color: #f3c5bf; }
+.ctc-modal--danger .ctc-modal__title { color: var(--ctc-vermelho); }
+.ctc-modal__footer { background: #f6f8fa; border-top-color: var(--ctc-linha); }
+
+/* ---- Barra de navegacao do celular (fora do celular nao aparece) ---- */
+.ctc-navcel { display: none; }
+
+@media (max-width: 900px) {
+  .ctc-header__actions { flex-wrap: nowrap; }
+  .ctc-header__actions .ctc-btn:has(svg) { width: var(--ctc-control-h-sm); padding: 0; }
+  .ctc-header .ctc-btn:has(svg):not(.ctc-header__menu-toggle) > span:not(.ctc-btn__count) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ctc-doca { flex-wrap: wrap; }
+  .ctc-doca__acao { flex: 1 1 calc(50% - 6px); }
+  .ctc-doca__acao--principal { flex-basis: 100%; }
+  .ctc-faixa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ctc-faixa__item + .ctc-faixa__item { border-left: 0; }
+  .ctc-faixa__item:nth-child(even) { border-left: 1px solid var(--ctc-linha); }
+  .ctc-faixa__item:nth-child(n+3) { border-top: 1px solid var(--ctc-linha); }
+}
+
+@media (max-width: 760px) {
+  /* cabecalho baixo, so com logo, titulo e acoes em icone */
+  .ctc-app--menu-botao { --ctc-header-h: 56px; }
+  .ctc-app--menu-botao .ctc-header { padding: 0 12px; gap: 10px; }
+  .ctc-header__brand-stack .ctc-header__logo { width: 64px; height: 36px; font-size: 15px; }
+  .ctc-app--menu-botao .ctc-header__title { font-size: 16px; }
+  .ctc-header__pagina { display: none; }
+  .ctc-header__actions .ctc-btn:has(svg) { width: var(--ctc-control-h-sm); padding: 0; }
+  .ctc-header .ctc-btn:has(svg):not(.ctc-header__menu-toggle) > span:not(.ctc-btn__count) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  .ctc-title-page { font-size: 20px; }
+  .ctc-doca__acao { min-height: 64px; padding: 12px; gap: 10px; }
+  .ctc-doca__acao .ctc-tile { width: 38px; height: 38px; border-radius: 10px; }
+  .ctc-doca__acao .ctc-tile svg { width: 20px; height: 20px; }
+  .ctc-doca__titulo { font-size: 14px; }
+  .ctc-doca__desc { font-size: 12px; }
+  .ctc-doca__contador { position: absolute; top: 8px; right: 8px; }
+  .ctc-doca__tecla { display: none; }
+
+  /* indicadores: cartoes 2 por linha */
+  .ctc-faixa { gap: 10px; background: none; border: 0; border-radius: 0; }
+  .ctc-faixa__item,
+  .ctc-faixa__item + .ctc-faixa__item,
+  .ctc-faixa__item:nth-child(even),
+  .ctc-faixa__item:nth-child(n+3) { padding: 12px; background: #fff; border: 1px solid var(--ctc-linha); border-radius: 14px; }
+  .ctc-faixa__valor,
+  .ctc-faixa__item--destaque .ctc-faixa__valor { font-size: 20px; }
+  .ctc-faixa__rotulo { font-size: 12px; }
+  .ctc-faixa__rotulo svg { display: none; }
+  .ctc-faixa__sub { font-size: 11.5px; }
+  /* numero principal: grande, em marinho, ocupando a linha toda */
+  .ctc-faixa__item--heroi,
+  .ctc-faixa__item--heroi:nth-child(even),
+  .ctc-faixa__item--heroi:nth-child(n+3) {
+    grid-column: 1 / -1; order: -1; padding: 16px 18px 18px;
+    background: var(--ctc-marinho-escuro); border-color: var(--ctc-marinho-escuro); color: #fff; border-radius: 18px;
+  }
+  .ctc-faixa__item--heroi .ctc-faixa__saudacao { display: block; font-size: 13px; color: #c7d3e2; }
+  .ctc-faixa__item--heroi .ctc-faixa__rotulo { color: #c7d3e2; font-size: 13px; }
+  .ctc-faixa__item--heroi .ctc-faixa__valor { font-size: 32px; color: #fff; }
+  .ctc-faixa__item--heroi .ctc-faixa__sub { color: #c7d3e2; font-size: 13px; }
+  .ctc-faixa__item--heroi .ctc-faixa__tendencia { color: var(--ctc-amarelo); }
+  .ctc-faixa__item--heroi .ctc-progress { background: rgba(255, 255, 255, .18); }
+  .ctc-faixa__item--heroi .ctc-progress__bar { background: var(--ctc-amarelo); }
+  .ctc-faixa:has(> .ctc-faixa__item--heroi):has(> .ctc-faixa__item:nth-child(even):last-child) > .ctc-faixa__item:not(.ctc-faixa__item--heroi):last-child,
+  .ctc-faixa:not(:has(> .ctc-faixa__item--heroi)) > .ctc-faixa__item:nth-child(odd):last-child { grid-column: 1 / -1; }
+
+  /* indicadores pequenos dentro de um painel: 3 lado a lado, sem pastilha */
+  .ctc-panel .ctc-grid--3:has(> .ctc-kpi) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ctc-panel .ctc-grid--3 > .ctc-kpi { padding: 10px; gap: 0; }
+  .ctc-panel .ctc-grid--3 > .ctc-kpi > .ctc-kpi__icon { display: none; }
+  .ctc-panel .ctc-grid--3 > .ctc-kpi .ctc-kpi__label { font-size: 11.5px; }
+  .ctc-panel .ctc-grid--3 > .ctc-kpi .ctc-kpi__value { font-size: 17px; }
+
+  .ctc-atencao__item { flex-wrap: wrap; gap: 10px 12px; }
+  .ctc-atencao__textos { flex: 1 1 calc(100% - 52px); }
+  .ctc-atencao__item > .ctc-btn { margin-left: 50px; }
+
+  .ctc-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .ctc-tabs > .ctc-tab { flex: 1 0 auto; justify-content: center; height: 40px; }
+
+  .ctc-tabela--cartoes > .ctc-table-wrap { display: none; }
+  .ctc-tabela--cartoes > .ctc-cartoes { display: grid; gap: 8px; }
+
+  .ctc-escolha { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .ctc-escolha__opcao { min-height: 60px; padding: 10px; }
+  .ctc-escolha__titulo { font-size: 12.5px; overflow-wrap: normal; word-break: keep-all; }
+  .ctc-escolha__opcao:has(.ctc-escolha__radio:checked)::after { top: auto; bottom: 8px; right: 8px; width: 8px; height: 8px; }
+  .ctc-input-group--grande > .ctc-input,
+  .ctc-input-group--grande > .ctc-input:focus { font-size: 32px; }
+  .ctc-atalhos__btn { height: 38px; }
+
+  /* janelas em folha: sobem de baixo, botao principal grande em cima */
+  .ctc-modal { padding: 0; align-items: flex-end; }
+  .ctc-modal__dialog,
+  .ctc-modal__dialog--sm,
+  .ctc-modal__dialog--md,
+  .ctc-modal__dialog--lg,
+  .ctc-modal__dialog--xl {
+    max-width: none; max-height: 94vh; border-radius: 20px 20px 0 0;
+    animation: ctc-folha-subir 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .ctc-modal__dialog::before {
+    content: ""; flex: none; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--ctc-linha);
+  }
+  .ctc-modal__header { padding-top: 10px; }
+  .ctc-modal__footer { flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .ctc-modal__footer > .ctc-btn { flex: 1 1 0; }
+  .ctc-modal__footer > .ctc-btn--primary { flex-basis: 100%; order: -1; height: 48px; font-size: 15px; }
+
+  /* ---- com navegacao embaixo (montarAplicativo({ navegacaoCelular })) ---- */
+  .ctc-app--navcel .ctc-header__menu-toggle { display: none; }
+  .ctc-app--navcel .ctc-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .ctc-app--navcel .ctc-page { display: flex; flex-direction: column; gap: 12px; padding-top: 0; }
+  .ctc-app--navcel .ctc-page > * + * { margin-top: 0; }
+  .ctc-app--navcel .ctc-page:not(:has(> .ctc-faixa)) { padding-top: 12px; }
+  .ctc-app--navcel .ctc-page > .ctc-faixa { order: -1; }
+  .ctc-app--navcel .ctc-page-header:not(:has(.ctc-page-header__actions)) { display: none; }
+  .ctc-app--navcel .ctc-page-header__titles { display: none; }
+  .ctc-app--navcel .ctc-page-header { padding-bottom: 12px; }
+  /* o numero principal encosta no cabecalho, como continuacao dele */
+  .ctc-app--navcel .ctc-page > .ctc-faixa .ctc-faixa__item--heroi {
+    margin: 0 calc(-1 * var(--ctc-page-pad-x)); border-radius: 0 0 22px 22px; padding: 4px 18px 20px;
+  }
+  .ctc-app--navcel .ctc-doca__acao--principal { display: none; }
+  body:has(.ctc-app--navcel) .ctc-toast-region { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  /* Menu ("Mais") abre embaixo, logo acima da barra */
+  .ctc-app--navcel.ctc-app--menu-botao .ctc-sidebar {
+    top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); max-height: 70vh; overflow-y: auto;
+    z-index: calc(var(--ctc-z-header) + 2);
+  }
+
+  .ctc-app--navcel .ctc-navcel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--ctc-z-header) + 1);
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch;
+    height: calc(72px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--ctc-linha); box-shadow: 0 -4px 16px rgba(19, 38, 63, .06);
+  }
+  .ctc-navcel__item {
+    min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 0; background: none; color: #6b7786; font: 500 11px/1.2 inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ctc-navcel__item.is-active { color: var(--ctc-marinho); font-weight: 600; }
+  .ctc-navcel__item:focus-visible { outline: 3px solid var(--ctc-amarelo); outline-offset: -3px; border-radius: 12px; }
+  .ctc-navcel__texto { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctc-navcel__item--principal { justify-content: flex-end; padding-bottom: 9px; color: var(--ctc-marinho-escuro); font-weight: 600; }
+  .ctc-navcel__bola {
+    display: grid; place-items: center; width: 58px; height: 58px; margin-top: -26px; border-radius: 18px;
+    background: var(--ctc-amarelo); color: var(--ctc-marinho-escuro);
+    box-shadow: 0 8px 18px rgba(201, 143, 0, .45), inset 0 -3px 0 rgba(0, 0, 0, .12);
+    transition: transform 160ms var(--ctc-ease-saida);
+  }
+  .ctc-navcel__bola svg { stroke-width: 2.4; }
+  .ctc-navcel__item--principal:active .ctc-navcel__bola { transform: scale(.94); }
+  .ctc-navcel__item--principal:focus-visible { outline: 0; }
+  .ctc-navcel__item--principal:focus-visible .ctc-navcel__bola { outline: 3px solid var(--ctc-marinho); outline-offset: 2px; }
+}
+
+@keyframes ctc-folha-subir {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctc-doca__acao, .ctc-escolha__opcao, .ctc-atalhos__btn, .ctc-navcel__bola, .ctc-modal__close { transition: background-color 150ms ease; }
+  .ctc-doca__acao:active, .ctc-escolha__opcao:active, .ctc-atalhos__btn:active,
+  .ctc-navcel__item--principal:active .ctc-navcel__bola, .ctc-modal__close:active { transform: none; }
+  .ctc-modal__dialog { animation: none; }
+}
+
+@media print {
+  .ctc-navcel, .ctc-doca { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3750,7 +4371,7 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
 /* ===== compartilhado/componentes.js ===== */
 /* =============================================================================
    CTC App Standard — componentes.js
-   Versao: 1.10.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
+   Versao: 1.11.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
                   painel do controlador; 1.2.0: menu em botao, padrao;
                   1.3.0: logo por imagem, editor de cabecalho, salvar em versoes
                   com nova confirmacao de login, senha visivel para o administrador;
@@ -3779,18 +4400,28 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
                          tonalidades), opcoes Versao na nuvem / Arquivo JSON com icones proprios,
                          link "Comecar do zero" sob o Entrar, bloco "PORTAL KZ" embaixo (conferindo /
                          conectado) e rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso"
-                         (onTutorial). Icones novos: importar, nuvem-baixar, arquivo-json, livro, seta-direita)
+                         (onTutorial). Icones novos: importar, nuvem-baixar, arquivo-json, livro, seta-direita;
+                  1.11.0: visual v1.12 (pre-via aprovada em 06/12/2026), principalmente no celular:
+                         criarPastilha, criarDocaAcoes (acoes em cartoes, a principal amarela, tecla de atalho),
+                         criarFaixaIndicadores (faixa unica; no celular o numero principal fica grande no topo),
+                         criarListaAtencao ("O que precisa de atencao" com o botao que resolve);
+                         montarAplicativo({ navegacaoCelular }): barra de navegacao embaixo no celular
+                         com o botao amarelo no centro; criarTabela({ cartaoCelular }): no celular a
+                         tabela vira cartoes (mesmos filtros, ordem, paginas e totais);
+                         criarCampo tipo 'cartoes' (escolha com um toque) e { grande, atalhos } em numeros;
+                         criarModal({ icone, subtitulo }): cabecalho claro com pastilha)
    Modulo ES. Requer: design-system.css (estilos) e funcionalidades.js (logica).
 
    CONVENCAO DE RETORNO
    - Componentes apenas visuais retornam o HTMLElement pronto:
        criarIcone, criarBotao, criarBadge, criarProgresso, criarAlerta, criarCard,
-       criarBarras, criarCabecalhoPagina, criarCampo, criarInterruptor (svg com definir)
+       criarBarras, criarCabecalhoPagina, criarCampo, criarInterruptor (svg com definir),
+       criarPastilha, criarDocaAcoes, criarListaAtencao
    - Componentes com comportamento retornam um objeto { elemento, ...metodos }:
        criarCabecalho, criarMenuLateral, montarAplicativo, criarPainel, criarKpi,
        criarTabela, criarBarraFiltros, criarSelecaoMultipla, criarChips,
        criarSegmentado, criarAbas, criarFormulario, criarModal, criarTelaEntrada,
-       criarLinhaInterruptor, criarBotoesFlutuantes
+       criarLinhaInterruptor, criarBotoesFlutuantes, criarFaixaIndicadores
    - Acoes: abrirPainelControlador, confirmar, solicitarValor, solicitarCredenciais, solicitarSenhaAdministrador,
             abrirListaVersoes, abrirEditorCabecalho, abrirPrivacidade, exigirAceitePrivacidade
 
@@ -4247,11 +4878,12 @@ function criarMenuLateral({
 /**
  * criarCabecalhoPagina({ titulo, caminho: ['Cadastros', 'Itens'], acoes: [config de botao | Node] })
  */
-function criarCabecalhoPagina({ titulo = '', caminho = [], acoes = [] } = {}) {
+function criarCabecalhoPagina({ titulo = '', caminho = [], acoes = [], descricao } = {}) {
   return h('div', { class: 'ctc-page-header' },
     h('div', { class: 'ctc-page-header__titles' },
       caminho.length ? h('nav', { class: 'ctc-page-header__breadcrumb', 'aria-label': 'Caminho' }, caminho.join(' / ')) : null,
-      h('h1', { class: 'ctc-title-page' }, titulo)),
+      h('h1', { class: 'ctc-title-page' }, titulo),
+      descricao ? h('p', { class: 'ctc-page-header__desc' }, descricao) : null),
     acoes.length ? h('div', { class: 'ctc-page-header__actions' }, resolverAcoes(acoes, { tamanho: 'sm' })) : null);
 }
 
@@ -4271,13 +4903,20 @@ function criarCabecalhoPagina({ titulo = '', caminho = [], acoes = [] } = {}) {
  *                            // 'classico' (v1.0): faixa lateral com submenus abrindo para baixo
  *     usarHash: true,        // sincroniza com #id na URL
  *     somenteLeitura: false, recolhido: false,
+ *     // v1.11: paginas[id].descricao (texto ou (app) => texto): linha de apoio sob o titulo da pagina
+ *     navegacaoCelular: {    // v1.11: barra embaixo no celular (ate 760 px), ao alcance do polegar
+ *       itens: [{ id, texto, icone, principal (botao amarelo do centro), menu (abre o Menu),
+ *                 pagina (navega), apenasEdicao, onClick(app) }],
+ *       ativo: 'id',         // item marcado ao abrir; troque depois com app.definirAtivoCelular(id)
+ *     },
  *   })
  * Retorna { elemento, cabecalho, menu, main, navegar, mostrarPagina, alternarMenu,
- *           recolher, definirSomenteLeitura, paginaAtual, destruir }.
+ *           recolher, definirSomenteLeitura, definirAtivoCelular, paginaAtual, destruir }.
  */
 function montarAplicativo({
   alvo = document.body, marca, cabecalho = {}, menu = {}, paginas = {}, paginaInicial,
   tipoMenu = 'botao', menuCascata, usarHash = true, somenteLeitura = false, recolhido = false, onSair,
+  navegacaoCelular,
 } = {}) {
   const consultaMobile = window.matchMedia('(max-width: 1024px)');
   let paginaAtual = null;
@@ -4328,6 +4967,44 @@ function montarAplicativo({
       somenteLeitura && 'ctc-app--readonly',
     ),
   }, cab.elemento, men.elemento, main, fundo);
+
+  /* v1.11: barra de navegacao embaixo no celular (ate 760 px), com o botao principal amarelo no centro.
+     itens: [{ id, texto, icone, principal, menu (abre o Menu), pagina, apenasEdicao, onClick(api) }] */
+  const botoesNav = new Map();
+  function definirAtivoCelular(id) {
+    botoesNav.forEach((b, chave) => {
+      const ativo = chave === id;
+      b.classList.toggle('is-active', ativo);
+      if (ativo) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  const itensNav = (navegacaoCelular && Array.isArray(navegacaoCelular.itens) ? navegacaoCelular.itens : []).filter(Boolean);
+  if (itensNav.length) {
+    const nav = h('nav', { class: 'ctc-navcel', 'aria-label': 'Navegação do aplicativo' });
+    itensNav.forEach((it) => {
+      const b = h('button', {
+        type: 'button',
+        class: classes('ctc-navcel__item', it.principal && 'ctc-navcel__item--principal', it.apenasEdicao && 'ctc-edit-only'),
+        onClick: (e) => {
+          e.stopPropagation();
+          if (it.menu) { api.alternarMenu(); return; }
+          if (emBotao) alternarPainel(false);
+          if (!it.principal) definirAtivoCelular(it.id);
+          if (it.pagina && paginas[it.pagina]) api.navegar(it.pagina);
+          if (typeof it.onClick === 'function') it.onClick(api);
+        },
+      },
+      it.principal ? h('span', { class: 'ctc-navcel__bola' }, criarIcone(it.icone || 'mais', 26)) : criarIcone(it.icone || 'painel', 22),
+      h('span', { class: 'ctc-navcel__texto' }, it.texto || ''));
+      if (it.menu) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-controls', men.elemento.id); }
+      botoesNav.set(it.id, b);
+      nav.append(b);
+    });
+    app.append(nav);
+    app.classList.add('ctc-app--navcel');
+    const primeiro = itensNav.find((it) => !it.principal && !it.menu);
+    definirAtivoCelular(navegacaoCelular.ativo || (primeiro && primeiro.id));
+  }
 
   /* v1.7: nome da pagina aberta sob o titulo, como no Controle de Custos */
   const chipPagina = h('span', { class: 'ctc-header__pagina' });
@@ -4386,10 +5063,11 @@ function montarAplicativo({
     men.fecharSubmenus();
   }
 
-  function mostrarPagina({ titulo, caminho, acoes } = {}, conteudo = []) {
+  function mostrarPagina({ titulo, caminho, acoes, descricao } = {}, conteudo = []) {
     const nos = (Array.isArray(conteudo) ? conteudo : [conteudo]).filter(Boolean);
+    const textoDescricao = typeof descricao === 'function' ? descricao(api) : descricao;
     main.replaceChildren(
-      titulo ? criarCabecalhoPagina({ titulo, caminho, acoes }) : '',
+      titulo ? criarCabecalhoPagina({ titulo, caminho, acoes, descricao: textoDescricao }) : '',
       h('div', { class: 'ctc-page' }, nos),
     );
     main.scrollTop = 0;
@@ -4437,6 +5115,7 @@ function montarAplicativo({
     alternarMenu,
     recolher,
     definirSomenteLeitura: (valor) => app.classList.toggle('ctc-app--readonly', Boolean(valor)),
+    definirAtivoCelular,
     paginaAtual: () => paginaAtual,
     /** Remove o aplicativo da pagina e todos os seus ouvintes (ex.: voltar a tela inicial). */
     destruir: () => {
@@ -4626,6 +5305,127 @@ function criarAlerta({
 
 
 /* =============================================================================
+   04b. TELA PRINCIPAL NO VISUAL v1.12 (componentes 1.11.0)
+   criarPastilha, criarDocaAcoes, criarFaixaIndicadores, criarListaAtencao
+   ========================================================================== */
+
+const PASTILHA_POR_ESTADO = { success: 'success', warning: 'warning', danger: 'danger', info: null };
+
+/**
+ * criarPastilha({ icone, variante: principal|success|warning|danger, pequena })
+ * Icone dentro de um quadrado arredondado com a cor da situacao.
+ */
+function criarPastilha({ icone = 'info', variante, pequena = false } = {}) {
+  return h('span', {
+    class: classes('ctc-tile', variante && `ctc-tile--${variante}`, pequena && 'ctc-tile--sm'),
+    'aria-hidden': 'true',
+  }, criarIcone(icone, pequena ? 20 : 24));
+}
+
+/* atalhos de teclado da doca (ex.: N = Lancar). Uma tecla por acao; vale a doca que esta na tela. */
+const teclasDoca = new Map();
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !e.key) return;
+  if (pilhaModais.length) return;
+  const alvo = e.target;
+  if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+  const registro = teclasDoca.get(e.key.toLowerCase());
+  if (!registro || !registro.isConnected || registro.offsetParent === null) return;
+  e.preventDefault();
+  registro.click();
+});
+
+/**
+ * criarDocaAcoes({ acoes: [{ texto, descricao, icone, principal, contador, contadorVariante: success|neutral,
+ *                            tecla, apenasEdicao, onClick }] })
+ * As acoes da tela em cartoes grandes, lado a lado. A principal (uma so) fica maior e amarela.
+ * No celular com navegacaoCelular a principal some (o botao amarelo da barra de baixo faz o mesmo).
+ */
+function criarDocaAcoes({ acoes = [] } = {}) {
+  const lista = acoes.filter(Boolean);
+  const doca = h('div', { class: 'ctc-doca' });
+  lista.forEach((a) => {
+    const botao = h('button', {
+      type: 'button',
+      class: classes('ctc-doca__acao', a.principal && 'ctc-doca__acao--principal', a.apenasEdicao && 'ctc-edit-only'),
+      title: a.tecla ? `${a.texto} (tecla ${String(a.tecla).toUpperCase()})` : null,
+      onClick: (e) => { if (typeof a.onClick === 'function') a.onClick(e); },
+    },
+    criarPastilha({ icone: a.icone || 'mais', variante: a.principal ? 'principal' : null }),
+    h('span', { class: 'ctc-doca__textos' },
+      h('strong', { class: 'ctc-doca__titulo' }, a.texto || ''),
+      a.descricao ? h('span', { class: 'ctc-doca__desc' }, a.descricao) : null),
+    a.contador != null && a.contador !== '' ? h('span', {
+      class: classes('ctc-doca__contador', a.contadorVariante && `ctc-doca__contador--${a.contadorVariante}`),
+    }, String(a.contador)) : null,
+    a.tecla ? h('kbd', { class: 'ctc-doca__tecla' }, String(a.tecla).toUpperCase()) : null);
+    if (a.tecla) teclasDoca.set(String(a.tecla).toLowerCase(), botao);
+    doca.append(botao);
+  });
+  return doca;
+}
+
+/**
+ * criarFaixaIndicadores({
+ *   itens: [{ rotulo, valor, sub, icone, destaque, heroiCelular, variante: danger|warning|success,
+ *             tendencia: { texto, variante }, progresso: { percentual, variante, rotulo } | numero,
+ *             status: { texto, variante } }],
+ *   saudacao   // texto curto que aparece so no celular, acima do indicador heroiCelular
+ * })
+ * Os indicadores numa faixa unica dividida por linhas finas (nao quatro cartoes iguais).
+ * No celular: o item heroiCelular vira o numero grande no topo, em marinho; os outros ficam 2 por linha.
+ * Retorna { elemento, atualizar(itens) }.
+ */
+function criarFaixaIndicadores({ itens = [], saudacao } = {}) {
+  const faixa = h('div', { class: 'ctc-faixa', role: 'group', 'aria-label': 'Indicadores' });
+  function montar(lista = []) {
+    faixa.replaceChildren(...lista.filter(Boolean).map((it) => {
+      const prog = it.progresso == null ? null : (typeof it.progresso === 'object' ? it.progresso : { percentual: it.progresso });
+      return h('div', {
+        class: classes(
+          'ctc-faixa__item',
+          it.destaque && 'ctc-faixa__item--destaque',
+          it.heroiCelular && 'ctc-faixa__item--heroi',
+          it.variante && `ctc-faixa__item--${it.variante}`,
+        ),
+      },
+      it.heroiCelular && saudacao ? h('span', { class: 'ctc-faixa__saudacao' }, saudacao) : null,
+      h('span', { class: 'ctc-faixa__rotulo' }, it.icone ? criarIcone(it.icone, 16) : null, h('span', {}, it.rotulo || '')),
+      h('span', { class: 'ctc-faixa__valor' }, it.valor ?? '—'),
+      it.sub || it.tendencia ? h('span', { class: 'ctc-faixa__sub' },
+        it.tendencia ? h('b', { class: classes('ctc-faixa__tendencia', it.tendencia.variante && `ctc-faixa__tendencia--${it.tendencia.variante}`) }, it.tendencia.texto) : null,
+        it.tendencia && it.sub ? ' ' : null,
+        it.sub || null) : null,
+      prog ? criarProgresso({ percentual: prog.percentual, variante: prog.variante, tamanho: 'sm', rotulo: prog.rotulo || it.rotulo }) : null,
+      it.status ? criarBadge({ texto: it.status.texto, variante: it.status.variante }) : null);
+    }));
+  }
+  montar(itens);
+  return { elemento: faixa, atualizar: montar };
+}
+
+/**
+ * criarListaAtencao({ itens: [{ tipo: danger|warning|info|success, icone, titulo, mensagem,
+ *                               acao: config de criarBotao }], vazio: { titulo, mensagem } })
+ * "O que precisa de atencao": uma linha por problema, com o botao que resolve ao lado.
+ * Sem itens, mostra uma linha verde (vazio).
+ */
+function criarListaAtencao({ itens = [], vazio = {} } = {}) {
+  const lista = itens.filter(Boolean);
+  if (!lista.length) lista.push({ tipo: 'success', titulo: vazio.titulo || 'Tudo em dia', mensagem: vazio.mensagem });
+  return h('div', { class: 'ctc-atencao', role: 'list' }, lista.map((it) => h('div', {
+    class: classes('ctc-atencao__item', it.tipo && `ctc-atencao__item--${it.tipo}`),
+    role: 'listitem',
+  },
+  criarPastilha({ icone: it.icone || ICONE_ESTADO[it.tipo] || 'info', variante: PASTILHA_POR_ESTADO[it.tipo], pequena: true }),
+  h('div', { class: 'ctc-atencao__textos' },
+    h('strong', {}, it.titulo || ''),
+    it.mensagem ? h('span', {}, it.mensagem) : null),
+  it.acao ? criarBotao({ variante: 'outline', tamanho: 'sm', ...it.acao }) : null)));
+}
+
+
+/* =============================================================================
    05. TABELA
    ========================================================================== */
 
@@ -4642,7 +5442,9 @@ function criarAlerta({
  *   ordenacao: { campo, direcao }, linhaVariante: (linha) => success|danger|warning|info|level-1|level-2|level-3|subtotal,
  *   rotuloTotal: 'Total', vazio: { titulo, mensagem, acao: config de botao },
  *   compacta, listrada, grade, cabecalhoClaro, altura: padrao|full|auto,
- *   onLinhaClick(linha), onAtualizar({ total, filtrados, pagina })
+ *   onLinhaClick(linha), onAtualizar({ total, filtrados, pagina }),
+ *   cartaoCelular: (linha) => ({ titulo, sub, valor, icone, pastilha, selo: Node|{texto, variante},
+ *                               variante, acoes: [Node] })   // v1.11: no celular a tabela vira cartoes
  * })
  * Retorna { elemento, definirDados, atualizarConsulta, ordenarPor, irParaPagina,
  *           obterFiltrados, obterVisiveis, recarregar }.
@@ -4650,7 +5452,7 @@ function criarAlerta({
 function criarTabela({
   colunas = [], dados = [], porPagina = 0, camposBusca, ordenacao = null,
   linhaVariante, rotuloTotal = 'Total', vazio = {}, compacta = false, listrada = false,
-  grade = false, cabecalhoClaro = false, altura, onLinhaClick, onAtualizar,
+  grade = false, cabecalhoClaro = false, altura, onLinhaClick, onAtualizar, cartaoCelular,
 } = {}) {
   const estado = {
     dados: dados.slice(),
@@ -4683,7 +5485,8 @@ function criarTabela({
     class: classes('ctc-table-wrap', altura === 'full' && 'ctc-table-wrap--full', altura === 'auto' && 'ctc-table-wrap--auto'),
   }, tabela);
   const paginacao = h('div', { class: 'ctc-pagination' });
-  const elemento = h('div', {}, envoltorio, porPagina > 0 ? paginacao : null);
+  const cartoes = typeof cartaoCelular === 'function' ? h('div', { class: 'ctc-cartoes', role: 'list' }) : null;
+  const elemento = h('div', { class: cartoes ? 'ctc-tabela--cartoes' : null }, envoltorio, cartoes, porPagina > 0 ? paginacao : null);
 
   const classeColuna = (col, i) => classes(
     ehNumerica(col) && 'ctc-col--num',
@@ -4736,17 +5539,49 @@ function criarTabela({
     return h('td', { class: classeColuna(col, i) }, conteudo);
   }
 
+  function criarVazio() {
+    const temFiltro = Boolean(estado.busca) || Object.values(estado.filtros)
+      .some((v) => (Array.isArray(v) ? v.length > 0 : v != null && v !== ''));
+    return h('div', { class: 'ctc-empty' },
+      h('div', { class: 'ctc-empty__title' }, vazio.titulo || (temFiltro ? 'Nenhum resultado para os filtros aplicados' : 'Nenhum registro')),
+      vazio.mensagem ? h('div', {}, vazio.mensagem) : null,
+      vazio.acao ? criarBotao({ tamanho: 'sm', variante: 'primary', ...vazio.acao }) : null);
+  }
+
+  /* v1.11: cartao do celular, um por linha visivel (mesma busca, filtro, ordem e pagina da tabela) */
+  function renderizarCartoes(itens) {
+    if (!cartoes) return;
+    cartoes.replaceChildren();
+    if (!itens.length) { cartoes.append(criarVazio()); return; }
+    itens.forEach((linha) => {
+      const c = cartaoCelular(linha) || {};
+      const variante = c.variante || (typeof linhaVariante === 'function' ? linhaVariante(linha) : null);
+      const clicavel = typeof onLinhaClick === 'function';
+      const selo = c.selo instanceof Node ? c.selo : (c.selo ? criarBadge(c.selo) : null);
+      const acoes = (c.acoes || []).filter(Boolean);
+      cartoes.append(h('div', {
+        class: classes('ctc-cartao-linha', variante && `ctc-cartao-linha--${variante}`),
+        role: 'listitem',
+        tabindex: clicavel ? '0' : null,
+        onClick: clicavel ? (e) => { if (!e.target.closest('button')) onLinhaClick(linha); } : null,
+        onKeydown: clicavel ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onLinhaClick(linha); } : null,
+      },
+      c.icone ? criarPastilha({ icone: c.icone, variante: c.pastilha, pequena: true }) : null,
+      h('div', { class: 'ctc-cartao-linha__textos' },
+        h('strong', { class: 'ctc-cartao-linha__titulo' }, c.titulo ?? ''),
+        c.sub ? h('span', { class: 'ctc-cartao-linha__sub' }, c.sub) : null,
+        selo ? h('span', { class: 'ctc-cartao-linha__selo' }, selo) : null),
+      h('div', { class: 'ctc-cartao-linha__lado' },
+        c.valor != null && c.valor !== '' ? h('span', { class: 'ctc-cartao-linha__valor' }, c.valor) : null,
+        acoes.length ? h('div', { class: 'ctc-cartao-linha__acoes' }, acoes) : null)));
+    });
+  }
+
   function renderizarCorpo(itens) {
     tbody.replaceChildren();
+    renderizarCartoes(itens);
     if (!itens.length) {
-      const temFiltro = Boolean(estado.busca) || Object.values(estado.filtros)
-        .some((v) => (Array.isArray(v) ? v.length > 0 : v != null && v !== ''));
-      tbody.append(h('tr', {},
-        h('td', { colspan: String(colunas.length) },
-          h('div', { class: 'ctc-empty' },
-            h('div', { class: 'ctc-empty__title' }, vazio.titulo || (temFiltro ? 'Nenhum resultado para os filtros aplicados' : 'Nenhum registro')),
-            vazio.mensagem ? h('div', {}, vazio.mensagem) : null,
-            vazio.acao ? criarBotao({ tamanho: 'sm', variante: 'primary', ...vazio.acao }) : null))));
+      tbody.append(h('tr', {}, h('td', { colspan: String(colunas.length) }, criarVazio())));
       return;
     }
     itens.forEach((linha) => {
@@ -4775,6 +5610,15 @@ function criarTabela({
       tr.append(h('td', { class: classeColuna(col, i) }, conteudo));
     });
     tfoot.replaceChildren(tr);
+    /* cartoes: os mesmos totais numa faixa no fim da lista */
+    if (cartoes && filtrados.length) {
+      const partes = colunas.map((col, i) => (col.total ? [col.titulo || rotuloTotal, tr.children[i].textContent] : null)).filter(Boolean);
+      if (partes.length) {
+        cartoes.append(h('div', { class: 'ctc-cartoes__total', role: 'listitem' },
+          h('span', { class: 'ctc-cartoes__total-rotulo' }, rotuloTotal),
+          partes.map(([rotulo, valor]) => h('span', { class: 'ctc-cartoes__total-item' }, h('small', {}, rotulo), h('b', {}, valor)))));
+      }
+    }
   }
 
   function renderizarPaginacao(info) {
@@ -5218,7 +6062,10 @@ const TIPOS_INPUT = {
  *   nome, rotulo, tipo: texto|numero|moeda|percentual|email|senha|data|mes|telefone|
  *                       textarea|select|checkbox|radio,
  *   valor, placeholder, dica, obrigatorio, opcoes (select/radio), prefixo, sufixo,
- *   desabilitado, somenteLeitura, larguraTotal, tamanho: 'sm', atributos: {...}
+ *   desabilitado, somenteLeitura, larguraTotal, tamanho: 'sm', atributos: {...},
+ *   (v1.11) tipo 'cartoes': opcoes [{ valor, texto, sub }] escolhidas com um toque; limite (padrao 8):
+ *           acima dele aparecem "Ver todos" e a busca. grande: numero em fonte grande.
+ *           atalhos: [50, 100, 150] botoes que preenchem o numero.
  * })
  * numero/moeda/percentual usam campo de texto com teclado numerico e aceitam virgula.
  * moeda formata ao sair do campo (1234,5 -> 1.234,50).
@@ -5226,14 +6073,14 @@ const TIPOS_INPUT = {
 function criarCampo({
   nome, rotulo, tipo = 'texto', valor, placeholder, dica, obrigatorio = false, opcoes = [],
   prefixo, sufixo, desabilitado = false, somenteLeitura = false, larguraTotal = false,
-  tamanho, atributos = {},
+  tamanho, atributos = {}, limite = 8, grande = false, atalhos,
 } = {}) {
   const id = atributos.id || gerarId(`campo-${nome || 'x'}`);
   const idDica = dica ? `${id}-dica` : null;
   const comuns = {
     id, name: nome, required: obrigatorio, disabled: desabilitado, 'aria-describedby': idDica, ...atributos,
   };
-  const classeCampo = classes('ctc-field', larguraTotal && 'ctc-form-grid__full');
+  const classeCampo = classes('ctc-field', (larguraTotal || tipo === 'cartoes') && 'ctc-form-grid__full', grande && 'ctc-field--grande');
   const elDica = dica ? h('div', { class: 'ctc-field__hint', id: idDica }, dica) : null;
   const elErro = h('div', { class: 'ctc-field__error', id: `${id}-erro` });
 
@@ -5254,6 +6101,48 @@ function criarCampo({
     return h('div', { class: classeCampo },
       h('span', { class: classes('ctc-field__label', obrigatorio && 'ctc-field__label--required'), id: `${id}-rotulo` }, rotulo),
       grupo, elDica, elErro);
+  }
+
+  if (tipo === 'cartoes') {
+    const lista = normalizarOpcoes(opcoes);
+    const marcado = (op) => String(op.valor) === String(valor ?? '');
+    let todos = lista.length <= limite;
+    const itensEl = lista.map((op, i) => h('label', {
+      class: 'ctc-escolha__opcao',
+      hidden: !todos && i >= limite && !marcado(op),
+      dataset: { busca: `${op.texto} ${op.sub || ''}`.toLowerCase() },
+    },
+    h('input', {
+      type: 'radio', class: 'ctc-escolha__radio', name: nome, value: String(op.valor), id: i === 0 ? id : null,
+      checked: marcado(op), required: obrigatorio, disabled: desabilitado,
+    }),
+    h('b', { class: 'ctc-escolha__titulo' }, op.texto),
+    op.sub ? h('span', { class: 'ctc-escolha__sub' }, op.sub) : null));
+    const grade = h('div', { class: 'ctc-escolha', role: 'radiogroup', 'aria-labelledby': `${id}-rotulo` }, itensEl);
+    let busca = null;
+    if (!todos) {
+      const verTodos = h('button', {
+        type: 'button', class: 'ctc-escolha__opcao ctc-escolha__mais',
+        onClick: () => { todos = true; itensEl.forEach((el) => { el.hidden = false; }); verTodos.hidden = true; },
+      }, h('b', { class: 'ctc-escolha__titulo' }, 'Ver todos'), h('span', { class: 'ctc-escolha__sub' }, `${lista.length} opções`));
+      grade.append(verTodos);
+      busca = h('input', {
+        type: 'search', class: 'ctc-input ctc-escolha__busca', placeholder: `Buscar ${String(rotulo || '').toLowerCase()}...`,
+        'aria-label': `Buscar ${rotulo || ''}`,
+        onKeydown: (e) => { if (e.key === 'Enter') e.preventDefault(); },
+        onInput: (e) => {
+          const termo = e.target.value.trim().toLowerCase();
+          itensEl.forEach((el, i) => {
+            const escolhido = el.querySelector('input').checked;
+            el.hidden = termo ? !(escolhido || el.dataset.busca.includes(termo)) : (!todos && i >= limite && !escolhido);
+          });
+          verTodos.hidden = Boolean(termo) || todos;
+        },
+      });
+    }
+    return h('div', { class: classeCampo },
+      rotulo ? h('span', { class: classes('ctc-field__label', obrigatorio && 'ctc-field__label--required'), id: `${id}-rotulo` }, rotulo) : null,
+      busca, grade, elDica, elErro);
   }
 
   let controle;
@@ -5291,11 +6180,25 @@ function criarCampo({
 
   const prefixoFinal = prefixo ?? (tipo === 'moeda' ? 'R$' : null);
   const sufixoFinal = sufixo ?? (tipo === 'percentual' ? '%' : null);
-  const corpo = prefixoFinal || sufixoFinal
-    ? h('div', { class: 'ctc-input-group' },
+  /* v1.11: atalhos preenchem o numero com um toque (ex.: 50, 100, 150 litros) */
+  const listaAtalhos = Array.isArray(atalhos) && atalhos.length && controle.tagName === 'INPUT'
+    ? h('span', { class: 'ctc-atalhos' }, atalhos.map((v) => h('button', {
+      type: 'button', class: 'ctc-atalhos__btn', disabled: desabilitado || somenteLeitura,
+      'aria-label': `Preencher ${v}${sufixoFinal ? ` ${sufixoFinal}` : ''}`,
+      onClick: () => {
+        controle.value = String(v).replace('.', ',');
+        controle.dispatchEvent(new Event('input', { bubbles: true }));
+        controle.dispatchEvent(new Event('change', { bubbles: true }));
+        controle.focus();
+      },
+    }, String(v))))
+    : null;
+  const corpo = prefixoFinal || sufixoFinal || listaAtalhos || grande
+    ? h('div', { class: classes('ctc-input-group', grande && 'ctc-input-group--grande') },
       prefixoFinal ? h('span', { class: 'ctc-input-group__addon' }, prefixoFinal) : null,
       controle,
-      sufixoFinal ? h('span', { class: 'ctc-input-group__addon' }, sufixoFinal) : null)
+      sufixoFinal ? h('span', { class: 'ctc-input-group__addon' }, sufixoFinal) : null,
+      listaAtalhos)
     : controle;
 
   return h('div', { class: classeCampo },
@@ -5405,18 +6308,19 @@ document.addEventListener('keydown', (e) => {
 
 /**
  * criarModal({
- *   titulo, conteudo, tamanho: sm|md|lg|xl, perigo,
+ *   titulo, conteudo, tamanho: sm|md|lg|xl, perigo, icone, subtitulo (v1.11: pastilha e linha de apoio),
  *   acoes: [{ texto, variante, fechar (padrao true), onClick(modal) -> false impede fechar; pode ser async }],
  *   fecharAoClicarFora (padrao true), fecharComEsc (padrao true), destruirAoFechar, onFechar
  * })
- * Retorna { elemento, corpo, abrir, fechar, definirConteudo, definirTitulo, destruir, estaAberto }.
+ * Retorna { elemento, corpo, abrir, fechar, definirConteudo, definirTitulo, definirSubtitulo, destruir, estaAberto }.
  */
 function criarModal({
   titulo = '', conteudo, tamanho = 'md', perigo = false, acoes = [], fecharAoClicarFora = true,
-  fecharComEsc = true, destruirAoFechar = false, onFechar,
+  fecharComEsc = true, destruirAoFechar = false, onFechar, icone, subtitulo,
 } = {}) {
   const idTitulo = gerarId('ctc-modal-titulo');
   const elTitulo = h('h3', { class: 'ctc-modal__title', id: idTitulo }, titulo);
+  const elSubtitulo = h('p', { class: 'ctc-modal__subtitulo', hidden: !subtitulo }, subtitulo || '');
   const corpo = h('div', { class: 'ctc-modal__body' }, conteudo);
   let focoAnterior = null;
   let api = null;
@@ -5440,8 +6344,9 @@ function criarModal({
 
   const dialogo = h('div', { class: classes('ctc-modal__dialog', `ctc-modal__dialog--${tamanho}`) },
     h('div', { class: 'ctc-modal__header' },
-      elTitulo,
-      h('button', { type: 'button', class: 'ctc-modal__close', 'aria-label': 'Fechar', onClick: () => fechar() }, '×')),
+      icone ? criarPastilha({ icone, variante: perigo ? 'danger' : 'principal' }) : null,
+      h('div', { class: 'ctc-modal__titulos' }, elTitulo, elSubtitulo),
+      h('button', { type: 'button', class: 'ctc-modal__close', 'aria-label': 'Fechar', title: 'Fechar', onClick: () => fechar() }, criarIcone('fechar', 18))),
     corpo,
     botoes.length ? h('div', { class: 'ctc-modal__footer' }, botoes) : null);
 
@@ -5484,6 +6389,7 @@ function criarModal({
     fechar,
     definirConteudo: (...nos) => { corpo.replaceChildren(); anexarFilhos(corpo, nos); },
     definirTitulo: (texto) => { elTitulo.textContent = texto; },
+    definirSubtitulo: (texto) => { elSubtitulo.textContent = texto || ''; elSubtitulo.hidden = !texto; },
     destruir: () => { fechar(); elemento.remove(); },
     estaAberto: () => elemento.classList.contains('is-open'),
   };
@@ -7695,7 +8601,14 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 2.1.0 (CTC App Standard v1.11.1: tela de entrada no formato Rev86 — Ajuda no
+   Versao: 3.0.0 (padrao CTC App Standard v1.12: tela no modelo da previa aprovada, principalmente
+          no celular: doca de acoes com "Lancar abastecimento" em amarelo (tecla N), faixa unica de
+          indicadores, "O que precisa de atencao", barra de navegacao embaixo no celular
+          (Inicio, Notas, Lancar, Maquinas, Mais), tabelas em cartoes no celular, janela de
+          lancamento com equipamento escolhido com um toque e litros grandes com atalhos)
+   2.2.0 (visual: botoes com icone em todas as janelas, acao principal "Lancar abastecimento",
+          excluir em vermelho claro, KPIs com icone e barra, grafico no relatorio, lista vazia com botao)
+   2.1.0 (CTC App Standard v1.11.1: tela de entrada no formato Rev86 — Ajuda no
           canto, Importar com icone novo, "Comecar do zero", bloco PORTAL KZ embaixo,
           rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso")
    2.0.0 (CTC App Standard v1.10.0: login do Portal KZ -> tela de entrada -> Privacidade e
@@ -7704,7 +8617,7 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
    1.5.0 (indicador vermelho calmo, abas com icone, grafico com resumo, uma acao principal)
    1.3.0 (painel gerencial: KPIs com comparacao, Pendencias com acao, litros por equipamento)
    1.2.1 (tela unica; Vincular NF com valor total; aba Relatorios no Controlador)
-   Feito a partir do CTC App Base (CTC App Standard v1.11.1).
+   Feito a partir do CTC App Base (CTC App Standard v1.12.0).
 
    FLUXO
    1. Almoxarifado lanca cada abastecimento: data, maquina, litros (horimetro e
@@ -7998,9 +8911,21 @@ function tabelaAbastecimentos() {
     linhaVariante: (r) => (r.nfId ? null : 'warning'),
     vazio: {
       titulo: 'Nenhum abastecimento encontrado',
-      mensagem: abastecimentos.length ? 'Ajuste os filtros ou limpe a pesquisa.' : 'Use "Lançar abastecimento" para lançar o primeiro.',
+      mensagem: abastecimentos.length ? 'Ajuste os filtros ou limpe a pesquisa.' : 'Lance o primeiro abastecimento da obra.',
+      acao: abastecimentos.length ? undefined : { texto: 'Lançar abastecimento', icone: 'combustivel', apenasEdicao: true, onClick: () => abrirModalAbastecimento() },
     },
     onAtualizar: ({ total, filtrados }) => filtros?.definirMeta(`${filtrados} de ${total} abastecimentos`),
+    cartaoCelular: (l) => ({
+      icone: 'equipamento',
+      titulo: maquinaPorId(l.maquinaId)?.codigo || l.maquina,
+      sub: `${formatarData(l.data)}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
+      selo: { texto: l.nfId ? `NF ${l.nfNumero}` : 'Sem NF', variante: l.nfId ? 'success' : 'warning' },
+      valor: fmtLitros(l.litros),
+      acoes: [
+        criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar', apenasEdicao: true, onClick: () => abrirModalAbastecimento(l.ref) }),
+        criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirAbastecimento(l.ref) }),
+      ],
+    }),
     colunas: [
       { campo: 'data', titulo: 'Data', tipo: 'data', fixa: true },
       { campo: 'maquina', titulo: 'Equipamento' },
@@ -8017,7 +8942,7 @@ function tabelaAbastecimentos() {
         campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions',
         render: (_, l) => h('div', { class: 'ctc-btn-group' },
           criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar', apenasEdicao: true, onClick: () => abrirModalAbastecimento(l.ref) }),
-          criarBotao({ icone: 'lixeira', variante: 'ghost', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirAbastecimento(l.ref) })),
+          criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirAbastecimento(l.ref) })),
       },
     ],
   });
@@ -8039,7 +8964,19 @@ function tabelaNotas() {
     altura: 'auto',
     ordenacao: { campo: 'emissao', direcao: 'desc' },
     linhaVariante: (r) => (r.diferenca ? 'warning' : null),
-    vazio: { titulo: 'Nenhuma NF lançada', mensagem: 'Use "Vincular NF" quando o fornecedor emitir a nota.' },
+    vazio: { titulo: 'Nenhuma NF lançada', mensagem: 'Quando o fornecedor emitir a nota, vincule os abastecimentos a ela.', acao: { texto: 'Vincular NF', icone: 'documento', apenasEdicao: true, onClick: () => abrirVincularNf() } },
+    cartaoCelular: (l) => ({
+      icone: 'documento',
+      titulo: `NF ${l.numero}`,
+      sub: `${formatarData(l.emissao)}, ${l.fornecedor || 'sem empresa'}; ${formatarNumero(l.litrosNf)} L a ${fmtUnit(l.valorUnitario)}; ${l.qtd} abastecimentos`,
+      selo: l.diferenca == null ? null : { texto: l.diferenca ? `${l.diferenca > 0 ? '+' : ''}${formatarNumero(l.diferenca)} L` : 'Confere', variante: l.diferenca ? 'warning' : 'success' },
+      valor: l.valorNf == null ? '—' : formatarMoeda(l.valorNf),
+      acoes: [
+        criarBotao({ icone: 'excel', variante: 'success', tamanho: 'sm', titulo: 'Extrair relatório desta NF', onClick: () => extrairRelatorio(l.id) }),
+        criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar NF', apenasEdicao: true, onClick: () => abrirModalEditarNf(l.ref) }),
+        criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Desvincular NF', apenasEdicao: true, onClick: () => desvincularNf(l.ref) }),
+      ],
+    }),
     colunas: [
       { campo: 'numero', titulo: 'Nº NF', fixa: true },
       { campo: 'emissao', titulo: 'Data', tipo: 'data' },
@@ -8059,9 +8996,9 @@ function tabelaNotas() {
       {
         campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions',
         render: (_, l) => h('div', { class: 'ctc-btn-group' },
-          criarBotao({ icone: 'excel', variante: 'ghost', tamanho: 'sm', titulo: 'Extrair relatório desta NF', onClick: () => extrairRelatorio(l.id) }),
+          criarBotao({ icone: 'excel', variante: 'success', tamanho: 'sm', titulo: 'Extrair relatório desta NF', onClick: () => extrairRelatorio(l.id) }),
           criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar NF', apenasEdicao: true, onClick: () => abrirModalEditarNf(l.ref) }),
-          criarBotao({ icone: 'lixeira', variante: 'ghost', tamanho: 'sm', titulo: 'Desvincular NF', apenasEdicao: true, onClick: () => desvincularNf(l.ref) })),
+          criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Desvincular NF', apenasEdicao: true, onClick: () => desvincularNf(l.ref) })),
       },
     ],
   });
@@ -8079,11 +9016,22 @@ function tabelaEquipamentos() {
     listrada: true,
     altura: 'auto',
     ordenacao: { campo: 'codigo', direcao: 'asc' },
-    vazio: { titulo: 'Nenhum equipamento cadastrado', mensagem: 'Use "Cadastrar equipamento".' },
+    vazio: { titulo: 'Nenhum equipamento cadastrado', mensagem: 'Cadastre os equipamentos da obra para lançar abastecimentos.', acao: { texto: 'Cadastrar equipamento', icone: 'equipamento', apenasEdicao: true, onClick: () => abrirModalMaquina() } },
+    cartaoCelular: (l) => ({
+      icone: 'equipamento',
+      titulo: l.codigo,
+      sub: `${l.descricao}${l.tipo ? `, ${l.tipo}` : ''}. ${l.qtd} abastecimentos`,
+      selo: { texto: l.situacao, variante: l.situacao === 'Ativo' ? 'success' : 'neutral' },
+      valor: fmtLitros(l.litros),
+      acoes: [
+        criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar', apenasEdicao: true, onClick: () => abrirModalMaquina(l.ref) }),
+        criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirMaquina(l.ref) }),
+      ],
+    }),
     colunas: [
       { campo: 'codigo', titulo: 'Código', fixa: true },
       { campo: 'descricao', titulo: 'Descrição' },
-      { campo: 'tipo', titulo: 'Tipo' },
+      { campo: 'tipo', titulo: 'Tipo', render: (v) => (v ? criarBadge({ texto: v, variante: 'info' }) : '—') },
       { campo: 'situacao', titulo: 'Situação', render: (v) => criarBadge({ texto: v, variante: v === 'Ativo' ? 'success' : 'neutral' }) },
       { campo: 'qtd', titulo: 'Abastecimentos', tipo: 'numero', total: 'soma' },
       { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
@@ -8091,7 +9039,7 @@ function tabelaEquipamentos() {
         campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions',
         render: (_, l) => h('div', { class: 'ctc-btn-group' },
           criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar', apenasEdicao: true, onClick: () => abrirModalMaquina(l.ref) }),
-          criarBotao({ icone: 'lixeira', variante: 'ghost', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirMaquina(l.ref) })),
+          criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirMaquina(l.ref) })),
       },
     ],
   }).elemento;
@@ -8119,6 +9067,14 @@ function textoComparacao(atual, anterior) {
   return `${v > 0 ? '+' : ''}${v}% vs. 7 dias antes`;
 }
 
+/* v3.0 — faixa unica de indicadores (padrao v1.12). No celular, "Aguardando NF" vira o numero grande do topo. */
+function saudacao() {
+  const hora = new Date().getHours();
+  const periodo = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+  const { usuario } = sessao.obter();
+  return usuario ? `${periodo}, ${usuario.nome}.` : `${periodo}.`;
+}
+
 function indicadoresControle() {
   const pendentes = abastecimentos.filter((a) => !a.nfId);
   const litrosTotal = somar(abastecimentos, 'litros');
@@ -8131,34 +9087,44 @@ function indicadoresControle() {
   const conferem = resumos.filter((r) => !r.diferenca).length;
   const ult7 = litrosEntreDias(0, 6);
   const ant7 = litrosEntreDias(7, 13);
+  const variacao = ant7 ? Math.round(((ult7 - ant7) / ant7) * 100) : null;
   const ativos = maquinas.filter((m) => m.ativa !== false).length;
 
-  return h('div', { class: 'ctc-grid ctc-grid--4' },
-    criarKpi({
-      rotulo: 'Custo em NF', icone: 'moeda', solido: true,
-      valor: formatarMoeda(valorNfs),
-      sub: precoMedio == null ? `${nfs.length} NF lançadas` : `${nfs.length} NF · média ${fmtUnit(precoMedio)}/L`,
-    }).elemento,
-    criarKpi({
-      rotulo: 'Litros nos últimos 7 dias', icone: 'litros',
-      valor: fmtLitros(ult7),
-      sub: `${textoComparacao(ult7, ant7)} · total ${fmtLitros(litrosTotal)}`,
-    }).elemento,
-    criarKpi({
-      rotulo: 'Aguardando NF', icone: 'alerta',
-      valor: fmtLitros(litrosPend),
-      sub: pendentes.length ? `${pendentes.length} abast. · mais antigo há ${maisAntigo} dias` : 'tudo vinculado',
-      /* NF acumulada de poucos dias e normal: so fica vermelho quando o mais antigo passa de 15 dias */
-      variante: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : undefined,
-      progresso: { percentual: pct(litrosTotal - litrosPend, litrosTotal), variante: pendentes.length ? undefined : 'success' },
-    }).elemento,
-    criarKpi({
-      rotulo: 'NF conferidas', icone: 'sucesso',
-      valor: nfs.length ? `${conferem} de ${nfs.length}` : '—',
-      sub: nfs.length ? (conferem === nfs.length ? 'litros conferem' : `${nfs.length - conferem} com diferença de litros`) : `${ativos} equipamentos ativos`,
-      variante: nfs.length && conferem < nfs.length ? 'danger' : undefined,
-      progresso: nfs.length ? { percentual: pct(conferem, nfs.length), variante: conferem === nfs.length ? 'success' : 'danger' } : undefined,
-    }).elemento);
+  return criarFaixaIndicadores({
+    saudacao: saudacao(),
+    itens: [
+      {
+        rotulo: 'Custo em notas fiscais', icone: 'moeda', destaque: true,
+        valor: formatarMoeda(valorNfs),
+        sub: precoMedio == null ? `${nfs.length} NF lançadas` : `${nfs.length} NF, média de ${fmtUnit(precoMedio)} por litro`,
+      },
+      {
+        rotulo: 'Litros nos últimos 7 dias', icone: 'litros',
+        valor: fmtLitros(ult7),
+        tendencia: variacao == null ? null : { texto: `${variacao > 0 ? '+' : ''}${variacao}%`, variante: 'neutral' },
+        sub: variacao == null ? `antes: ${fmtLitros(ant7)}; total ${fmtLitros(litrosTotal)}` : `em relação aos 7 dias anteriores; total ${fmtLitros(litrosTotal)}`,
+      },
+      {
+        rotulo: 'Aguardando nota fiscal', icone: 'alerta', heroiCelular: true,
+        valor: fmtLitros(litrosPend),
+        sub: pendentes.length ? `em ${pendentes.length} abastecimentos, o mais antigo há ${maisAntigo} dias` : 'tudo vinculado a NF',
+        /* NF acumulada de poucos dias e normal: so fica vermelho quando o mais antigo passa de 15 dias */
+        variante: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : undefined,
+        progresso: { percentual: pct(litrosTotal - litrosPend, litrosTotal), variante: pendentes.length ? undefined : 'success', rotulo: 'Litros que já têm NF' },
+      },
+      {
+        rotulo: 'Notas conferidas', icone: 'sucesso',
+        valor: nfs.length ? `${conferem} de ${nfs.length}` : '—',
+        variante: nfs.length && conferem < nfs.length ? 'danger' : undefined,
+        status: nfs.length
+          ? (conferem === nfs.length
+            ? { texto: 'litros conferem', variante: 'success' }
+            : { texto: `${nfs.length - conferem} com diferença de litros`, variante: 'danger' })
+          : null,
+        sub: nfs.length ? null : `${ativos} equipamentos ativos`,
+      },
+    ],
+  }).elemento;
 }
 
 /** Litros por equipamento nos ultimos 30 dias (maior primeiro). */
@@ -8172,21 +9138,21 @@ function painelPorEquipamento() {
   }).sort((a, b) => b.valor - a.valor).slice(0, 8);
   const ativos = maquinas.filter((m) => m.ativa !== false).length;
   return criarPainel({
-    titulo: 'Litros por equipamento', icone: 'grafico', tag: `30 dias · ${ativos} ativos`,
+    titulo: 'Litros por equipamento', icone: 'grafico', tag: `30 dias, ${ativos} ativos`,
     conteudo: itens.length
       ? h('div', { class: 'ctc-stack' },
         criarBarras({ itens, formato: 'numero', casas: 0 }),
         h('div', { class: 'ctc-grid ctc-grid--3' },
           ...[
-            ['Total 30 dias', fmtLitros(somar(recentes, 'litros'))],
-            ['Média por dia', fmtLitros(Math.round(somar(recentes, 'litros') / 30))],
-            ['Abastecimentos', formatarNumero(recentes.length)],
-          ].map(([r, v]) => criarKpi({ rotulo: r, valor: v }).elemento)))
+            ['Total 30 dias', fmtLitros(somar(recentes, 'litros')), 'litros'],
+            ['Média por dia', fmtLitros(Math.round(somar(recentes, 'litros') / 30)), 'calendario'],
+            ['Abastecimentos', formatarNumero(recentes.length), 'combustivel'],
+          ].map(([r, v, ic]) => criarKpi({ rotulo: r, valor: v, icone: ic }).elemento)))
       : criarAlerta({ tipo: 'info', mensagem: 'Sem abastecimentos nos últimos 30 dias.' }),
   }).elemento;
 }
 
-/** O que precisa de atenção, cada item com a sua ação ao lado. */
+/** O que precisa de atencao, cada item com o botao que resolve ao lado. */
 function painelPendencias() {
   const pendentes = abastecimentos.filter((a) => !a.nfId);
   const divergentes = nfs.map(resumoNf).filter((r) => r.diferenca);
@@ -8194,42 +9160,71 @@ function painelPendencias() {
   const itens = [];
   if (pendentes.length) {
     const maisAntigo = Math.max(...pendentes.map((a) => diasAtras(a.data)));
-    itens.push(criarAlerta({
-      tipo: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : 'warning',
-      titulo: `${pendentes.length} abastecimentos sem NF · ${fmtLitros(somar(pendentes, 'litros'))}`,
-      mensagem: `Mais antigo há ${maisAntigo} dias.`,
-      acoes: [{ texto: 'Vincular NF', icone: 'documento', variante: 'outline', apenasEdicao: true, onClick: () => abrirVincularNf() }],
-    }));
+    itens.push({
+      tipo: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : 'warning', icone: 'documento',
+      titulo: `${pendentes.length} abastecimentos sem nota fiscal`,
+      mensagem: `${fmtLitros(somar(pendentes, 'litros'))}, o mais antigo há ${maisAntigo} dias`,
+      acao: { texto: 'Vincular NF', icone: 'documento', apenasEdicao: true, onClick: () => abrirVincularNf() },
+    });
   }
-  divergentes.forEach((r) => itens.push(criarAlerta({
-    tipo: 'warning',
-    titulo: `NF ${r.numero}: ${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`,
-    mensagem: `NF ${fmtLitros(r.litrosNf)} · vinculados ${fmtLitros(r.litrosLancados)}`,
-    acoes: [{ texto: 'Editar NF', icone: 'editar', apenasEdicao: true, onClick: () => abrirModalEditarNf(r.ref) }],
-  })));
+  divergentes.forEach((r) => itens.push({
+    tipo: 'danger', icone: 'alerta',
+    titulo: `NF ${r.numero} com ${formatarNumero(Math.abs(r.diferenca))} L ${r.diferenca > 0 ? 'a mais' : 'a menos'}`,
+    mensagem: `Nota ${fmtLitros(r.litrosNf)}, vinculados ${fmtLitros(r.litrosLancados)}`,
+    acao: { texto: 'Conferir NF', icone: 'editar', apenasEdicao: true, onClick: () => abrirModalEditarNf(r.ref) },
+  }));
   if (semUso.length) {
-    itens.push(criarAlerta({
-      tipo: 'info',
+    itens.push({
+      tipo: 'info', icone: 'equipamento',
       titulo: `${semUso.length} equipamentos ativos sem abastecer há 14 dias`,
-      mensagem: semUso.slice(0, 4).map((m) => m.codigo).join(' · ') + (semUso.length > 4 ? ` · +${semUso.length - 4}` : ''),
-      acoes: [{ texto: 'Ver equipamentos', icone: 'equipamento', onClick: () => { abaAtiva = 'equipamentos'; atualizarPagina(); } }],
-    }));
+      mensagem: semUso.slice(0, 4).map((m) => m.codigo).join(', ') + (semUso.length > 4 ? ` e mais ${semUso.length - 4}` : ''),
+      acao: { texto: 'Ver equipamentos', icone: 'equipamento', onClick: () => irParaAba('equipamentos') },
+    });
   }
-  if (!itens.length) itens.push(criarAlerta({ tipo: 'success', titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF e litros conferidos.' }));
+  const aResolver = (pendentes.length ? 1 : 0) + divergentes.length;
   return criarPainel({
-    titulo: 'Pendências', icone: 'alerta',
-    tag: (pendentes.length || divergentes.length) ? `${(pendentes.length ? 1 : 0) + divergentes.length} a resolver` : 'em dia',
-    conteudo: h('div', { class: 'ctc-stack' }, itens),
+    titulo: 'O que precisa de atenção', icone: 'alerta',
+    tag: aResolver ? `${aResolver} ${aResolver === 1 ? 'item' : 'itens'}` : 'em dia',
+    conteudo: criarListaAtencao({ itens, vazio: { titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF e litros conferidos.' } }),
   }).elemento;
 }
 
-function paginaControle() {
-  const indicadores = indicadoresControle();
-  const visaoGeral = h('div', { class: 'ctc-grid ctc-grid--2' }, painelPendencias(), painelPorEquipamento());
+/* aba da lista + item marcado na barra do celular (Inicio / Notas / Maquinas) */
+const NAV_POR_ABA = { abastecimentos: 'inicio', notas: 'notas', equipamentos: 'maquinas' };
+function irParaAba(id) {
+  abaAtiva = id;
+  atualizarPagina();
+  const abas = appAtual?.main.querySelector('.ctc-tabs');
+  if (abas) window.scrollTo({ top: Math.max(0, abas.getBoundingClientRect().top + window.scrollY - 72) });
+}
 
+/* v3.0 — doca de acoes no lugar dos botoes do topo: a principal (amarela) abre com a tecla N */
+function docaControle() {
+  const pendentes = abastecimentos.filter((a) => !a.nfId).length;
+  const ativos = maquinas.filter((m) => m.ativa !== false).length;
+  return criarDocaAcoes({
+    acoes: [
+      {
+        texto: 'Lançar abastecimento', descricao: 'Data, equipamento e litros. Leva menos de um minuto.',
+        icone: 'combustivel', principal: true, tecla: 'N', apenasEdicao: true, onClick: () => abrirModalAbastecimento(),
+      },
+      {
+        texto: 'Vincular NF', descricao: 'Ligar a nota aos abastecimentos', icone: 'documento',
+        contador: pendentes ? `${pendentes} sem NF` : 'em dia', contadorVariante: pendentes ? undefined : 'success',
+        apenasEdicao: true, onClick: () => abrirVincularNf(),
+      },
+      {
+        texto: 'Cadastrar equipamento', descricao: `${ativos} ativos. Cadastre ou edite na aba Equipamentos`, icone: 'equipamento',
+        apenasEdicao: true, onClick: () => abrirModalMaquina(),
+      },
+    ],
+  });
+}
+
+function paginaControle() {
   const abas = criarAbas({
     ativa: abaAtiva,
-    onMudar: (id) => { abaAtiva = id; },
+    onMudar: (id) => { abaAtiva = id; appAtual?.definirAtivoCelular(NAV_POR_ABA[id] || 'inicio'); },
     abas: [
       { id: 'abastecimentos', texto: [criarIcone('combustivel', 16), ` Abastecimentos (${abastecimentos.length})`], conteudo: tabelaAbastecimentos },
       { id: 'notas', texto: [criarIcone('documento', 16), ` Notas fiscais (${nfs.length})`], conteudo: tabelaNotas },
@@ -8239,8 +9234,9 @@ function paginaControle() {
 
   return [
     alertaFicticio(),
-    indicadores,
-    visaoGeral,
+    docaControle(),
+    indicadoresControle(),
+    h('div', { class: 'ctc-grid ctc-grid--2' }, painelPendencias(), painelPorEquipamento()),
     criarPainel({ titulo: 'Lançamentos', icone: 'tabela', conteudo: abas.elemento }).elemento,
   ];
 }
@@ -8292,16 +9288,17 @@ function abrirVincularNf() {
   const interruptores = new Map();
   const fornecedores = nfs.map((n) => n.fornecedor).filter(Boolean);
 
-  const kLitros = criarKpi({ rotulo: 'Litros marcados', valor: '0 L', sub: '0 abastecimentos' });
-  const kNf = criarKpi({ rotulo: 'Quantidade da NF', valor: '—' });
-  const kDif = criarKpi({ rotulo: 'Diferença (NF − marcados)', valor: '—' });
+  const kLitros = criarKpi({ rotulo: 'Litros marcados', valor: '0 L', sub: '0 abastecimentos', icone: 'litros', progresso: { percentual: 0 } });
+  const kNf = criarKpi({ rotulo: 'Quantidade da NF', valor: '—', icone: 'documento' });
+  const kDif = criarKpi({ rotulo: 'Diferença (NF − marcados)', valor: '—', icone: 'alerta' });
 
   let formulario = null;
   function atualizarResumo() {
     const sel = pendentes.filter((p) => marcados.has(p.id));
     const litros = somar(sel, 'litros');
     const v = formulario ? formulario.obterValores() : {};
-    kLitros.atualizar({ valor: fmtLitros(litros), sub: `${sel.length} abastecimentos` });
+    const pctNf = v.litrosNf ? Math.min(100, pct(litros, v.litrosNf)) : 0;
+    kLitros.atualizar({ valor: fmtLitros(litros), sub: v.litrosNf ? `${sel.length} abastecimentos · ${pctNf}% da NF` : `${sel.length} abastecimentos`, progresso: { percentual: pctNf, variante: v.litrosNf && arred2(v.litrosNf - litros) === 0 ? 'success' : undefined } });
     kNf.atualizar({ valor: v.litrosNf != null ? fmtLitros(v.litrosNf) : '—' });
     if (v.litrosNf != null && sel.length) {
       const dif = arred2(v.litrosNf - litros);
@@ -8376,11 +9373,13 @@ function abrirVincularNf() {
 
   const modal = criarModal({
     titulo: 'Vincular NF',
+    icone: 'documento',
     tamanho: 'xl',
     destruirAoFechar: true,
     conteudo: h('div', { class: 'ctc-stack' },
       formulario.elemento,
       h('div', { class: 'ctc-cluster' },
+        criarIcone('combustivel', 18),
         h('strong', {}, `Abastecimentos sem NF (${pendentes.length})`),
         h('span', { class: 'ctc-spacer' }),
         criarBotao({ texto: 'Ligar todos', icone: 'check', variante: 'outline', tamanho: 'sm', onClick: () => marcarTodos(true) }),
@@ -8388,8 +9387,8 @@ function abrirVincularNf() {
       tabela.elemento,
       h('div', { class: 'ctc-grid ctc-grid--3' }, kLitros.elemento, kNf.elemento, kDif.elemento)),
     acoes: [
-      { texto: 'Cancelar', variante: 'outline' },
-      { texto: 'Vincular NF', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+      { texto: 'Cancelar', icone: 'fechar', variante: 'outline' },
+      { texto: 'Vincular NF', icone: 'check', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
     ],
   });
   modal.abrir();
@@ -8413,11 +9412,11 @@ function abrirModalEditarNf(nf) {
   });
   ligarValorTotal(formulario);
   const modal = criarModal({
-    titulo: `Editar NF ${nf.numero}`, tamanho: 'lg', destruirAoFechar: true,
+    titulo: `Editar NF ${nf.numero}`, icone: 'documento', tamanho: 'lg', destruirAoFechar: true,
     conteudo: formulario.elemento,
     acoes: [
-      { texto: 'Cancelar', variante: 'outline' },
-      { texto: 'Salvar alterações', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+      { texto: 'Cancelar', icone: 'fechar', variante: 'outline' },
+      { texto: 'Salvar alterações', icone: 'salvar', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
     ],
   });
   modal.abrir();
@@ -8471,10 +9470,14 @@ function abaRelatorios() {
     const r = resumoNf(nf);
     previa.replaceChildren(h('div', { class: 'ctc-stack' },
       h('div', { class: 'ctc-grid ctc-grid--4' },
-        criarKpi({ rotulo: 'Quantidade NF', valor: fmtLitros(nf.litrosNf || 0) }).elemento,
-        criarKpi({ rotulo: 'Valor unitário', valor: fmtUnit(nf.valorUnitario) }).elemento,
-        criarKpi({ rotulo: 'Valor total NF', valor: formatarMoeda(r.valorNf), variante: 'accent', tema: 1 }).elemento,
-        criarKpi({ rotulo: 'Abastecimentos', valor: r.qtd, formato: 'numero', sub: fmtLitros(r.litrosLancados) }).elemento),
+        criarKpi({ rotulo: 'Valor total NF', valor: formatarMoeda(r.valorNf), icone: 'moeda', solido: true, sub: `NF ${nf.numero} · ${formatarData(nf.emissao)}` }).elemento,
+        criarKpi({ rotulo: 'Quantidade NF', valor: fmtLitros(nf.litrosNf || 0), icone: 'litros' }).elemento,
+        criarKpi({ rotulo: 'Valor unitário', valor: fmtUnit(nf.valorUnitario), icone: 'documento', sub: 'por litro' }).elemento,
+        criarKpi({
+          rotulo: 'Abastecimentos', valor: r.qtd, formato: 'numero', icone: 'combustivel', sub: `${fmtLitros(r.litrosLancados)} vinculados`,
+          progresso: nf.litrosNf ? { percentual: Math.min(100, pct(r.litrosLancados, nf.litrosNf)), variante: r.diferenca ? 'danger' : 'success' } : undefined,
+        }).elemento),
+      criarBarras({ itens: montarRelatorio([nf.id], false).map((l) => ({ rotulo: l.equipamento.split(' · ')[0], valor: l.litros })).sort((a, b) => b.valor - a.valor), formato: 'numero', casas: 0 }),
       r.diferenca ? criarAlerta({ tipo: 'warning', mensagem: `A NF tem ${formatarNumero(r.diferenca)} L de diferença em relação aos abastecimentos vinculados.` }) : null,
       criarTabela({
         dados: montarRelatorio([nf.id], false), porPagina: 0, compacta: true, altura: 'auto', rotuloTotal: 'Total',
@@ -8497,7 +9500,7 @@ function abaRelatorios() {
   });
   formulario.elemento.addEventListener('change', () => { escolhida = Number(formulario.obterValores().nf); desenhar(); });
 
-  const botao = criarBotao({ texto: 'Extrair relatório (Excel)', icone: 'excel', variante: 'success' });
+  const botao = criarBotao({ texto: 'Extrair relatório (Excel)', icone: 'excel', variante: 'success', tamanho: 'lg' });
   botao.addEventListener('click', () => extrairRelatorio(escolhida, botao));
 
   desenhar();
@@ -8512,12 +9515,18 @@ function abaRelatorios() {
    06. LANCAMENTO DE ABASTECIMENTO (janela)
    ========================================================================== */
 
+/* v3.0: equipamento escolhido com um toque (cartoes) e litros num campo grande com atalhos */
 function camposAbastecimento() {
+  const equipamentos = ordenar(maquinas.filter((m) => m.ativa !== false), 'codigo')
+    .map((m) => ({ valor: String(m.id), texto: m.codigo, sub: m.tipo || m.descricao }));
   return [
     { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
-    { nome: 'maquinaId', rotulo: 'Equipamento', tipo: 'select', opcoes: opcoesMaquinas(), obrigatorio: true, placeholder: 'Selecione' },
-    { nome: 'litros', rotulo: 'Litros', tipo: 'numero', obrigatorio: true, sufixo: 'L', regras: { minimo: 0.01, maximo: 100000 } },
     { nome: 'horimetro', rotulo: 'Horímetro / km', tipo: 'numero', dica: 'Opcional', regras: { minimo: 0 } },
+    { nome: 'maquinaId', rotulo: 'Equipamento', tipo: 'cartoes', opcoes: equipamentos, obrigatorio: true, limite: 8 },
+    {
+      nome: 'litros', rotulo: 'Litros', tipo: 'numero', obrigatorio: true, sufixo: 'L', larguraTotal: true,
+      grande: true, atalhos: [50, 100, 150], placeholder: '0', regras: { minimo: 0.01, maximo: 100000 },
+    },
     { nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', larguraTotal: true, regras: { maxCaracteres: 300 } },
   ];
 }
@@ -8556,7 +9565,7 @@ function abrirModalAbastecimento(registro = null) {
       if (continuar) {
         formulario.preencher({ data: v.data, maquinaId: '', litros: '', horimetro: '', observacao: '' });
         formulario.limparErros();
-        formulario.campo?.('maquinaId')?.focus?.();
+        formulario.elemento.querySelector('input[name="maquinaId"]')?.focus();
       } else {
         modal.fechar();
       }
@@ -8566,6 +9575,8 @@ function abrirModalAbastecimento(registro = null) {
 
   const modal = criarModal({
     titulo: editando ? 'Editar abastecimento' : 'Lançar abastecimento',
+    icone: 'combustivel',
+    subtitulo: editando ? `Lançado por ${registro.lancadoPor || 'sem autor'}` : `Fica registrado em nome de ${quemEsta()}`,
     tamanho: 'md',
     conteudo: [
       nf ? criarAlerta({ tipo: 'warning', mensagem: `Este abastecimento já está na NF ${nf.numero}. Alterar os litros muda o valor da NF.` }) : null,
@@ -8573,9 +9584,9 @@ function abrirModalAbastecimento(registro = null) {
     ],
     destruirAoFechar: true,
     acoes: [
-      { texto: 'Cancelar', variante: 'outline' },
-      editando ? null : { texto: 'Lançar e continuar', variante: 'outline', fechar: false, onClick: () => { continuar = true; formulario.enviar(); } },
-      { texto: editando ? 'Salvar alterações' : 'Lançar', variante: 'primary', fechar: false, onClick: () => { continuar = false; formulario.enviar(); } },
+      { texto: 'Cancelar', icone: 'fechar', variante: 'ghost' },
+      editando ? null : { texto: 'Lançar e continuar', icone: 'mais', variante: 'outline', fechar: false, onClick: () => { continuar = true; formulario.enviar(); } },
+      { texto: editando ? 'Salvar alterações' : 'Lançar', icone: editando ? 'salvar' : 'check', variante: 'primary', fechar: false, onClick: () => { continuar = false; formulario.enviar(); } },
     ].filter(Boolean),
   });
   modal.abrir();
@@ -8858,11 +9869,11 @@ function abrirModalMaquina(maquina = null) {
     },
   });
   const modal = criarModal({
-    titulo: editando ? `Editar ${maquina.codigo}` : 'Cadastrar equipamento', tamanho: 'md', destruirAoFechar: true,
+    titulo: editando ? `Editar ${maquina.codigo}` : 'Cadastrar equipamento', icone: 'equipamento', tamanho: 'md', destruirAoFechar: true,
     conteudo: formulario.elemento,
     acoes: [
-      { texto: 'Cancelar', variante: 'outline' },
-      { texto: editando ? 'Salvar alterações' : 'Cadastrar', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+      { texto: 'Cancelar', icone: 'fechar', variante: 'outline' },
+      { texto: editando ? 'Salvar alterações' : 'Cadastrar', icone: editando ? 'salvar' : 'mais', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
     ],
   });
   modal.abrir();
@@ -8984,6 +9995,7 @@ function ajustarIdentidade(salva) {
 function abrirAjuda() {
   criarModal({
     titulo: 'Como usar o Controle de Combustível',
+    icone: 'info',
     destruirAoFechar: true,
     conteudo: [
       h('ol', {},
@@ -9003,7 +10015,7 @@ function abrirAjuda() {
       }),
       baseDemonstrativa ? criarAlerta({ tipo: 'info', mensagem: AVISO_FICTICIO }) : null,
     ],
-    acoes: [{ texto: 'Fechar', variante: 'primary' }],
+    acoes: [{ texto: 'Entendi', icone: 'check', variante: 'primary' }],
   }).abrir();
 }
 
@@ -9021,9 +10033,10 @@ function abrirTutorial() {
   ];
   criarModal({
     titulo: 'Tutorial (passo a passo)',
+    icone: 'livro',
     destruirAoFechar: true,
     conteudo: h('ol', { class: 'ctc-stack' }, passos.map(([t, txt]) => h('li', {}, h('strong', {}, `${t}: `), txt))),
-    acoes: [{ texto: 'Fechar', variante: 'primary' }],
+    acoes: [{ texto: 'Entendi', icone: 'check', variante: 'primary' }],
   }).abrir();
 }
 
@@ -9122,21 +10135,32 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v2.1.0 · CTC App Standard v1.11',
+      rodape: 'Controle de Combustível v3.0.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
-        titulo: 'Controle de combustível',
+        titulo: 'Combustível da obra',
         caminho: ['Principal'],
-        acoes: [
-          { texto: 'Cadastrar equipamento', icone: 'equipamento', variante: 'outline', apenasEdicao: true, onClick: () => abrirModalMaquina() },
-          { texto: 'Lançar abastecimento', icone: 'combustivel', variante: 'outline', apenasEdicao: true, onClick: () => abrirModalAbastecimento() },
-          { texto: 'Vincular NF', icone: 'documento', variante: 'primary', apenasEdicao: true, onClick: () => abrirVincularNf() },
-        ],
+        /* as acoes (Lancar, Vincular NF, Cadastrar equipamento) ficam na doca da pagina */
+        descricao: () => {
+          const estado = sessao.obter();
+          const base = baseDemonstrativa ? 'Base de demonstração, com dados fictícios' : `Base: ${estado.nomeArquivo || 'importada'}`;
+          return `${base}. Aberta por ${quemEsta()}.`;
+        },
         render: paginaControle,
       },
     },
     paginaInicial: 'controle',
+    /* celular: barra embaixo, ao alcance do polegar, com o Lancar amarelo no centro */
+    navegacaoCelular: {
+      itens: [
+        { id: 'inicio', texto: 'Início', icone: 'painel', onClick: () => { abaAtiva = 'abastecimentos'; atualizarPagina(); window.scrollTo({ top: 0 }); } },
+        { id: 'notas', texto: 'Notas', icone: 'documento', onClick: () => irParaAba('notas') },
+        { id: 'lancar', texto: 'Lançar', icone: 'mais', principal: true, apenasEdicao: true, onClick: () => abrirModalAbastecimento() },
+        { id: 'maquinas', texto: 'Máquinas', icone: 'equipamento', onClick: () => irParaAba('equipamentos') },
+        { id: 'mais', texto: 'Mais', icone: 'menu', menu: true },
+      ],
+    },
     somenteLeitura: perfil === 'visualizador',
     onSair: sairDoMenu,
   });
@@ -9200,7 +10224,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v2.1.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.0.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
