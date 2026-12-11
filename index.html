@@ -8601,7 +8601,9 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.0.0 (padrao CTC App Standard v1.12: tela no modelo da previa aprovada, principalmente
+   Versao: 3.0.1 (correcoes: editar abastecimento de equipamento inativo; tutorial sem a
+          promessa de PDF, que o app nao tem)
+   3.0.0 (padrao CTC App Standard v1.12: tela no modelo da previa aprovada, principalmente
           no celular: doca de acoes com "Lancar abastecimento" em amarelo (tecla N), faixa unica de
           indicadores, "O que precisa de atencao", barra de navegacao embaixo no celular
           (Inicio, Notas, Lancar, Maquinas, Mais), tabelas em cartoes no celular, janela de
@@ -8626,7 +8628,7 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
       "Vincular NF", filtra o periodo, marca os abastecimentos e informa
       numero da NF, emissao, fornecedor, valor unitario (R$/L) e litros da NF.
    3. "Relatorio por NF" mostra NF x equipamento x litros x valor unitario x
-      valor total e extrai em Excel (com logo) ou imprime / salva em PDF.
+      valor total e extrai em Excel (com logo).
 
    REGRAS DESTE ARQUIVO
    - Interface montada SOMENTE com componentes de ./compartilhado/componentes.js
@@ -9516,9 +9518,12 @@ function abaRelatorios() {
    ========================================================================== */
 
 /* v3.0: equipamento escolhido com um toque (cartoes) e litros num campo grande com atalhos */
-function camposAbastecimento() {
-  const equipamentos = ordenar(maquinas.filter((m) => m.ativa !== false), 'codigo')
-    .map((m) => ({ valor: String(m.id), texto: m.codigo, sub: m.tipo || m.descricao }));
+/* v3.0.1: ao editar, o equipamento do lancamento entra na lista mesmo se estiver inativo
+   (antes ele sumia das opcoes e a janela nao deixava salvar). */
+function camposAbastecimento(registro = null) {
+  const idAtual = registro ? Number(registro.maquinaId) : null;
+  const equipamentos = ordenar(maquinas.filter((m) => m.ativa !== false || m.id === idAtual), 'codigo')
+    .map((m) => ({ valor: String(m.id), texto: m.codigo, sub: m.ativa === false ? `${m.tipo || m.descricao} (inativo)` : (m.tipo || m.descricao) }));
   return [
     { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
     { nome: 'horimetro', rotulo: 'Horímetro / km', tipo: 'numero', dica: 'Opcional', regras: { minimo: 0 } },
@@ -9532,7 +9537,7 @@ function camposAbastecimento() {
 }
 
 function abrirModalAbastecimento(registro = null) {
-  if (!maquinas.some((m) => m.ativa !== false)) {
+  if (!registro && !maquinas.some((m) => m.ativa !== false)) {
     toast.aviso('Cadastre um equipamento primeiro', 'Use o botão "Cadastrar equipamento".');
     abrirModalMaquina();
     return;
@@ -9541,7 +9546,7 @@ function abrirModalAbastecimento(registro = null) {
   const nf = editando ? nfPorId(registro.nfId) : null;
   let continuar = false;
   const formulario = criarFormulario({
-    campos: camposAbastecimento(),
+    campos: camposAbastecimento(registro),
     semBotoes: true,
     valores: editando
       ? { ...registro, maquinaId: String(registro.maquinaId) }
@@ -10028,7 +10033,7 @@ function abrirTutorial() {
     ['Equipamentos', 'Cadastre os equipamentos da obra (código, descrição e tipo) em "Cadastrar equipamento".'],
     ['Abastecimentos', 'A cada abastecimento, use "Lançar abastecimento": data, equipamento e litros (horímetro/km e observação são opcionais).'],
     ['Notas fiscais', 'Quando chegar a NF, use "Vincular NF": dados da nota e, embaixo, ligue os abastecimentos que entram nela.'],
-    ['Relatório', 'Controlador > aba Relatórios: escolha a NF e extraia o Excel (ou imprima / salve em PDF).'],
+    ['Relatório', 'Controlador > aba Relatórios: escolha a NF e extraia o Excel.'],
     ['Salvar', 'Clique em "Salvar na obra" para gravar para toda a equipe.'],
   ];
   criarModal({
@@ -10135,7 +10140,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.0.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.0.1 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -10224,7 +10229,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.0.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.0.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
