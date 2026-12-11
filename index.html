@@ -8601,7 +8601,11 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.1.0 (consumo por equipamento: L/h, km/L nos caminhoes; consumo de cada abastecimento
+   Versao: 3.2.0 (importar planilha de abastecimentos, Excel ou CSV: colunas reconhecidas pelo
+          cabecalho, modos "Somar à base atual" (sem repetir) e "Substituir a base inteira";
+          celulas vazias de equipamento/empresa/horimetro nao impedem; equipamentos novos
+          cadastrados sozinhos; Ticket e Empresa nos abastecimentos)
+   3.1.0 (consumo por equipamento: L/h, km/L nos caminhoes; consumo de cada abastecimento
           e o tipico de cada equipamento nas tabelas; avisos de consumo fora do normal e de
           horimetro/km menor que o anterior; ultima leitura mostrada ao lancar; horimetro na demonstracao)
    3.0.1 (correcoes: editar abastecimento de equipamento inativo; tutorial sem a
@@ -9009,7 +9013,7 @@ function tabelaAbastecimentos() {
     cartaoCelular: (l) => ({
       icone: 'equipamento',
       titulo: maquinaPorId(l.maquinaId)?.codigo || l.maquina,
-      sub: `${formatarData(l.data)}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.consumo ? `. Consumo: ${l.consumo}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
+      sub: `${formatarData(l.data)}${l.ticket ? `, ticket ${l.ticket}` : ''}${l.empresa ? `, ${l.empresa}` : ''}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.consumo ? `. Consumo: ${l.consumo}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
       selo: { texto: l.nfId ? `NF ${l.nfNumero}` : 'Sem NF', variante: l.nfId ? 'success' : 'warning' },
       valor: fmtLitros(l.litros),
       acoes: [
@@ -9019,7 +9023,9 @@ function tabelaAbastecimentos() {
     }),
     colunas: [
       { campo: 'data', titulo: 'Data', tipo: 'data', fixa: true },
+      { campo: 'ticket', titulo: 'Ticket', formatar: (v) => v || '—' },
       { campo: 'maquina', titulo: 'Equipamento' },
+      { campo: 'empresa', titulo: 'Empresa', formatar: (v) => v || '—' },
       { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
       { campo: 'horimetro', titulo: 'Horímetro / km', tipo: 'numero' },
       {
@@ -9048,7 +9054,7 @@ function tabelaAbastecimentos() {
     ],
   });
   filtros = criarBarraFiltros({
-    busca: { placeholder: 'Pesquisar equipamento, observação, NF...' },
+    busca: { placeholder: 'Pesquisar equipamento, empresa, ticket, NF...' },
     selects: [{ campo: 'situacao', rotulo: 'Situação', opcoes: ['Pendente de NF', 'Com NF'] }],
     multiplos: [{ campo: 'maquina', rotulo: 'Equipamento', opcoes: [...new Set(linhas.map((l) => l.maquina))].sort() }],
     extras: [{ texto: 'Limpar', icone: 'fechar', variante: 'ghost', onClick: () => filtros.limpar() }],
@@ -9350,6 +9356,10 @@ function docaControle() {
         texto: 'Vincular NF', descricao: 'Ligar a nota aos abastecimentos', icone: 'documento',
         contador: pendentes ? `${pendentes} sem NF` : 'em dia', contadorVariante: pendentes ? undefined : 'success',
         apenasEdicao: true, onClick: () => abrirVincularNf(),
+      },
+      {
+        texto: 'Importar planilha', descricao: 'Abastecimentos do almoxarifado (Excel ou CSV)', icone: 'importar',
+        apenasEdicao: true, onClick: () => abrirImportarPlanilha(),
       },
       {
         texto: 'Cadastrar equipamento', descricao: `${ativos} ativos. Cadastre ou edite na aba Equipamentos`, icone: 'equipamento',
@@ -9784,6 +9794,404 @@ async function excluirAbastecimento(registro) {
 
 
 /* =============================================================================
+   06b. IMPORTAR PLANILHA (v3.2)
+   Le a planilha de abastecimentos do almoxarifado (Excel ou CSV). As colunas sao
+   reconhecidas pelo nome do cabecalho: Data e Litros (obrigatorias); Equipamento,
+   Horimetro/km, Empresa, Ticket/voucher e Observacao (se existirem).
+   Celula vazia NAO impede a importacao:
+     equipamento vazio -> "Equipamento não identificado"; empresa vazia -> "Não informado";
+     horimetro vazio -> sem horimetro. Textos como "-", "N/A", "não informado" valem como vazio.
+   Linhas sem data ou sem litros (totais, linhas em branco) sao ignoradas e contadas.
+   Modos: "Somar à base atual" (nao repete o que ja existe) ou "Substituir a base inteira".
+   ========================================================================== */
+
+const URL_SHEETJS = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let carregandoSheetJS = null;
+function carregarSheetJS() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!carregandoSheetJS) {
+    carregandoSheetJS = new Promise((resolver, rejeitar) => {
+      const s = h('script', { src: URL_SHEETJS });
+      s.addEventListener('load', () => resolver(window.XLSX));
+      s.addEventListener('error', () => { carregandoSheetJS = null; rejeitar(new Error('Sem acesso à internet para ler a planilha.')); });
+      document.head.append(s);
+    });
+  }
+  return carregandoSheetJS;
+}
+
+const EQUIP_NAO_IDENTIFICADO = 'Equipamento não identificado';
+const CODIGO_NAO_IDENTIFICADO = 'NÃO IDENTIFICADO';
+const EMPRESA_NAO_INFORMADA = 'Não informado';
+const MODO_SOMAR = 'Somar à base atual';
+const MODO_SUBSTITUIR = 'Substituir a base inteira';
+
+/* textos que valem como celula vazia */
+const PARECE_VAZIO = /^(-+|—|\.|0|n\/?[ai]|s\/?n|sem|sem informa[cç][aã]o|n[aã]o informad[oa]|n[aã]o identificad[oa]|equipamento n[aã]o identificado|nenhum|nenhuma|null|undefined)$/i;
+const textoCelula = (v) => {
+  const t = v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
+  return PARECE_VAZIO.test(t) ? '' : t;
+};
+const numeroCelula = (v) => (typeof v === 'number' ? (Number.isFinite(v) ? v : null) : paraNumero(String(v ?? '').replace(/[^\d,.\-()]/g, '')));
+
+/** Data da celula: numero de serie do Excel, "15/11/2026", "15-11-26", "2026-11-15" (hora ignorada). */
+function dataCelula(v) {
+  if (v == null || v === '') return null;
+  let d = null;
+  if (v instanceof Date) d = Number.isNaN(v.getTime()) ? null : v;
+  else if (typeof v === 'number') d = v > 20000 && v < 80000 ? dataDeSerialExcel(v) : null;
+  else {
+    const t = String(v).trim().split(/[\sT]/)[0];
+    const m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/);
+    if (m) d = dataValida(Number(m[3]) < 100 ? 2000 + Number(m[3]) : Number(m[3]), Number(m[2]), Number(m[1]));
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(t)) d = paraData(t);
+  }
+  return d ? formatarData(d, 'iso') : null;
+}
+
+const COLUNAS_PLANILHA = [
+  { chave: 'data', rotulo: 'Data', obrigatoria: true, re: /^data\b|\bdata\b|^dia$/ },
+  { chave: 'litros', rotulo: 'Litros', obrigatoria: true, re: /litro|volume|\blts?\b|quantidade|qtde?\b|qtd/ },
+  { chave: 'equipamento', rotulo: 'Equipamento', re: /equip|maquina|placa|frota|veiculo|prefixo/ },
+  { chave: 'horimetro', rotulo: 'Horímetro / km', re: /horim|hodom|^km\b/ },
+  { chave: 'empresa', rotulo: 'Empresa', re: /empresa|locadora|propriet/ },
+  { chave: 'ticket', rotulo: 'Ticket / voucher', re: /ticket|voucher|cupom|requisi/ },
+  { chave: 'observacao', rotulo: 'Observação', re: /observ|^obs\b/ },
+];
+
+/** Primeira linha (ate a 40a) que tem colunas de data e de litros. -1 se nao achar. */
+function acharCabecalho(linhas) {
+  for (let i = 0; i < Math.min(40, linhas.length); i += 1) {
+    const t = (linhas[i] || []).map(normalizarTexto);
+    if (t.some((c) => COLUNAS_PLANILHA[0].re.test(c)) && t.some((c) => COLUNAS_PLANILHA[1].re.test(c))) return i;
+  }
+  return -1;
+}
+
+/** Coluna de cada campo pelo nome do cabecalho (cada coluna usada uma vez). */
+function acharColunas(cabecalho) {
+  const nomes = cabecalho.map(normalizarTexto);
+  const usadas = new Set();
+  const mapa = {};
+  COLUNAS_PLANILHA.forEach((c) => {
+    const i = nomes.findIndex((n, j) => !usadas.has(j) && n && c.re.test(n));
+    if (i >= 0) usadas.add(i);
+    mapa[c.chave] = i;
+  });
+  return mapa;
+}
+
+/** Abre o arquivo e devolve { abas: [nomes], linhas(i) } (cada linha = lista de celulas). */
+async function lerArquivoPlanilha(arquivo) {
+  const XLSX = await carregarSheetJS();
+  const bytes = await arquivo.arrayBuffer();
+  let livro;
+  if (/\.csv$/i.test(arquivo.name) || /csv/i.test(arquivo.type)) {
+    /* CSV: UTF-8 ou o padrao do Excel no Windows; valores lidos como texto (datas dd/mm nao viram mm/dd) */
+    let texto;
+    try { texto = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (erro) { texto = new TextDecoder('windows-1252').decode(bytes); }
+    livro = XLSX.read(texto.replace(/^﻿/, ''), { type: 'string', raw: true });
+  } else {
+    livro = XLSX.read(bytes, { type: 'array' });
+  }
+  const cache = {};
+  return {
+    abas: livro.SheetNames.slice(),
+    linhas: (i) => {
+      if (!cache[i]) cache[i] = XLSX.utils.sheet_to_json(livro.Sheets[livro.SheetNames[i]], { header: 1, raw: true, defval: '' });
+      return cache[i];
+    },
+  };
+}
+
+/** Linhas validas da planilha (com data e litros) e quantas foram ignoradas. */
+function lerAbastecimentosPlanilha(linhas, cabecalho, mapa) {
+  const lidas = [];
+  let ignoradas = 0;
+  for (let i = cabecalho + 1; i < linhas.length; i += 1) {
+    const r = linhas[i] || [];
+    const g = (k) => (mapa[k] >= 0 ? r[mapa[k]] : '');
+    const data = dataCelula(g('data'));
+    const litros = numeroCelula(g('litros'));
+    if (!data || !(litros > 0)) {
+      if (r.some((c) => String(c ?? '').trim() !== '')) ignoradas += 1;
+      continue;
+    }
+    const hor = numeroCelula(textoCelula(g('horimetro')));
+    lidas.push({
+      linha: i + 1, data, litros: arred2(litros),
+      equipamento: textoCelula(g('equipamento')),
+      empresa: textoCelula(g('empresa')),
+      horimetro: hor != null && hor > 0 ? hor : null,
+      ticket: textoCelula(g('ticket')).replace(/\.0+$/, ''),
+      observacao: textoCelula(g('observacao')).slice(0, 300),
+    });
+  }
+  return { lidas, ignoradas };
+}
+
+const TIPO_PELO_NOME = [
+  [/retro/, 'Retroescavadeira'], [/escavadeira/, 'Escavadeira'], [/carregadeira/, 'Pá carregadeira'],
+  [/caminh|munck|munk|basculante|cacamba|pipa|comboio/, 'Caminhão'], [/rolo|compactador/, 'Rolo compactador'],
+  [/motoniv|patrol/, 'Motoniveladora'], [/gerador/, 'Gerador'], [/trator/, 'Trator'],
+];
+/** Codigo do equipamento a partir do texto da planilha: "AB-005" se houver, senao o proprio nome. */
+function codigoDoEquipamento(texto) {
+  if (!texto) return CODIGO_NAO_IDENTIFICADO;
+  const t = texto.toUpperCase();
+  const m = t.match(/\b[A-Z]{1,4}(?:-[A-Z0-9]{1,4})*-\d{1,4}\b/);
+  return m ? m[0] : t.slice(0, 40);
+}
+const escaparRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const chaveAbastecimento = (a) => (a.ticket
+  ? `t|${String(a.ticket).trim()}|${a.data}`
+  : `r|${a.data}|${a.maquinaId}|${arred2(a.litros)}|${a.horimetro ?? ''}`);
+
+/**
+ * Monta o resultado da importacao SEM alterar a base: novas listas de equipamentos,
+ * abastecimentos e NFs, e os numeros para a previa.
+ * Substituir: equipamentos ja cadastrados com o mesmo codigo sao reaproveitados (tipo e
+ * descricao ficam); os que nao estao na planilha saem. NFs e abastecimentos antigos saem.
+ */
+function planejarImportacao(lidas, substituir) {
+  const lista = substituir ? [] : maquinas.slice();
+  const novasMaquinas = [];
+  const porCodigo = (arr, cod) => arr.find((m) => String(m.codigo).trim().toUpperCase() === cod);
+  const porNome = (arr, txt) => arr.find((m) => String(m.descricao || '').trim().toUpperCase() === txt);
+  /* codigo ja cadastrado escrito dentro do texto da planilha, ex.: "ESCAVADEIRA ESC-01 / CAT" */
+  const porCodigoNoTexto = (arr, txt) => arr.find((m) => {
+    const c = String(m.codigo || '').trim().toUpperCase();
+    return c.length >= 3 && new RegExp(`(^|[^A-Z0-9])${escaparRegex(c)}([^A-Z0-9]|$)`).test(txt);
+  });
+  const achar = (arr, cod, txt, temTexto) => porCodigo(arr, cod) || porNome(arr, txt) || (temTexto ? porCodigoNoTexto(arr, txt) : null);
+  const resolver = (texto) => {
+    const cod = codigoDoEquipamento(texto);
+    const txt = (texto || EQUIP_NAO_IDENTIFICADO).toUpperCase();
+    let m = achar(lista, cod, txt, Boolean(texto));
+    if (m) return m;
+    m = substituir ? achar(maquinas, cod, txt, Boolean(texto)) : null;
+    if (!m) {
+      const n = normalizarTexto(texto);
+      m = {
+        id: proximoIdDe([...maquinas, ...lista]), codigo: cod, descricao: texto || EQUIP_NAO_IDENTIFICADO,
+        tipo: (TIPO_PELO_NOME.find(([re]) => re.test(n)) || [null, 'Outro'])[1], ativa: true,
+      };
+      novasMaquinas.push(m);
+    }
+    lista.push(m);
+    return m;
+  };
+
+  const novosAbs = substituir ? [] : abastecimentos.slice();
+  const existentes = new Set(novosAbs.map(chaveAbastecimento));
+  let proximoId = proximoIdDe(abastecimentos);
+  let repetidos = 0;
+  const agora = new Date().toISOString();
+  const autor = quemEsta();
+  const entraram = [];
+  lidas.forEach((l) => {
+    const m = resolver(l.equipamento);
+    const a = {
+      id: proximoId, data: l.data, maquinaId: m.id, litros: l.litros, horimetro: l.horimetro,
+      observacao: l.observacao, empresa: l.empresa || EMPRESA_NAO_INFORMADA, ticket: l.ticket,
+      lancadoPor: autor, lancadoEm: agora, nfId: null, origem: 'planilha',
+    };
+    const chave = chaveAbastecimento(a);
+    if (existentes.has(chave)) { repetidos += 1; return; }
+    existentes.add(chave);
+    novosAbs.push(a);
+    entraram.push(a);
+    proximoId += 1;
+  });
+  return {
+    maquinas: lista, abastecimentos: novosAbs, nfs: substituir ? [] : nfs,
+    entraram, repetidos, novasMaquinas,
+    litros: somar(entraram, 'litros'),
+  };
+}
+
+function abrirImportarPlanilha() {
+  let livro = null;
+  let nomeArquivo = '';
+  let estado = null;     // { aba, cabecalho, mapa }
+  let plano = null;
+  const area = h('div', { class: 'ctc-stack' });
+  const entrada = h('input', { type: 'file', accept: '.xlsx,.xlsm,.xls,.csv', class: 'ctc-hidden', 'aria-hidden': 'true', tabindex: '-1' });
+
+  const telaInicial = () => area.replaceChildren(
+    criarAlerta({
+      tipo: 'info', titulo: 'Planilha de abastecimentos (Excel ou CSV)',
+      mensagem: 'Precisa ter as colunas Data e Litros. Equipamento, Horímetro, Empresa, Ticket e Observação são lidos se existirem. '
+        + `Células vazias não impedem a importação: equipamento vazio entra como "${EQUIP_NAO_IDENTIFICADO}" e empresa vazia como "${EMPRESA_NAO_INFORMADA}".`,
+    }),
+    h('div', { class: 'ctc-cluster' },
+      criarBotao({ texto: 'Escolher planilha', icone: 'importar', variante: 'primary', tamanho: 'lg', onClick: () => entrada.click() })),
+    entrada);
+
+  function estadoDaAba(aba) {
+    const linhas = livro.linhas(aba);
+    const cab = Math.max(0, acharCabecalho(linhas));
+    return { aba, cabecalho: cab, mapa: acharColunas((linhas[cab] || []).map((c) => String(c ?? ''))) };
+  }
+
+  const previa = h('div', { class: 'ctc-stack' });
+  let formulario = null;
+
+  function desenharAjustes() {
+    const linhas = livro.linhas(estado.aba);
+    const cab = (linhas[estado.cabecalho] || []).map((c, i) => String(c ?? '').trim() || `Coluna ${i + 1}`);
+    const opcoesColuna = [{ valor: '-1', texto: '(não há)' }, ...cab.map((c, i) => ({ valor: String(i), texto: c }))];
+    const modoAtual = formulario ? formulario.obterValores().modo : (baseDemonstrativa ? MODO_SUBSTITUIR : MODO_SOMAR);
+    formulario = criarFormulario({
+      colunas: 3, semBotoes: true,
+      valores: {
+        aba: String(estado.aba), cabecalho: estado.cabecalho + 1, modo: modoAtual,
+        ...Object.fromEntries(COLUNAS_PLANILHA.map((c) => [`col_${c.chave}`, String(estado.mapa[c.chave])])),
+      },
+      campos: [
+        { nome: 'modo', rotulo: 'Como importar', tipo: 'radio', opcoes: [MODO_SOMAR, MODO_SUBSTITUIR], larguraTotal: true },
+        { nome: 'aba', rotulo: 'Aba da planilha', tipo: 'select', opcoes: livro.abas.map((n, i) => ({ valor: String(i), texto: n })) },
+        { nome: 'cabecalho', rotulo: 'Linha do cabeçalho', tipo: 'numero', regras: { minimo: 1 } },
+        ...COLUNAS_PLANILHA.map((c) => ({
+          nome: `col_${c.chave}`, rotulo: `Coluna ${c.rotulo}${c.obrigatoria ? '' : ' (opcional)'}`, tipo: 'select',
+          opcoes: c.obrigatoria ? opcoesColuna.slice(1) : opcoesColuna,
+        })),
+      ],
+    });
+    formulario.elemento.addEventListener('change', (e) => {
+      const v = formulario.obterValores();
+      if (e.target.name === 'aba') { estado = estadoDaAba(Number(v.aba)); desenharAjustes(); return; }
+      if (e.target.name === 'cabecalho') {
+        const n = Math.max(1, Math.round(Number(v.cabecalho) || 1)) - 1;
+        estado = { ...estado, cabecalho: n, mapa: acharColunas((linhas[n] || []).map((c) => String(c ?? ''))) };
+        desenharAjustes();
+        return;
+      }
+      COLUNAS_PLANILHA.forEach((c) => { estado.mapa[c.chave] = Number(v[`col_${c.chave}`] ?? -1); });
+      desenharPrevia();
+    });
+    area.replaceChildren(
+      h('div', { class: 'ctc-cluster' },
+        criarIcone('excel', 18), h('strong', {}, nomeArquivo), h('span', { class: 'ctc-spacer' }),
+        criarBotao({ texto: 'Trocar planilha', icone: 'importar', variante: 'ghost', tamanho: 'sm', onClick: () => entrada.click() })),
+      formulario.elemento, previa, entrada);
+    desenharPrevia();
+  }
+
+  function desenharPrevia() {
+    plano = null;
+    const substituir = formulario.obterValores().modo === MODO_SUBSTITUIR;
+    if (estado.mapa.data < 0 || estado.mapa.litros < 0) {
+      previa.replaceChildren(criarAlerta({ tipo: 'danger', mensagem: 'Escolha as colunas de Data e de Litros para importar.' }));
+      return;
+    }
+    const { lidas, ignoradas } = lerAbastecimentosPlanilha(livro.linhas(estado.aba), estado.cabecalho, estado.mapa);
+    if (!lidas.length) {
+      previa.replaceChildren(criarAlerta({ tipo: 'danger', titulo: 'Nenhuma linha válida', mensagem: 'Nenhuma linha tem data e litros. Confira a aba, a linha do cabeçalho e as colunas.' }));
+      return;
+    }
+    plano = planejarImportacao(lidas, substituir);
+    const semEquip = lidas.filter((l) => !l.equipamento).length;
+    const semEmpresa = lidas.filter((l) => !l.empresa).length;
+    const semHor = lidas.filter((l) => l.horimetro == null).length;
+    const vazios = [
+      semEquip ? `${semEquip} sem equipamento (entram como "${EQUIP_NAO_IDENTIFICADO}")` : null,
+      semEmpresa ? `${semEmpresa} sem empresa (entram como "${EMPRESA_NAO_INFORMADA}")` : null,
+      semHor ? `${semHor} sem horímetro / km` : null,
+    ].filter(Boolean);
+    const nfsComVinculo = nfs.length;
+    previa.replaceChildren(...[
+      h('div', { class: 'ctc-grid ctc-grid--4' },
+        criarKpi({ rotulo: 'Vão entrar', valor: formatarNumero(plano.entraram.length), icone: 'combustivel', sub: fmtLitros(plano.litros) }).elemento,
+        criarKpi({ rotulo: 'Já estavam na base', valor: formatarNumero(plano.repetidos), icone: 'check', sub: substituir ? 'repetidos na planilha' : 'não serão repetidos' }).elemento,
+        criarKpi({ rotulo: 'Equipamentos novos', valor: formatarNumero(plano.novasMaquinas.length), icone: 'equipamento', sub: 'cadastrados sozinhos' }).elemento,
+        criarKpi({ rotulo: 'Linhas ignoradas', valor: formatarNumero(ignoradas), icone: 'info', sub: 'sem data ou sem litros (totais, linhas vazias)' }).elemento),
+      vazios.length ? criarAlerta({ tipo: 'info', titulo: 'Células vazias (não impedem a importação)', mensagem: `${vazios.join('; ')}.` }) : null,
+      plano.novasMaquinas.length ? criarAlerta({
+        tipo: 'info', titulo: 'Equipamentos que serão cadastrados',
+        mensagem: plano.novasMaquinas.slice(0, 12).map((m) => `${m.codigo} (${m.tipo})`).join(', ')
+          + (plano.novasMaquinas.length > 12 ? ` e mais ${plano.novasMaquinas.length - 12}` : '') + '. Depois dá para corrigir na aba Equipamentos.',
+      }) : null,
+      substituir ? criarAlerta({
+        tipo: 'danger', titulo: 'Substituir apaga a base atual',
+        mensagem: `Saem os ${abastecimentos.length} abastecimentos e as ${nfsComVinculo} notas fiscais de hoje, e os equipamentos que não estão na planilha. Fica só o que está na planilha.`,
+      }) : (baseDemonstrativa ? criarAlerta({ tipo: 'warning', mensagem: 'A tela está com a base de demonstração (dados fictícios). Para não misturar, use "Substituir a base inteira".' }) : null),
+      criarTabela({
+        dados: plano.entraram.slice(0, 8).map((a) => {
+          const m = plano.maquinas.find((x) => x.id === a.maquinaId);
+          return { ...a, equipamento: m ? `${m.codigo} · ${m.descricao}` : '' };
+        }),
+        porPagina: 0, compacta: true, altura: 'auto',
+        colunas: [
+          { campo: 'data', titulo: 'Data', tipo: 'data' },
+          { campo: 'ticket', titulo: 'Ticket' },
+          { campo: 'equipamento', titulo: 'Equipamento' },
+          { campo: 'empresa', titulo: 'Empresa' },
+          { campo: 'horimetro', titulo: 'Horímetro / km', tipo: 'numero' },
+          { campo: 'litros', titulo: 'Litros', tipo: 'numero' },
+        ],
+        vazio: { titulo: 'Nada novo para importar', mensagem: 'Todas as linhas já estão na base.' },
+      }).elemento,
+      plano.entraram.length > 8 ? h('div', { class: 'ctc-field__hint' }, `Mostrando 8 de ${plano.entraram.length} abastecimentos.`) : null,
+    ].filter(Boolean));   // replaceChildren escreveria "null" na tela
+  }
+
+  entrada.addEventListener('change', async () => {
+    const arquivo = entrada.files[0];
+    entrada.value = '';
+    if (!arquivo) return;
+    try {
+      livro = await lerArquivoPlanilha(arquivo);
+      nomeArquivo = arquivo.name;
+      let aba = livro.abas.findIndex((n) => /saida|abastec/.test(normalizarTexto(n)));
+      if (aba < 0) aba = livro.abas.findIndex((_, i) => acharCabecalho(livro.linhas(i)) >= 0);
+      estado = estadoDaAba(Math.max(0, aba));
+      formulario = null;
+      desenharAjustes();
+    } catch (erro) {
+      toast.erro('Não foi possível ler a planilha', erro.message);
+    }
+  });
+
+  async function importar() {
+    if (!plano) { toast.aviso('Escolha a planilha', 'Escolha o arquivo e confira as colunas antes de importar.'); return false; }
+    const substituir = formulario.obterValores().modo === MODO_SUBSTITUIR;
+    if (!substituir && !plano.entraram.length) { toast.info('Nada novo para importar', 'Todas as linhas da planilha já estão na base.'); return false; }
+    if (substituir && !(await confirmar({
+      titulo: 'Substituir a base inteira?',
+      mensagem: `A base atual (${abastecimentos.length} abastecimentos e ${nfs.length} notas fiscais) será trocada pelos ${plano.entraram.length} abastecimentos da planilha. As NFs vinculadas serão apagadas. Só vale depois de "Salvar na obra".`,
+      textoConfirmar: 'Substituir',
+      perigo: true,
+    }))) return false;
+    maquinas = plano.maquinas;
+    abastecimentos = plano.abastecimentos;
+    nfs = plano.nfs;
+    if (substituir) baseDemonstrativa = false;
+    sessao.marcarAlteracao();
+    toast.sucesso(
+      `${plano.entraram.length} abastecimentos importados`,
+      `${fmtLitros(plano.litros)}${plano.repetidos ? `; ${plano.repetidos} já estavam na base` : ''}${plano.novasMaquinas.length ? `; ${plano.novasMaquinas.length} equipamentos cadastrados` : ''}. Salve na obra para gravar.`,
+    );
+    abaAtiva = 'abastecimentos';
+    atualizarPagina();
+    return true;
+  }
+
+  const modal = criarModal({
+    titulo: 'Importar planilha', icone: 'importar', tamanho: 'xl', destruirAoFechar: true,
+    subtitulo: 'Abastecimentos do almoxarifado, em Excel ou CSV',
+    conteudo: area,
+    acoes: [
+      { texto: 'Cancelar', icone: 'fechar', variante: 'outline' },
+      { texto: 'Importar', icone: 'check', variante: 'primary', fechar: false, onClick: async () => { if (await importar()) modal.fechar(); } },
+    ],
+  });
+  telaInicial();
+  modal.abrir();
+}
+
+
+/* =============================================================================
    07. RELATORIO POR NF (Excel)
    ========================================================================== */
 
@@ -10166,6 +10574,7 @@ function abrirAjuda() {
       h('ol', {},
         h('li', {}, 'Cadastrar equipamento: cadastre todos os equipamentos da obra (código e descrição).'),
         h('li', {}, 'Lançar abastecimento: a cada abastecimento, informe a data, o equipamento e os litros.'),
+        h('li', {}, 'Importar planilha: traz os abastecimentos da planilha do almoxarifado (Excel ou CSV). Escolha "Somar à base atual" (o que já existe não se repete) ou "Substituir a base inteira". Células vazias de equipamento, empresa e horímetro não impedem a importação; equipamentos novos são cadastrados sozinhos.'),
         h('li', {}, 'Horímetro / km: informe sempre que puder. Com ele o controle calcula o consumo de cada equipamento (L/h; km/L nos caminhões) e avisa quando um abastecimento fica mais de 30% longe do consumo típico do equipamento ou quando o horímetro é menor que o anterior.'),
         h('li', {}, 'Vincular NF: quando chegar a NF, informe nº, data, empresa, descrição, quantidade (L) e valor unitário (o valor total é calculado). Embaixo, ligue os abastecimentos que entram nesta NF.'),
         h('li', {}, 'Relatório: botão Controlador > aba Relatórios, escolha a NF e clique em Extrair relatório (Excel).')),
@@ -10301,7 +10710,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.1.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.2.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -10390,7 +10799,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.1.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.2.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
