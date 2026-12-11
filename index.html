@@ -8601,7 +8601,11 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.2.0 (importar planilha de abastecimentos, Excel ou CSV: colunas reconhecidas pelo
+   Versao: 3.3.0 (mais dados em cada abastecimento: ticket, empresa, combustivel, responsavel,
+          centro de custo, nº da NF informado e faturamento direto Sim/Não; no lancamento, na
+          importacao (com linha de titulo "FATURAMENTO DIRETO/INDIRETO"), na lista (Resumo/Completa,
+          filtro de faturamento direto), no Vincular NF e no Excel; "-" vale como vazio)
+   3.2.0 (importar planilha de abastecimentos, Excel ou CSV: colunas reconhecidas pelo
           cabecalho, modos "Somar à base atual" (sem repetir) e "Substituir a base inteira";
           celulas vazias de equipamento/empresa/horimetro nao impedem; equipamentos novos
           cadastrados sozinhos; Ticket e Empresa nos abastecimentos)
@@ -8722,6 +8726,7 @@ const PRIVACIDADE = {
   finalidade: 'Exclusivamente para o controle do combustível da obra: abastecimentos dos equipamentos, notas fiscais dos fornecedores, conferência de litros e valores e relatórios por NF.',
   dadosPessoais: [
     'Colaboradores que lançam abastecimentos e vinculam notas fiscais: nome (registrado em cada lançamento).',
+    'Responsável pelo abastecimento: nome, quando informado no lançamento ou na planilha importada.',
   ],
   natureza: 'Os litros e valores são informações de gestão da obra. Eles não substituem as notas fiscais nem os registros contábeis, fiscais e contratuais oficiais.',
 };
@@ -8756,6 +8761,10 @@ let identidade = { ...IDENTIDADE_PADRAO };
    dados = {
      maquinas:       [{ id, codigo, descricao, tipo, ativa }],
      abastecimentos: [{ id, data, maquinaId, litros, horimetro, observacao,
+                        ticket, empresa, combustivel, responsavel, centroCusto,   // v3.2/3.3, opcionais
+                        nfInformada,              // nº da NF informado no lancamento/planilha (texto)
+                        faturamentoDireto,        // 'Sim' | 'Não' | '' (nao informado)
+                        origem,                   // 'planilha' quando veio da importacao
                         lancadoPor, lancadoEm, nfId }],      // nfId null = pendente de NF
      nfs:            [{ id, numero, emissao, fornecedor, valorUnitario, litrosNf,
                         vinculadaPor, vinculadaEm }],
@@ -8872,6 +8881,7 @@ function linhasAbastecimento(lista = abastecimentos) {
       ...a,
       maquina: nomeMaquina(a.maquinaId),
       situacao: nf ? 'Com NF' : 'Pendente de NF',
+      fdTexto: a.faturamentoDireto === 'Sim' || a.faturamentoDireto === 'Não' ? a.faturamentoDireto : 'Não informado',
       nfNumero: nf ? nf.numero : '',
       valorUnitario: nf ? nf.valorUnitario : null,
       valorTotal: nf ? arred2(a.litros * nf.valorUnitario) : null,
@@ -8991,14 +9001,50 @@ let abaAtiva = 'abastecimentos';
 /** Valor total da NF = quantidade (L) x valor unitario. */
 const valorTotalNf = (nf) => arred2((Number(nf.litrosNf) || 0) * (Number(nf.valorUnitario) || 0));
 
+/* v3.3: "Resumo" mostra as colunas do dia a dia; "Completa" acrescenta combustivel,
+   responsavel, centro de custo e o nº da NF informado no lancamento. Lembrada na sessao. */
+let visaoAbastecimentos = 'resumo';
+const CAMPOS_BUSCA_ABAST = ['ticket', 'maquina', 'empresa', 'observacao', 'lancadoPor', 'nfNumero', 'combustivel', 'responsavel', 'centroCusto', 'nfInformada', 'fdTexto'];
+const badgeFd = (v) => (v === 'Sim' || v === 'Não' ? criarBadge({ texto: v, variante: v === 'Sim' ? 'info' : 'neutral' }) : '—');
+
 function tabelaAbastecimentos() {
   let filtros = null;
+  let tabela = null;
   const { porRegistro } = calcularConsumo();
   const linhas = linhasAbastecimento().map((l) => {
     const info = porRegistro.get(l.id) || null;
     return { ...l, consumoInfo: info, consumo: textoConsumo(info) };
   });
-  const tabela = criarTabela({
+  const caixaTabela = h('div', {});
+  const montarTabela = () => {
+    tabela = criarTabelaAbastecimentos(linhas, () => filtros);
+    caixaTabela.replaceChildren(tabela.elemento);
+    if (filtros) tabela.atualizarConsulta(filtros.obterEstado());
+  };
+  const visao = criarSegmentado({
+    rotulo: 'Colunas da lista',
+    opcoes: [{ valor: 'resumo', texto: 'Resumo' }, { valor: 'completa', texto: 'Completa' }],
+    valor: visaoAbastecimentos,
+    onMudar: (v) => { visaoAbastecimentos = v; montarTabela(); },
+  });
+  filtros = criarBarraFiltros({
+    busca: { placeholder: 'Pesquisar equipamento, empresa, ticket, NF, centro de custo...' },
+    selects: [
+      { campo: 'situacao', rotulo: 'Situação', opcoes: ['Pendente de NF', 'Com NF'] },
+      { campo: 'fdTexto', rotulo: 'Faturamento direto', opcoes: ['Sim', 'Não', 'Não informado'] },
+    ],
+    multiplos: [{ campo: 'maquina', rotulo: 'Equipamento', opcoes: [...new Set(linhas.map((l) => l.maquina))].sort() }],
+    extras: [visao.elemento, { texto: 'Limpar', icone: 'fechar', variante: 'ghost', onClick: () => filtros.limpar() }],
+    onMudar: (estado) => tabela.atualizarConsulta(estado),
+  });
+  montarTabela();
+  return h('div', { class: 'ctc-stack' }, filtros.elemento, caixaTabela);
+}
+
+function criarTabelaAbastecimentos(linhas, obterFiltros) {
+  const completa = visaoAbastecimentos === 'completa';
+  return criarTabela({
+    camposBusca: CAMPOS_BUSCA_ABAST,
     dados: linhas,
     porPagina: 20,
     listrada: true,
@@ -9009,11 +9055,11 @@ function tabelaAbastecimentos() {
       mensagem: abastecimentos.length ? 'Ajuste os filtros ou limpe a pesquisa.' : 'Lance o primeiro abastecimento da obra.',
       acao: abastecimentos.length ? undefined : { texto: 'Lançar abastecimento', icone: 'combustivel', apenasEdicao: true, onClick: () => abrirModalAbastecimento() },
     },
-    onAtualizar: ({ total, filtrados }) => filtros?.definirMeta(`${filtrados} de ${total} abastecimentos`),
+    onAtualizar: ({ total, filtrados }) => obterFiltros()?.definirMeta(`${filtrados} de ${total} abastecimentos`),
     cartaoCelular: (l) => ({
       icone: 'equipamento',
       titulo: maquinaPorId(l.maquinaId)?.codigo || l.maquina,
-      sub: `${formatarData(l.data)}${l.ticket ? `, ticket ${l.ticket}` : ''}${l.empresa ? `, ${l.empresa}` : ''}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.consumo ? `. Consumo: ${l.consumo}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
+      sub: `${formatarData(l.data)}${l.ticket ? `, ticket ${l.ticket}` : ''}${l.empresa ? `, ${l.empresa}` : ''}${l.faturamentoDireto ? `, fat. direto: ${l.faturamentoDireto}` : ''}${l.centroCusto ? `, C.C. ${l.centroCusto}` : ''}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.consumo ? `. Consumo: ${l.consumo}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
       selo: { texto: l.nfId ? `NF ${l.nfNumero}` : 'Sem NF', variante: l.nfId ? 'success' : 'warning' },
       valor: fmtLitros(l.litros),
       acoes: [
@@ -9026,8 +9072,13 @@ function tabelaAbastecimentos() {
       { campo: 'ticket', titulo: 'Ticket', formatar: (v) => v || '—' },
       { campo: 'maquina', titulo: 'Equipamento' },
       { campo: 'empresa', titulo: 'Empresa', formatar: (v) => v || '—' },
+      { campo: 'fdTexto', titulo: 'Fat. direto', render: (v, l) => badgeFd(l.faturamentoDireto) },
       { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
       { campo: 'horimetro', titulo: 'Horímetro / km', tipo: 'numero' },
+      completa ? { campo: 'combustivel', titulo: 'Combustível', formatar: (v) => v || '—' } : null,
+      completa ? { campo: 'responsavel', titulo: 'Responsável', formatar: (v) => v || '—' } : null,
+      completa ? { campo: 'centroCusto', titulo: 'Centro de custo', formatar: (v) => v || '—' } : null,
+      completa ? { campo: 'nfInformada', titulo: 'Nº NF informado', formatar: (v) => v || '—' } : null,
       {
         campo: 'consumo', titulo: 'Consumo', ordenavel: false,
         render: (v, l) => {
@@ -9051,16 +9102,8 @@ function tabelaAbastecimentos() {
           criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar', apenasEdicao: true, onClick: () => abrirModalAbastecimento(l.ref) }),
           criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirAbastecimento(l.ref) })),
       },
-    ],
+    ].filter(Boolean),
   });
-  filtros = criarBarraFiltros({
-    busca: { placeholder: 'Pesquisar equipamento, empresa, ticket, NF...' },
-    selects: [{ campo: 'situacao', rotulo: 'Situação', opcoes: ['Pendente de NF', 'Com NF'] }],
-    multiplos: [{ campo: 'maquina', rotulo: 'Equipamento', opcoes: [...new Set(linhas.map((l) => l.maquina))].sort() }],
-    extras: [{ texto: 'Limpar', icone: 'fechar', variante: 'ghost', onClick: () => filtros.limpar() }],
-    onMudar: (estado) => tabela.atualizarConsulta(estado),
-  });
-  return h('div', { class: 'ctc-stack' }, filtros.elemento, tabela.elemento);
 }
 
 function tabelaNotas() {
@@ -9474,8 +9517,11 @@ function abrirVincularNf() {
         },
       },
       { campo: 'data', titulo: 'Data', tipo: 'data' },
+      { campo: 'ticket', titulo: 'Ticket', formatar: (v) => v || '—' },
       { campo: 'maquina', titulo: 'Equipamento' },
+      { campo: 'fdTexto', titulo: 'Fat. direto', render: (v, l) => badgeFd(l.faturamentoDireto) },
       { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
+      { campo: 'nfInformada', titulo: 'NF informada', formatar: (v) => v || '—' },
       { campo: 'lancadoPor', titulo: 'Lançado por' },
       { campo: 'observacao', titulo: 'Observação' },
     ],
@@ -9678,8 +9724,28 @@ function camposAbastecimento(registro = null) {
       nome: 'litros', rotulo: 'Litros', tipo: 'numero', obrigatorio: true, sufixo: 'L', larguraTotal: true,
       grande: true, atalhos: [50, 100, 150], placeholder: '0', regras: { minimo: 0.01, maximo: 100000 },
     },
+    /* v3.3: dados da planilha do almoxarifado (todos opcionais) */
+    { nome: 'faturamentoDireto', rotulo: 'Faturamento direto', tipo: 'radio', opcoes: FD_OPCOES, larguraTotal: true },
+    { nome: 'ticket', rotulo: 'Ticket / voucher', regras: { maxCaracteres: 40 } },
+    { nome: 'empresa', rotulo: 'Empresa / locadora', dica: 'Vem do último lançamento do equipamento', regras: { maxCaracteres: 120 } },
+    { nome: 'combustivel', rotulo: 'Combustível', placeholder: 'ex.: Diesel S10', regras: { maxCaracteres: 60 } },
+    { nome: 'responsavel', rotulo: 'Responsável', regras: { maxCaracteres: 80 } },
+    { nome: 'centroCusto', rotulo: 'Centro de custo', regras: { maxCaracteres: 40 } },
+    { nome: 'nfInformada', rotulo: 'Nº da NF (se já souber)', regras: { maxCaracteres: 40 } },
     { nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', larguraTotal: true, regras: { maxCaracteres: 300 } },
   ];
+}
+
+/* Faturamento direto: Sim / Não / nao informado (gravado como '') */
+const FD_NAO_INFORMADO = 'Não informado';
+const FD_OPCOES = ['Sim', 'Não', FD_NAO_INFORMADO];
+const fdParaTela = (v) => (v === 'Sim' || v === 'Não' ? v : FD_NAO_INFORMADO);
+const fdDaTela = (v) => (v === 'Sim' || v === 'Não' ? v : '');
+/* campos que se repetem de um abastecimento para o outro: vem do ultimo lancado */
+const CAMPOS_QUE_SE_REPETEM = ['combustivel', 'responsavel', 'centroCusto'];
+function ultimoLancado(filtro = () => true) {
+  const lista = abastecimentos.filter(filtro);
+  return lista.reduce((ult, a) => (!ult || String(a.lancadoEm || a.data) > String(ult.lancadoEm || ult.data) ? a : ult), null);
 }
 
 function abrirModalAbastecimento(registro = null) {
@@ -9691,12 +9757,17 @@ function abrirModalAbastecimento(registro = null) {
   const editando = Boolean(registro);
   const nf = editando ? nfPorId(registro.nfId) : null;
   let continuar = false;
+  const anterior = editando ? null : ultimoLancado();
   const formulario = criarFormulario({
     campos: camposAbastecimento(registro),
     semBotoes: true,
     valores: editando
-      ? { ...registro, maquinaId: String(registro.maquinaId) }
-      : { data: formatarData(new Date(), 'iso') },
+      ? { ...registro, maquinaId: String(registro.maquinaId), faturamentoDireto: fdParaTela(registro.faturamentoDireto) }
+      : {
+        data: formatarData(new Date(), 'iso'),
+        faturamentoDireto: fdParaTela(anterior?.faturamentoDireto),
+        ...Object.fromEntries(CAMPOS_QUE_SE_REPETEM.map((c) => [c, anterior?.[c] || ''])),
+      },
     onEnviar: async (v) => {
       /* v3.1: horimetro/km menor que a ultima leitura do equipamento -> confirma antes */
       const ultima = v.horimetro != null ? ultimaLeitura(v.maquinaId, v.data, registro) : null;
@@ -9710,6 +9781,10 @@ function abrirModalAbastecimento(registro = null) {
       const dados = {
         data: v.data, maquinaId: Number(v.maquinaId), litros: v.litros,
         horimetro: v.horimetro ?? null, observacao: v.observacao || '',
+        /* "-", "não informado" e parecidos contam como vazio, como na planilha */
+        ticket: textoCelula(v.ticket), empresa: textoCelula(v.empresa), combustivel: textoCelula(v.combustivel),
+        responsavel: textoCelula(v.responsavel), centroCusto: textoCelula(v.centroCusto), nfInformada: textoCelula(v.nfInformada),
+        faturamentoDireto: fdDaTela(v.faturamentoDireto),
       };
       if (editando) {
         Object.assign(registro, dados);
@@ -9723,7 +9798,8 @@ function abrirModalAbastecimento(registro = null) {
       }
       sessao.marcarAlteracao();
       if (continuar) {
-        formulario.preencher({ data: v.data, maquinaId: '', litros: '', horimetro: '', observacao: '' });
+        /* continua: mantem data, faturamento, combustivel, responsavel e centro de custo */
+        formulario.preencher({ data: v.data, maquinaId: '', litros: '', horimetro: '', observacao: '', ticket: '', empresa: '', nfInformada: '' });
         formulario.limparErros();
         mostrarUltimaLeitura();
         formulario.elemento.querySelector('input[name="maquinaId"]')?.focus();
@@ -9764,6 +9840,15 @@ function abrirModalAbastecimento(registro = null) {
       : textoDicaPadrao;
   };
   formulario.elemento.addEventListener('change', mostrarUltimaLeitura);
+
+  /* v3.3: ao escolher o equipamento, a empresa vazia vem do ultimo lancamento dele */
+  formulario.elemento.addEventListener('change', (e) => {
+    if (e.target.name !== 'maquinaId') return;
+    const campoEmpresa = formulario.campo('empresa');
+    if (!campoEmpresa || campoEmpresa.value.trim()) return;
+    const ult = ultimoLancado((a) => a.maquinaId === Number(e.target.value) && a !== registro && a.empresa);
+    if (ult) campoEmpresa.value = ult.empresa;
+  });
   mostrarUltimaLeitura();
 }
 
@@ -9827,7 +9912,7 @@ const MODO_SOMAR = 'Somar à base atual';
 const MODO_SUBSTITUIR = 'Substituir a base inteira';
 
 /* textos que valem como celula vazia */
-const PARECE_VAZIO = /^(-+|—|\.|0|n\/?[ai]|s\/?n|sem|sem informa[cç][aã]o|n[aã]o informad[oa]|n[aã]o identificad[oa]|equipamento n[aã]o identificado|nenhum|nenhuma|null|undefined)$/i;
+const PARECE_VAZIO = /^([-–—\s]+|\.|0|n\/?[ai]|s\/?n|sem|sem informa[cç][aã]o|n[aã]o informad[oa]|n[aã]o identificad[oa]|equipamento n[aã]o identificado|nenhum|nenhuma|null|undefined)$/i;
 const textoCelula = (v) => {
   const t = v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
   return PARECE_VAZIO.test(t) ? '' : t;
@@ -9856,8 +9941,23 @@ const COLUNAS_PLANILHA = [
   { chave: 'horimetro', rotulo: 'Horímetro / km', re: /horim|hodom|^km\b/ },
   { chave: 'empresa', rotulo: 'Empresa', re: /empresa|locadora|propriet/ },
   { chave: 'ticket', rotulo: 'Ticket / voucher', re: /ticket|voucher|cupom|requisi/ },
+  /* v3.3 */
+  { chave: 'faturamentoDireto', rotulo: 'Faturamento direto', re: /fatur|modalidade|^fd$|^fd\b/ },
+  { chave: 'nfInformada', rotulo: 'Nº da NF', re: /^nf\b|\bnf\b|\bnf-?e\b|nota fiscal|^nota\b/ },
+  { chave: 'combustivel', rotulo: 'Combustível', re: /combust|produto/ },
+  { chave: 'responsavel', rotulo: 'Responsável', re: /respons/ },
+  { chave: 'centroCusto', rotulo: 'Centro de custo', re: /centro|^c\.?\s?c\.?$/ },
   { chave: 'observacao', rotulo: 'Observação', re: /observ|^obs\b/ },
 ];
+
+/** Faturamento direto da celula: "Sim"/"S"/"X"/"FD"/"Direto" -> Sim; "Não"/"N"/"FI"/"Indireto" -> Não; vazio -> ''. */
+function fdDaCelula(v) {
+  const t = normalizarTexto(textoCelula(v));
+  if (!t) return '';
+  if (/indireto|^n$|^nao\b|^fi$/.test(t)) return 'Não';
+  if (/direto|^s$|^sim\b|^fd$|^x$/.test(t)) return 'Sim';
+  return '';
+}
 
 /** Primeira linha (ate a 40a) que tem colunas de data e de litros. -1 se nao achar. */
 function acharCabecalho(linhas) {
@@ -9908,13 +10008,17 @@ async function lerArquivoPlanilha(arquivo) {
 function lerAbastecimentosPlanilha(linhas, cabecalho, mapa) {
   const lidas = [];
   let ignoradas = 0;
+  let secaoFd = '';   // linha de titulo "FATURAMENTO DIRETO / INDIRETO" vale para as linhas de baixo
   for (let i = cabecalho + 1; i < linhas.length; i += 1) {
     const r = linhas[i] || [];
     const g = (k) => (mapa[k] >= 0 ? r[mapa[k]] : '');
     const data = dataCelula(g('data'));
     const litros = numeroCelula(g('litros'));
     if (!data || !(litros > 0)) {
-      if (r.some((c) => String(c ?? '').trim() !== '')) ignoradas += 1;
+      const texto = normalizarTexto(r.join(' '));
+      if (/faturamento\s+indireto/.test(texto)) secaoFd = 'Não';
+      else if (/faturamento\s+direto/.test(texto)) secaoFd = 'Sim';
+      else if (r.some((c) => String(c ?? '').trim() !== '')) ignoradas += 1;
       continue;
     }
     const hor = numeroCelula(textoCelula(g('horimetro')));
@@ -9925,6 +10029,11 @@ function lerAbastecimentosPlanilha(linhas, cabecalho, mapa) {
       horimetro: hor != null && hor > 0 ? hor : null,
       ticket: textoCelula(g('ticket')).replace(/\.0+$/, ''),
       observacao: textoCelula(g('observacao')).slice(0, 300),
+      faturamentoDireto: fdDaCelula(g('faturamentoDireto')) || secaoFd,
+      nfInformada: textoCelula(g('nfInformada')).replace(/\.0+$/, ''),
+      combustivel: textoCelula(g('combustivel')),
+      responsavel: textoCelula(g('responsavel')),
+      centroCusto: textoCelula(g('centroCusto')).replace(/\.0+$/, ''),
     });
   }
   return { lidas, ignoradas };
@@ -9994,6 +10103,8 @@ function planejarImportacao(lidas, substituir) {
     const a = {
       id: proximoId, data: l.data, maquinaId: m.id, litros: l.litros, horimetro: l.horimetro,
       observacao: l.observacao, empresa: l.empresa || EMPRESA_NAO_INFORMADA, ticket: l.ticket,
+      faturamentoDireto: l.faturamentoDireto, nfInformada: l.nfInformada, combustivel: l.combustivel,
+      responsavel: l.responsavel, centroCusto: l.centroCusto,
       lancadoPor: autor, lancadoEm: agora, nfId: null, origem: 'planilha',
     };
     const chave = chaveAbastecimento(a);
@@ -10099,6 +10210,9 @@ function abrirImportarPlanilha() {
       semEmpresa ? `${semEmpresa} sem empresa (entram como "${EMPRESA_NAO_INFORMADA}")` : null,
       semHor ? `${semHor} sem horímetro / km` : null,
     ].filter(Boolean);
+    const fdSim = lidas.filter((l) => l.faturamentoDireto === 'Sim').length;
+    const fdNao = lidas.filter((l) => l.faturamentoDireto === 'Não').length;
+    vazios.push(`faturamento direto: ${fdSim} sim, ${fdNao} não, ${lidas.length - fdSim - fdNao} não informado`);
     const nfsComVinculo = nfs.length;
     previa.replaceChildren(...[
       h('div', { class: 'ctc-grid ctc-grid--4' },
@@ -10106,7 +10220,7 @@ function abrirImportarPlanilha() {
         criarKpi({ rotulo: 'Já estavam na base', valor: formatarNumero(plano.repetidos), icone: 'check', sub: substituir ? 'repetidos na planilha' : 'não serão repetidos' }).elemento,
         criarKpi({ rotulo: 'Equipamentos novos', valor: formatarNumero(plano.novasMaquinas.length), icone: 'equipamento', sub: 'cadastrados sozinhos' }).elemento,
         criarKpi({ rotulo: 'Linhas ignoradas', valor: formatarNumero(ignoradas), icone: 'info', sub: 'sem data ou sem litros (totais, linhas vazias)' }).elemento),
-      vazios.length ? criarAlerta({ tipo: 'info', titulo: 'Células vazias (não impedem a importação)', mensagem: `${vazios.join('; ')}.` }) : null,
+      vazios.length ? criarAlerta({ tipo: 'info', titulo: 'Células vazias não impedem a importação', mensagem: `${vazios.join('; ')}.` }) : null,
       plano.novasMaquinas.length ? criarAlerta({
         tipo: 'info', titulo: 'Equipamentos que serão cadastrados',
         mensagem: plano.novasMaquinas.slice(0, 12).map((m) => `${m.codigo} (${m.tipo})`).join(', ')
@@ -10127,6 +10241,7 @@ function abrirImportarPlanilha() {
           { campo: 'ticket', titulo: 'Ticket' },
           { campo: 'equipamento', titulo: 'Equipamento' },
           { campo: 'empresa', titulo: 'Empresa' },
+          { campo: 'faturamentoDireto', titulo: 'Fat. direto', render: (v) => badgeFd(v) },
           { campo: 'horimetro', titulo: 'Horímetro / km', tipo: 'numero' },
           { campo: 'litros', titulo: 'Litros', tipo: 'numero' },
         ],
@@ -10375,27 +10490,32 @@ async function exportarExcel(ids) {
 
   /* ---------- Aba 2: abastecimentos (detalhe) ---------- */
   const wd = wb.addWorksheet('Abastecimentos', { views: [{ showGridLines: false }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-  wd.columns = [{ width: 14 }, { width: 12 }, { width: 42 }, { width: 12 }, { width: 14 }, { width: 30 }, { width: 22 }, { width: 14 }, { width: 16 }];
-  await cabecalhoPlanilha(wd, 9, 'Controle de Combustível — Abastecimentos da NF');
-  linhaTitulos(wd, 6, ['Nº NF', 'Data', 'Equipamento', 'Litros', 'Horímetro / km', 'Observação', 'Lançado por', 'Valor unitário', 'Valor total']);
+  /* v3.3: colunas J a O no fim, para as formulas de D/H/I nao mudarem */
+  const COLS_D = 15;
+  wd.columns = [{ width: 14 }, { width: 12 }, { width: 42 }, { width: 12 }, { width: 14 }, { width: 30 }, { width: 22 }, { width: 14 }, { width: 16 },
+    { width: 14 }, { width: 28 }, { width: 12 }, { width: 18 }, { width: 22 }, { width: 16 }];
+  await cabecalhoPlanilha(wd, COLS_D, 'Controle de Combustível — Abastecimentos da NF');
+  linhaTitulos(wd, 6, ['Nº NF', 'Data', 'Equipamento', 'Litros', 'Horímetro / km', 'Observação', 'Lançado por', 'Valor unitário', 'Valor total',
+    'Ticket', 'Empresa', 'Fat. direto', 'Combustível', 'Responsável', 'Centro de custo']);
   let d = 7;
   ordenar(nfs.filter((n) => ids.includes(n.id)), 'emissao').forEach((nf) => {
     ordenar(abastecimentos.filter((a) => a.nfId === nf.id), [{ campo: 'data' }]).forEach((a) => {
       const row = wd.getRow(d);
-      row.values = [nf.numero, formatarData(a.data), nomeMaquina(a.maquinaId), a.litros, a.horimetro ?? '', a.observacao || '', a.lancadoPor || '', nf.valorUnitario, { formula: `D${d}*H${d}`, result: arred2(a.litros * nf.valorUnitario) }];
+      row.values = [nf.numero, formatarData(a.data), nomeMaquina(a.maquinaId), a.litros, a.horimetro ?? '', a.observacao || '', a.lancadoPor || '', nf.valorUnitario, { formula: `D${d}*H${d}`, result: arred2(a.litros * nf.valorUnitario) },
+        a.ticket || '', a.empresa || '', fdParaTela(a.faturamentoDireto), a.combustivel || '', a.responsavel || '', a.centroCusto || ''];
       row.getCell(4).numFmt = FMT_LITROS;
       row.getCell(8).numFmt = FMT_UNIT;
       row.getCell(9).numFmt = FMT_MOEDA;
-      for (let c = 1; c <= 9; c += 1) row.getCell(c).border = borda;
+      for (let c = 1; c <= COLS_D; c += 1) row.getCell(c).border = borda;
       d += 1;
     });
   });
   const totD = wd.getRow(d);
-  totD.values = ['TOTAL', '', '', { formula: `SUM(D7:D${Math.max(7, d - 1)})` }, '', '', '', '', { formula: `SUM(I7:I${Math.max(7, d - 1)})` }];
+  totD.values = ['TOTAL', '', '', { formula: `SUM(D7:D${Math.max(7, d - 1)})` }, '', '', '', '', { formula: `SUM(I7:I${Math.max(7, d - 1)})` }, '', '', '', '', '', ''];
   wd.mergeCells(d, 1, d, 3);
   totD.getCell(4).numFmt = FMT_LITROS;
   totD.getCell(9).numFmt = FMT_MOEDA;
-  for (let c = 1; c <= 9; c += 1) {
+  for (let c = 1; c <= COLS_D; c += 1) {
     totD.getCell(c).font = { bold: true, color: { argb: 'FFFFFFFF' } };
     totD.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AZUL } };
   }
@@ -10710,7 +10830,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.2.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.3.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -10799,7 +10919,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.2.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.3.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
