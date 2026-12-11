@@ -8601,7 +8601,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.0.1 (correcoes: editar abastecimento de equipamento inativo; tutorial sem a
+   Versao: 3.1.0 (consumo por equipamento: L/h, km/L nos caminhoes; consumo de cada abastecimento
+          e o tipico de cada equipamento nas tabelas; avisos de consumo fora do normal e de
+          horimetro/km menor que o anterior; ultima leitura mostrada ao lancar; horimetro na demonstracao)
+   3.0.1 (correcoes: editar abastecimento de equipamento inativo; tutorial sem a
           promessa de PDF, que o app nao tem)
    3.0.0 (padrao CTC App Standard v1.12: tela no modelo da previa aprovada, principalmente
           no celular: doca de acoes com "Lancar abastecimento" em amarelo (tecla N), faixa unica de
@@ -8778,15 +8781,23 @@ function criarBaseDemonstrativa() {
   const hoje = new Date();
   const abs = [];
   let id = 1;
+  /* v3.1: horimetro/km ficticio para demonstrar o consumo (L/h; km/L no caminhao) e um caso fora do normal */
+  const consumoFicticio = { 1: 18, 2: 9, 3: 2.6, 4: 12, 5: 6 };
+  const leitura = { 1: 4200, 2: 3100, 3: 85200, 4: 2650, 5: 1800 };
   for (let d = 20; d >= 0; d -= 1) {
     const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - d);
     if (dia.getDay() === 0) continue;   // sem abastecimento aos domingos
     maqs.forEach((m, i) => {
       if ((d + i) % 2 !== 0 && m.id !== 5) return;
+      const litros = 40 + ((d * 17 + i * 23) % 90);
+      const anda = m.tipo === 'Caminhão' ? litros * consumoFicticio[m.id] : litros / consumoFicticio[m.id];
+      /* um abastecimento recente da escavadeira com metade das horas: consumo o dobro do normal */
+      const foraDoNormal = m.id === 1 && d <= 3 && !abs.some((a) => a.maquinaId === 1 && a.observacao);
+      leitura[m.id] = Math.round((leitura[m.id] + anda * (foraDoNormal ? 0.5 : 1)) * 10) / 10;
       abs.push({
         id, data: formatarData(dia, 'iso'), maquinaId: m.id,
-        litros: 40 + ((d * 17 + i * 23) % 90),
-        horimetro: null, observacao: '',
+        litros,
+        horimetro: leitura[m.id], observacao: foraDoNormal ? 'Consumo fora do normal (fictício)' : '',
         lancadoPor: 'Pessoa Fictícia 1', lancadoEm: dia.toISOString(), nfId: null,
       });
       id += 1;
@@ -8880,6 +8891,80 @@ function resumoNf(nf) {
   };
 }
 
+/* v3.1 — CONSUMO (L/h; km/L nos caminhoes)
+   Para cada equipamento, os abastecimentos com horimetro/km em ordem: o consumo de um
+   abastecimento = litros dele / horas (ou km) desde o abastecimento anterior.
+   Consumo tipico do equipamento = mediana dos consumos (um erro de digitacao nao distorce).
+   "Fora do normal": com 3 ou mais intervalos, o que fica mais de 30% longe do tipico.
+   Horimetro menor que o anterior: provavel erro de digitacao (ou troca do horimetro).
+   Ordem: data e, no mesmo dia, a ordem de lancamento (id). */
+const TIPOS_POR_KM = ['Caminhão'];
+const FAIXA_CONSUMO = 0.3;
+const MIN_INTERVALOS_CONSUMO = 3;
+const unidadeConsumo = (m) => (m && TIPOS_POR_KM.includes(m.tipo) ? 'km/L' : 'L/h');
+const fmtConsumo = (taxa, unidade) => `${formatarNumero(taxa, 1)} ${unidade}`;
+const temLeitura = (a) => a.horimetro != null && a.horimetro !== '' && Number.isFinite(Number(a.horimetro));
+const ordemLeitura = (a, b) => String(a.data).localeCompare(String(b.data)) || Number(a.id) - Number(b.id);
+const mediana = (valores) => {
+  const v = [...valores].sort((a, b) => a - b);
+  const meio = Math.floor(v.length / 2);
+  return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
+};
+
+/** Devolve { porRegistro: Map(id -> info), porMaquina: Map(id -> media) }. */
+function calcularConsumo() {
+  const porRegistro = new Map();
+  const porMaquina = new Map();
+  maquinas.forEach((m) => {
+    const unidade = unidadeConsumo(m);
+    const km = unidade === 'km/L';
+    const lista = abastecimentos.filter((a) => a.maquinaId === m.id && temLeitura(a)).sort(ordemLeitura);
+    const intervalos = [];
+    let anterior = null;
+    lista.forEach((a) => {
+      if (anterior) {
+        const delta = Number(a.horimetro) - Number(anterior.horimetro);
+        const litros = Number(a.litros) || 0;
+        if (delta < 0) {
+          porRegistro.set(a.id, { regressivo: true, anterior: Number(anterior.horimetro), unidade });
+        } else if (delta > 0 && litros > 0) {
+          intervalos.push({ a, delta, litros, taxa: km ? delta / litros : litros / delta });
+        }
+      }
+      anterior = a;
+    });
+    if (!intervalos.length) return;
+    const media = mediana(intervalos.map((i) => i.taxa));
+    const comparar = intervalos.length >= MIN_INTERVALOS_CONSUMO;
+    let fora = 0;
+    intervalos.forEach((i) => {
+      const desvio = (i.taxa - media) / media;
+      const foraDoNormal = comparar && Math.abs(desvio) > FAIXA_CONSUMO;
+      if (foraDoNormal) fora += 1;
+      /* gastou mais que o normal: L/h acima da media, ou km/L abaixo */
+      porRegistro.set(i.a.id, { taxa: i.taxa, unidade, fora: foraDoNormal, gastouMais: km ? desvio < 0 : desvio > 0, media });
+    });
+    porMaquina.set(m.id, { media, unidade, intervalos: intervalos.length, fora });
+  });
+  return { porRegistro, porMaquina };
+}
+
+/** Texto curto do consumo de um abastecimento (para tabela e cartao). */
+function textoConsumo(info) {
+  if (!info) return '';
+  if (info.regressivo) return `horímetro/km menor que o anterior (${formatarNumero(info.anterior)})`;
+  if (info.fora) return `${fmtConsumo(info.taxa, info.unidade)}, ${info.gastouMais ? 'acima' : 'abaixo'} do normal (típico ${fmtConsumo(info.media, info.unidade)})`;
+  return fmtConsumo(info.taxa, info.unidade);
+}
+
+/** Ultima leitura de horimetro/km do equipamento ate a data (sem contar o proprio registro). */
+function ultimaLeitura(maquinaId, data, ignorar = null) {
+  const lista = abastecimentos
+    .filter((a) => a !== ignorar && a.maquinaId === Number(maquinaId) && temLeitura(a) && (!data || String(a.data) <= String(data)))
+    .sort(ordemLeitura);
+  return lista.length ? lista[lista.length - 1] : null;
+}
+
 function atualizarPagina() {
   if (appAtual) appAtual.navegar(appAtual.paginaAtual());
 }
@@ -8904,7 +8989,11 @@ const valorTotalNf = (nf) => arred2((Number(nf.litrosNf) || 0) * (Number(nf.valo
 
 function tabelaAbastecimentos() {
   let filtros = null;
-  const linhas = linhasAbastecimento();
+  const { porRegistro } = calcularConsumo();
+  const linhas = linhasAbastecimento().map((l) => {
+    const info = porRegistro.get(l.id) || null;
+    return { ...l, consumoInfo: info, consumo: textoConsumo(info) };
+  });
   const tabela = criarTabela({
     dados: linhas,
     porPagina: 20,
@@ -8920,7 +9009,7 @@ function tabelaAbastecimentos() {
     cartaoCelular: (l) => ({
       icone: 'equipamento',
       titulo: maquinaPorId(l.maquinaId)?.codigo || l.maquina,
-      sub: `${formatarData(l.data)}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
+      sub: `${formatarData(l.data)}, ${l.lancadoPor || 'sem autor'}${l.horimetro != null ? `, horímetro ${formatarNumero(l.horimetro)}` : ''}${l.consumo ? `. Consumo: ${l.consumo}` : ''}${l.observacao ? `. ${l.observacao}` : ''}`,
       selo: { texto: l.nfId ? `NF ${l.nfNumero}` : 'Sem NF', variante: l.nfId ? 'success' : 'warning' },
       valor: fmtLitros(l.litros),
       acoes: [
@@ -8933,6 +9022,16 @@ function tabelaAbastecimentos() {
       { campo: 'maquina', titulo: 'Equipamento' },
       { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
       { campo: 'horimetro', titulo: 'Horímetro / km', tipo: 'numero' },
+      {
+        campo: 'consumo', titulo: 'Consumo', ordenavel: false,
+        render: (v, l) => {
+          const info = l.consumoInfo;
+          if (!info) return '—';
+          if (info.regressivo) return criarBadge({ texto: 'Horímetro menor', variante: 'danger' });
+          if (info.fora) return criarBadge({ texto: `${fmtConsumo(info.taxa, info.unidade)} ${info.gastouMais ? '▲' : '▼'}`, variante: 'warning' });
+          return fmtConsumo(info.taxa, info.unidade);
+        },
+      },
       { campo: 'observacao', titulo: 'Observação' },
       { campo: 'lancadoPor', titulo: 'Lançado por' },
       {
@@ -9008,9 +9107,14 @@ function tabelaNotas() {
 }
 
 function tabelaEquipamentos() {
+  const { porMaquina } = calcularConsumo();
   const linhas = maquinas.map((m) => {
     const lista = abastecimentos.filter((a) => a.maquinaId === m.id);
-    return { ...m, situacao: m.ativa !== false ? 'Ativo' : 'Inativo', qtd: lista.length, litros: somar(lista, 'litros'), ref: m };
+    const c = porMaquina.get(m.id);
+    return {
+      ...m, situacao: m.ativa !== false ? 'Ativo' : 'Inativo', qtd: lista.length, litros: somar(lista, 'litros'),
+      consumo: c ? fmtConsumo(c.media, c.unidade) : '', consumoFora: c ? c.fora : 0, ref: m,
+    };
   });
   return criarTabela({
     dados: linhas,
@@ -9022,7 +9126,7 @@ function tabelaEquipamentos() {
     cartaoCelular: (l) => ({
       icone: 'equipamento',
       titulo: l.codigo,
-      sub: `${l.descricao}${l.tipo ? `, ${l.tipo}` : ''}. ${l.qtd} abastecimentos`,
+      sub: `${l.descricao}${l.tipo ? `, ${l.tipo}` : ''}. ${l.qtd} abastecimentos${l.consumo ? `. Consumo típico ${l.consumo}` : ''}`,
       selo: { texto: l.situacao, variante: l.situacao === 'Ativo' ? 'success' : 'neutral' },
       valor: fmtLitros(l.litros),
       acoes: [
@@ -9037,6 +9141,12 @@ function tabelaEquipamentos() {
       { campo: 'situacao', titulo: 'Situação', render: (v) => criarBadge({ texto: v, variante: v === 'Ativo' ? 'success' : 'neutral' }) },
       { campo: 'qtd', titulo: 'Abastecimentos', tipo: 'numero', total: 'soma' },
       { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
+      {
+        campo: 'consumo', titulo: 'Consumo típico', ordenavel: false,
+        render: (v, l) => (v
+          ? (l.consumoFora ? h('span', {}, `${v} `, criarBadge({ texto: `${l.consumoFora} fora do normal`, variante: 'warning' })) : v)
+          : '—'),
+      },
       {
         campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions',
         render: (_, l) => h('div', { class: 'ctc-btn-group' },
@@ -9175,6 +9285,32 @@ function painelPendencias() {
     mensagem: `Nota ${fmtLitros(r.litrosNf)}, vinculados ${fmtLitros(r.litrosLancados)}`,
     acao: { texto: 'Conferir NF', icone: 'editar', apenasEdicao: true, onClick: () => abrirModalEditarNf(r.ref) },
   }));
+  /* v3.1 — consumo: so os abastecimentos dos ultimos 30 dias, para o aviso nao ficar para sempre */
+  const { porRegistro } = calcularConsumo();
+  const recentes = abastecimentos.filter((a) => diasAtras(a.data) <= 29 && porRegistro.has(a.id));
+  const regressivos = recentes.filter((a) => porRegistro.get(a.id).regressivo);
+  const foraDoNormal = recentes.filter((a) => porRegistro.get(a.id).fora);
+  const codigos = (lista) => {
+    const cods = [...new Set(lista.map((a) => maquinaPorId(a.maquinaId)?.codigo || '(removido)'))];
+    return cods.slice(0, 4).join(', ') + (cods.length > 4 ? ` e mais ${cods.length - 4}` : '');
+  };
+  const verLancamentos = { texto: 'Ver lançamentos', icone: 'tabela', onClick: () => irParaAba('abastecimentos') };
+  if (regressivos.length) {
+    itens.push({
+      tipo: 'danger', icone: 'alerta',
+      titulo: `${regressivos.length} ${regressivos.length === 1 ? 'lançamento' : 'lançamentos'} com horímetro/km menor que o anterior`,
+      mensagem: `Provável erro de digitação: ${codigos(regressivos)}`,
+      acao: verLancamentos,
+    });
+  }
+  if (foraDoNormal.length) {
+    itens.push({
+      tipo: 'warning', icone: 'litros',
+      titulo: `${foraDoNormal.length} ${foraDoNormal.length === 1 ? 'abastecimento' : 'abastecimentos'} com consumo fora do normal`,
+      mensagem: `Mais de 30% longe do consumo típico do equipamento, nos últimos 30 dias: ${codigos(foraDoNormal)}`,
+      acao: verLancamentos,
+    });
+  }
   if (semUso.length) {
     itens.push({
       tipo: 'info', icone: 'equipamento',
@@ -9183,11 +9319,11 @@ function painelPendencias() {
       acao: { texto: 'Ver equipamentos', icone: 'equipamento', onClick: () => irParaAba('equipamentos') },
     });
   }
-  const aResolver = (pendentes.length ? 1 : 0) + divergentes.length;
+  const aResolver = (pendentes.length ? 1 : 0) + divergentes.length + (regressivos.length ? 1 : 0) + (foraDoNormal.length ? 1 : 0);
   return criarPainel({
     titulo: 'O que precisa de atenção', icone: 'alerta',
     tag: aResolver ? `${aResolver} ${aResolver === 1 ? 'item' : 'itens'}` : 'em dia',
-    conteudo: criarListaAtencao({ itens, vazio: { titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF e litros conferidos.' } }),
+    conteudo: criarListaAtencao({ itens, vazio: { titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF, litros conferidos e consumo dentro do normal.' } }),
   }).elemento;
 }
 
@@ -9526,7 +9662,7 @@ function camposAbastecimento(registro = null) {
     .map((m) => ({ valor: String(m.id), texto: m.codigo, sub: m.ativa === false ? `${m.tipo || m.descricao} (inativo)` : (m.tipo || m.descricao) }));
   return [
     { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
-    { nome: 'horimetro', rotulo: 'Horímetro / km', tipo: 'numero', dica: 'Opcional', regras: { minimo: 0 } },
+    { nome: 'horimetro', rotulo: 'Horímetro / km', tipo: 'numero', dica: 'Opcional; com ele o controle calcula o consumo', regras: { minimo: 0 } },
     { nome: 'maquinaId', rotulo: 'Equipamento', tipo: 'cartoes', opcoes: equipamentos, obrigatorio: true, limite: 8 },
     {
       nome: 'litros', rotulo: 'Litros', tipo: 'numero', obrigatorio: true, sufixo: 'L', larguraTotal: true,
@@ -9552,6 +9688,15 @@ function abrirModalAbastecimento(registro = null) {
       ? { ...registro, maquinaId: String(registro.maquinaId) }
       : { data: formatarData(new Date(), 'iso') },
     onEnviar: async (v) => {
+      /* v3.1: horimetro/km menor que a ultima leitura do equipamento -> confirma antes */
+      const ultima = v.horimetro != null ? ultimaLeitura(v.maquinaId, v.data, registro) : null;
+      if (ultima && Number(v.horimetro) < Number(ultima.horimetro) && !(await confirmar({
+        titulo: 'Horímetro / km menor que o anterior',
+        mensagem: `A última leitura de ${nomeMaquina(v.maquinaId)} foi ${formatarNumero(ultima.horimetro)} em ${formatarData(ultima.data)}, e você digitou ${formatarNumero(v.horimetro)}. `
+          + 'Confira se não houve erro de digitação. Lance mesmo assim só se o horímetro foi trocado ou zerado.',
+        textoConfirmar: 'Lançar mesmo assim',
+        perigo: true,
+      }))) return;
       const dados = {
         data: v.data, maquinaId: Number(v.maquinaId), litros: v.litros,
         horimetro: v.horimetro ?? null, observacao: v.observacao || '',
@@ -9570,6 +9715,7 @@ function abrirModalAbastecimento(registro = null) {
       if (continuar) {
         formulario.preencher({ data: v.data, maquinaId: '', litros: '', horimetro: '', observacao: '' });
         formulario.limparErros();
+        mostrarUltimaLeitura();
         formulario.elemento.querySelector('input[name="maquinaId"]')?.focus();
       } else {
         modal.fechar();
@@ -9595,6 +9741,20 @@ function abrirModalAbastecimento(registro = null) {
     ].filter(Boolean),
   });
   modal.abrir();
+
+  /* v3.1: embaixo do horimetro, a ultima leitura do equipamento escolhido */
+  const dicaHorimetro = formulario.elemento.querySelector('[name="horimetro"]')?.closest('.ctc-field')?.querySelector('.ctc-field__hint');
+  const textoDicaPadrao = dicaHorimetro ? dicaHorimetro.textContent : '';
+  const mostrarUltimaLeitura = () => {
+    if (!dicaHorimetro) return;
+    const v = formulario.obterValores();
+    const ultima = v.maquinaId ? ultimaLeitura(v.maquinaId, v.data, registro) : null;
+    dicaHorimetro.textContent = ultima
+      ? `Último: ${formatarNumero(ultima.horimetro)} em ${formatarData(ultima.data)}`
+      : textoDicaPadrao;
+  };
+  formulario.elemento.addEventListener('change', mostrarUltimaLeitura);
+  mostrarUltimaLeitura();
 }
 
 async function excluirAbastecimento(registro) {
@@ -10006,6 +10166,7 @@ function abrirAjuda() {
       h('ol', {},
         h('li', {}, 'Cadastrar equipamento: cadastre todos os equipamentos da obra (código e descrição).'),
         h('li', {}, 'Lançar abastecimento: a cada abastecimento, informe a data, o equipamento e os litros.'),
+        h('li', {}, 'Horímetro / km: informe sempre que puder. Com ele o controle calcula o consumo de cada equipamento (L/h; km/L nos caminhões) e avisa quando um abastecimento fica mais de 30% longe do consumo típico do equipamento ou quando o horímetro é menor que o anterior.'),
         h('li', {}, 'Vincular NF: quando chegar a NF, informe nº, data, empresa, descrição, quantidade (L) e valor unitário (o valor total é calculado). Embaixo, ligue os abastecimentos que entram nesta NF.'),
         h('li', {}, 'Relatório: botão Controlador > aba Relatórios, escolha a NF e clique em Extrair relatório (Excel).')),
       criarAlerta({
@@ -10140,7 +10301,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.0.1 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.1.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -10229,7 +10390,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.0.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.1.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
