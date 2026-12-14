@@ -8601,7 +8601,8 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.9.0 (aba Empresas depois de Equipamentos: base de empresas (locadoras) com as cadastradas e
+   Versao: 3.10.0 (lista de abastecimentos e de notas fiscais numa tabela so, sem paginas)
+   3.9.0 (aba Empresas depois de Equipamentos: base de empresas (locadoras) com as cadastradas e
           as que aparecem nos abastecimentos; equipamentos, abastecimentos, litros, sem NF, faturamento
           direto e ultimo abastecimento; cadastro com CNPJ e contato; editar o nome corrige os
           abastecimentos e junta nomes escritos diferente)
@@ -9080,7 +9081,7 @@ function criarTabelaAbastecimentos(linhas, obterFiltros) {
   return criarTabela({
     camposBusca: CAMPOS_BUSCA_ABAST,
     dados: linhas,
-    porPagina: 20,
+    porPagina: 0,   // v3.10: lista unica, sem paginas
     listrada: true,
     ordenacao: { campo: 'data', direcao: 'desc' },
     linhaVariante: (r) => (r.nfId ? null : 'warning'),
@@ -9152,7 +9153,7 @@ function seloConferencia(r) {
 function tabelaNotas() {
   const tabela = criarTabela({
     dados: nfs.map(resumoNf),
-    porPagina: 20,
+    porPagina: 0,   // v3.10: lista unica, sem paginas
     listrada: true,
     altura: 'auto',
     ordenacao: { campo: 'emissao', direcao: 'desc' },
@@ -11464,7 +11465,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.9.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.10.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -11553,7 +11554,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.9.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.10.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
