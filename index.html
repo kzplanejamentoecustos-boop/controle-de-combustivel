@@ -8601,7 +8601,11 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.10.0 (lista de abastecimentos e de notas fiscais numa tabela so, sem paginas)
+   Versao: 3.11.0 (consulta ao Faturamento Direto da mesma obra, so leitura: NF de faturamento direto
+          "Sim" e procurada la pela OC e pelo numero; pedido, saldo de diesel em litros e preco no
+          Lancar NF e na memoria; coluna "No Fat. Direto" e aviso de NF nao lancada ou diferente;
+          aviso de OC com notas Sim e Nao; NF "Nao" ignora a OC; fonte: nuvem da obra ou JSON do FD)
+   3.10.0 (lista de abastecimentos e de notas fiscais numa tabela so, sem paginas)
    3.9.0 (aba Empresas depois de Equipamentos: base de empresas (locadoras) com as cadastradas e
           as que aparecem nos abastecimentos; equipamentos, abastecimentos, litros, sem NF, faturamento
           direto e ultimo abastecimento; cadastro com CNPJ e contato; editar o nome corrige os
@@ -9183,6 +9187,10 @@ function tabelaNotas() {
       { campo: 'valorNf', titulo: 'Valor total', tipo: 'moeda', total: 'soma' },
       { campo: 'qtd', titulo: 'Abast.', tipo: 'numero', total: 'soma' },
       {
+        campo: 'noFd', titulo: 'No Fat. Direto', ordenavel: false,
+        render: (_, l) => { const s = situacaoNoFd(l.ref); return s ? criarBadge({ texto: s.texto, variante: s.variante }) : '—'; },
+      },
+      {
         campo: 'diferenca', titulo: 'Conferência',
         render: (v, l) => criarBadge(seloConferencia(l)),
       },
@@ -9196,7 +9204,17 @@ function tabelaNotas() {
       },
     ],
   });
-  return tabela.elemento;
+  /* v3.11: fonte da consulta ao Faturamento Direto (so leitura) */
+  const fonteFd = baseFd
+    ? `Faturamento Direto: ${baseFd.origem === 'nuvem' ? 'nuvem da obra' : 'arquivo'} "${baseFd.nome}"${baseFd.salvoEm ? `, salvo em ${formatarData(baseFd.salvoEm, 'data-hora')}` : ''}`
+    : (erroFd || 'Faturamento Direto ainda não consultado.');
+  return h('div', { class: 'ctc-stack' },
+    h('div', { class: 'ctc-cluster' },
+      h('span', { class: 'ctc-field__hint' }, fonteFd),
+      h('span', { class: 'ctc-spacer' }),
+      criarBotao({ texto: 'Consultar Faturamento Direto', icone: 'sinc', variante: 'outline', tamanho: 'sm', onClick: () => carregarBaseFd({ avisar: true }) }),
+      criarBotao({ texto: 'Abrir JSON do FD', icone: 'importar', variante: 'ghost', tamanho: 'sm', onClick: () => abrirJsonFd() })),
+    tabela.elemento);
 }
 
 function tabelaEquipamentos() {
@@ -9393,6 +9411,27 @@ function painelPendencias() {
       acao: { texto: 'Completar', icone: 'editar', apenasEdicao: true, onClick: () => abrirModalEditarNf(semDados[0]) },
     });
   }
+  /* v3.11: NFs de faturamento direto que nao batem com o Faturamento Direto; OC com notas Sim e Nao */
+  if (baseFd) {
+    const foraFd = nfs.map((n) => ({ n, s: situacaoNoFd(n) })).filter((x) => x.s && ['nao-lancada', 'sem-pedido', 'diferente'].includes(x.s.situacao));
+    if (foraFd.length) {
+      itens.push({
+        tipo: 'danger', icone: 'documento',
+        titulo: `${foraFd.length} ${foraFd.length === 1 ? 'NF de faturamento direto não confere' : 'NFs de faturamento direto não conferem'} com o Faturamento Direto`,
+        mensagem: foraFd.slice(0, 5).map((x) => `NF ${x.n.numero}: ${x.s.texto.charAt(0).toLowerCase()}${x.s.texto.slice(1)}`).join('; ') + (foraFd.length > 5 ? '…' : ''),
+        acao: { texto: 'Ver memória', icone: 'olho', onClick: () => abrirMemoriaNf(foraFd[0].n) },
+      });
+    }
+  }
+  const misturadas = ocsMisturadas();
+  if (misturadas.length) {
+    itens.push({
+      tipo: 'danger', icone: 'alerta',
+      titulo: `OC com notas de faturamento direto Sim e Não: ${misturadas.slice(0, 4).join(', ')}`,
+      mensagem: 'Uma OC não pode ter as duas. Confira a resposta de faturamento direto dessas NFs.',
+      acao: { texto: 'Ver notas', icone: 'documento', onClick: () => irParaAba('notas') },
+    });
+  }
   /* v3.8: so o que e de NF; horimetro, consumo e equipamento parado nao sao pontos de atencao */
   const aResolver = itens.length;
   return criarPainel({
@@ -9439,6 +9478,8 @@ function docaControle() {
 }
 
 function paginaControle() {
+  /* v3.11: com o Portal, consulta o Faturamento Direto uma vez (so leitura; se nao der, fica o motivo) */
+  if (comPortal() && !baseFd && !erroFd && !lendoFd) carregarBaseFd();
   const abas = criarAbas({
     ativa: abaAtiva,
     onMudar: (id) => { abaAtiva = id; appAtual?.definirAtivoCelular(NAV_POR_ABA[id] || 'inicio'); },
@@ -9673,6 +9714,7 @@ function abrirMemoriaNf(nf) {
       r.faltando ? criarAlerta({ tipo: 'warning', titulo: r.faltando === 1 ? '1 ticket da NF ainda não está na base' : `${r.faltando} tickets da NF ainda não estão na base`, mensagem: `${nf.ticketsFaltando.join(', ')}. Entram sozinhos quando a planilha trouxer esses tickets.` }) : null,
       parecidos.size ? criarAlerta({ tipo: 'info', titulo: 'Ligados por ticket parecido', mensagem: [...parecidos].map(([base, t]) => `NF diz ${t} → base ${base}`).join(', ') }) : null,
       r.semDados ? criarAlerta({ tipo: 'info', mensagem: 'NF sem quantidade ou sem valor unitário (veio da coluna N.F. da planilha). Use "Lançar NF" e leia o PDF desta nota, ou edite a NF.' }) : null,
+      blocoFd(nf),
       criarTabela({
         dados: linhas, porPagina: 0, compacta: true, altura: 'auto',
         linhaVariante: (l) => (parecidos.has(normalizarTicket(l.ticket)) ? 'warning' : null),
@@ -9696,7 +9738,183 @@ function abrirMemoriaNf(nf) {
   modal.abrir();
 }
 
-/** PDF de uma NF que ja existe (ex.: veio da coluna N.F. da planilha): completa quantidade, valor e tickets. */
+/* =============================================================================
+   04c. v3.11 — CONSULTA AO FATURAMENTO DIRETO (so leitura)
+   O Faturamento Direto e outro controle da mesma obra (controle 'faturamento' no Portal KZ):
+   pedido (OC) com produtos, NFs com itens e saldo. Aqui ele e LIDO, nunca gravado.
+   So as NFs com faturamento direto = Sim sao procuradas la (uma OC nunca mistura Sim e Nao;
+   NF "Nao" com OC impressa: a OC e ignorada). Ligacao: OC da NF = numero do pedido; nº da NF.
+   Fonte: a versao mais recente salva na nuvem do FD, ou o JSON exportado por ele.
+   ========================================================================== */
+
+const CONTROLE_FD = 'faturamento';
+const FORMATO_FD = 'ctc-faturamento-direto';
+let baseFd = null;        // { origem, nome, salvoEm, dados }
+let erroFd = '';          // por que nao deu para ler (sem acesso, sem internet...)
+let lendoFd = null;
+
+const ehLitro = (u) => /^(l|lt|lts|litro|litros)$/i.test(String(u || '').trim().replace(/\.$/, ''));
+const nfEhFd = (nf) => nf && nf.faturamentoDireto === 'Sim';
+
+/** Le a versao mais recente do Faturamento Direto na nuvem da obra (so leitura). */
+function carregarBaseFd({ avisar = false } = {}) {
+  if (!comPortal() || !obraKz) {
+    erroFd = 'A consulta pela nuvem só funciona com o login do Portal KZ. Use "Abrir JSON do Faturamento Direto".';
+    if (avisar) toast.info('Faturamento Direto', erroFd);
+    return Promise.resolve(null);
+  }
+  if (lendoFd) return lendoFd;
+  lendoFd = (async () => {
+    try {
+      const nuvemFd = criarArmazenamentoObra({ obra: obraKz, controle: CONTROLE_FD });
+      const versoes = (await nuvemFd.listar()).slice(0, 5);   // ja vem da mais nova para a mais velha
+      for (const v of versoes) {
+        const lida = await nuvemFd.abrir(v.id);
+        if (lida.base && lida.base.formato === FORMATO_FD) {
+          baseFd = { origem: 'nuvem', nome: v.nome, salvoEm: v.salvoEm, dados: lida.base.dados || {} };
+          erroFd = '';
+          if (avisar) toast.sucesso('Faturamento Direto consultado', `${v.nome} · salvo em ${formatarData(v.salvoEm, 'data-hora')}`);
+          atualizarPagina();
+          return baseFd;
+        }
+      }
+      erroFd = 'Nenhuma base do Faturamento Direto salva nesta obra.';
+    } catch (erro) {
+      erroFd = /permission|insufficient/i.test(erro.message)
+        ? 'Seu login não tem acesso ao Faturamento Direto desta obra. Peça a liberação no Portal KZ ou use o JSON exportado por ele.'
+        : `Não foi possível ler o Faturamento Direto: ${erro.message}`;
+    } finally {
+      lendoFd = null;
+    }
+    if (avisar) toast.aviso('Faturamento Direto', erroFd);
+    return null;
+  })();
+  return lendoFd;
+}
+
+/** JSON exportado pelo Faturamento Direto ("Salvar base em JSON"). */
+function abrirJsonFd() {
+  const entrada = h('input', { type: 'file', accept: '.json,application/json', class: 'ctc-hidden' });
+  entrada.addEventListener('change', async () => {
+    const arquivo = entrada.files[0];
+    if (!arquivo) return;
+    try {
+      const base = JSON.parse(await arquivo.text());
+      if (base.formato !== FORMATO_FD) throw new Error('Este arquivo não é uma base do Faturamento Direto.');
+      baseFd = { origem: 'arquivo', nome: arquivo.name, salvoEm: base.salvoEm || null, dados: base.dados || {} };
+      erroFd = '';
+      toast.sucesso('Faturamento Direto carregado', arquivo.name);
+      atualizarPagina();
+    } catch (erro) {
+      toast.erro('Não foi possível abrir o arquivo', erro.message);
+    }
+  });
+  entrada.click();
+}
+
+/** Pedido do FD pela OC: litros contratados, faturados (NFs do FD), saldo e preco. */
+function pedidoFdPorOc(oc) {
+  if (!baseFd || !oc) return null;
+  const d = baseFd.dados;
+  const k = normalizarTicket(oc);
+  const ped = (d.pedidos || []).find((p) => normalizarTicket(p.numero) === k);
+  if (!ped) return null;
+  const terceiro = (d.terceiros || []).find((t) => t.id === ped.terceiroId);
+  const prods = (d.produtos || []).filter((p) => p.pedidoId === ped.id);
+  const diesel = prods.filter((p) => ehLitro(p.unidade));
+  const idsDiesel = new Set(diesel.map((p) => p.id));
+  const notasFd = (d.notas || []).filter((n) => n.pedidoId === ped.id);
+  const litrosDaNotaFd = (n) => somar((n.itens || []).filter((i) => idsDiesel.has(i.produtoId)), 'quantidade');
+  const contratado = somar(diesel, 'quantidade');
+  const faturado = notasFd.reduce((t, n) => t + litrosDaNotaFd(n), 0);
+  const precos = [...new Set(diesel.map((p) => Number(p.unitCom ?? p.unitSem)).filter((v) => v > 0))];
+  const valorPedido = Number(ped.valor) || 0;
+  const faturadoValor = somar(notasFd, 'valor');
+  return {
+    ped, numero: ped.numero, fornecedor: terceiro?.nome || '', diesel, temDiesel: diesel.length > 0,
+    contratado, faturado, saldo: contratado - faturado, preco: precos.length === 1 ? precos[0] : null, precos,
+    valorPedido, faturadoValor, saldoValor: valorPedido - faturadoValor, notasFd, litrosDaNotaFd,
+  };
+}
+
+/** NF do FD com o mesmo numero (no pedido da OC, se houver; senao em qualquer pedido). */
+function notaFdPorNumero(numero, pedido = null) {
+  if (!baseFd) return null;
+  const k = numeroNf(numero);
+  const lista = pedido ? pedido.notasFd : (baseFd.dados.notas || []);
+  return lista.find((n) => numeroNf(n.numero) === k) || null;
+}
+
+/**
+ * Situacao de uma NF deste controle no Faturamento Direto. So para NF com faturamento direto = Sim.
+ * { situacao: 'nao-consultado'|'sem-oc'|'sem-pedido'|'nao-lancada'|'diferente'|'confere', ... }
+ */
+function situacaoNoFd(nf) {
+  if (!nfEhFd(nf)) return null;
+  if (!baseFd) return { situacao: 'nao-consultado', texto: 'Não consultado', variante: 'neutral' };
+  const pedido = pedidoFdPorOc(nf.oc);
+  const notaFd = notaFdPorNumero(nf.numero, pedido) || notaFdPorNumero(nf.numero);
+  const base = { pedido, notaFd };
+  if (!notaFd) {
+    if (!nf.oc) return { ...base, situacao: 'nao-lancada', texto: 'Não lançada no FD', variante: 'danger', detalhe: 'A NF não tem OC e não foi achada pelo número.' };
+    if (!pedido) return { ...base, situacao: 'sem-pedido', texto: 'OC sem pedido no FD', variante: 'danger', detalhe: `A OC ${nf.oc} não está no Faturamento Direto.` };
+    return { ...base, situacao: 'nao-lancada', texto: 'Não lançada no FD', variante: 'danger', detalhe: `O pedido ${pedido.numero} existe, mas a NF ${nf.numero} não foi lançada nele.` };
+  }
+  const difs = [];
+  const valorNf = nf.valorTotal ?? valorTotalNf(nf);
+  if (valorNf && Math.abs((Number(notaFd.valor) || 0) - valorNf) > 0.05) difs.push(`valor: aqui ${formatarMoeda(valorNf)}, no FD ${formatarMoeda(Number(notaFd.valor) || 0)}`);
+  const ped = pedido || pedidoFdPorOc(((baseFd.dados.pedidos || []).find((p) => p.id === notaFd.pedidoId) || {}).numero);
+  const litrosFd = ped ? ped.litrosDaNotaFd(notaFd) : 0;
+  if (litrosFd && nf.litrosNf != null && Math.abs(litrosFd - nf.litrosNf) > TOLERANCIA_NF) difs.push(`litros: aqui ${fmtLitros(nf.litrosNf)}, no FD ${fmtLitros(litrosFd)}`);
+  if (ped && ped.preco != null && nf.valorUnitario != null && Math.abs(ped.preco - nf.valorUnitario) > 0.00005) difs.push(`preço: NF ${fmtUnit(nf.valorUnitario)}, pedido ${fmtUnit(ped.preco)}`);
+  return difs.length
+    ? { ...base, pedido: ped, litrosFd, situacao: 'diferente', texto: 'Diferente no FD', variante: 'warning', detalhe: difs.join('; ') }
+    : { ...base, pedido: ped, litrosFd, situacao: 'confere', texto: 'Lançada no FD', variante: 'success', detalhe: litrosFd ? '' : 'No FD a NF está sem litros (itens não marcados).' };
+}
+
+/** OCs que aparecem em NFs "Sim" e "Não" deste controle (nao pode). */
+function ocsMisturadas() {
+  const porOc = new Map();
+  nfs.forEach((n) => {
+    if (!n.oc) return;
+    const k = normalizarTicket(n.oc);
+    if (!porOc.has(k)) porOc.set(k, new Set());
+    porOc.get(k).add(n.faturamentoDireto === 'Sim' ? 'Sim' : 'Não');
+  });
+  return [...porOc].filter(([, s]) => s.size > 1).map(([oc]) => oc);
+}
+
+/** Bloco "Faturamento Direto" da memoria da NF e da janela de lancamento. */
+function blocoFd(nf) {
+  if (!nfEhFd(nf)) {
+    return nf && nf.faturamentoDireto === 'Não'
+      ? criarAlerta({ tipo: 'info', mensagem: `NF sem faturamento direto: fica só neste controle${nf.oc ? ` (a OC ${nf.oc} impressa na nota não é consultada)` : ''}.` })
+      : null;
+  }
+  const s = situacaoNoFd(nf);
+  if (s.situacao === 'nao-consultado') {
+    return criarAlerta({
+      tipo: 'info', titulo: 'Faturamento Direto',
+      mensagem: erroFd || 'Consulte o Faturamento Direto para ver o pedido, o saldo e se a NF foi lançada lá.',
+      acoes: [{ texto: 'Consultar Faturamento Direto', icone: 'sinc', onClick: () => carregarBaseFd({ avisar: true }) }],
+    });
+  }
+  const p = s.pedido;
+  const linhas = [
+    p ? `Pedido ${p.numero}${p.fornecedor ? ` · ${p.fornecedor}` : ''}` : null,
+    p && p.temDiesel ? `Diesel no pedido: ${fmtLitros(p.contratado)} contratados, ${fmtLitros(p.faturado)} faturados no FD, saldo ${fmtLitros(p.saldo)}` : null,
+    p && !p.temDiesel ? 'O pedido não tem produto em litros (L): não dá para ver o saldo em litros.' : null,
+    p ? `Valor: ${formatarMoeda(p.valorPedido)} no pedido, ${formatarMoeda(p.faturadoValor)} faturado, saldo ${formatarMoeda(p.saldoValor)}` : null,
+    p && p.preco != null ? `Preço do pedido: ${fmtUnit(p.preco)}/L` : null,
+    s.detalhe || null,
+  ].filter(Boolean);
+  return criarAlerta({
+    tipo: { success: 'success', warning: 'warning', danger: 'danger' }[s.variante] || 'info',
+    titulo: `Faturamento Direto: ${s.texto}`,
+    mensagem: h('div', {}, ...linhas.map((l) => h('div', {}, l))),
+  });
+}
+
 /** Janela que confirma uma acao com a NF e pergunta se e faturamento direto: devolve 'Sim', 'Não' ou null (cancelou). */
 function perguntarFd({ titulo, mensagem, atual = '', textoConfirmar = 'Confirmar' }) {
   return new Promise((resolver) => {
@@ -9720,6 +9938,7 @@ function perguntarFd({ titulo, mensagem, atual = '', textoConfirmar = 'Confirmar
   });
 }
 
+/** PDF de uma NF que ja existe (ex.: veio da coluna N.F. da planilha): completa quantidade, valor e tickets. */
 async function completarNfDoPdf(nf, lido) {
   const tickets = lido.tickets || [];
   const an = analisarTickets(tickets, nf.id);
@@ -9872,7 +10091,9 @@ function abrirVincularNf({ lerPdf = false } = {}) {
         titulo: `Vincular NF ${v.numero}?`,
         mensagem: `${sel.length} abastecimentos (${fmtLitros(litros)}) · NF ${fmtLitros(v.litrosNf)} × ${fmtUnit(v.valorUnitario)} = ${formatarMoeda(valorTotalNf(v))}.`
           + (Math.abs(dif) > TOLERANCIA_NF ? ` Atenção: diferença de ${formatarNumero(dif)} L entre a NF e os abastecimentos marcados.` : '')
-          + (faltando.length ? ` ${faltando.length === 1 ? '1 ticket da NF ainda não está' : `${faltando.length} tickets da NF ainda não estão`} na base: a NF fica pendente até a planilha trazê-los.` : ''),
+          + (faltando.length ? ` ${faltando.length === 1 ? '1 ticket da NF ainda não está' : `${faltando.length} tickets da NF ainda não estão`} na base: a NF fica pendente até a planilha trazê-los.` : '')
+          + (v.faturamentoDireto === 'Sim' && ocLida && nfs.some((n) => n.oc && normalizarTicket(n.oc) === normalizarTicket(ocLida) && n.faturamentoDireto !== 'Sim') ? ` Atenção: a OC ${ocLida} já tem nota sem faturamento direto.` : '')
+          + (v.faturamentoDireto === 'Não' && ocLida && nfs.some((n) => n.oc && normalizarTicket(n.oc) === normalizarTicket(ocLida) && n.faturamentoDireto === 'Sim') ? ` Atenção: a OC ${ocLida} já tem nota de faturamento direto.` : ''),
         textoConfirmar: 'Vincular',
       });
       if (!ok) return;
@@ -9942,6 +10163,18 @@ function abrirVincularNf({ lerPdf = false } = {}) {
       totalCalc != null && lido.valorTotal != null && Math.abs(totalCalc - lido.valorTotal) > 0.05
         ? criarAlerta({ tipo: 'warning', mensagem: `Quantidade × valor unitário dá ${formatarMoeda(totalCalc)}, e a nota diz ${formatarMoeda(lido.valorTotal)}. Confira.` }) : null,
       !lido.tickets.length ? criarAlerta({ tipo: 'warning', mensagem: 'A nota não traz a lista de tickets. Cole os tickets ou ligue os abastecimentos à mão.' }) : null,
+      /* v3.11: pedido da OC no Faturamento Direto (vale so se a resposta for "Sim") */
+      lido.oc && baseFd ? (() => {
+        const p = pedidoFdPorOc(lido.oc);
+        if (!p) return criarAlerta({ tipo: 'warning', mensagem: `A OC ${lido.oc} não está no Faturamento Direto. Se esta NF for de faturamento direto, confira o pedido lá.` });
+        return criarAlerta({
+          tipo: 'info', titulo: `Pedido ${p.numero} no Faturamento Direto (vale se a NF for de faturamento direto)`,
+          mensagem: [p.temDiesel ? `Saldo do diesel: ${fmtLitros(p.saldo)} de ${fmtLitros(p.contratado)}` : 'Pedido sem produto em litros',
+            lido.litrosNf != null && p.temDiesel && lido.litrosNf > p.saldo + TOLERANCIA_NF ? `esta NF (${fmtLitros(lido.litrosNf)}) passa do saldo` : null,
+            p.preco != null ? `preço do pedido ${fmtUnit(p.preco)}${lido.valorUnitario != null && Math.abs(p.preco - lido.valorUnitario) > 0.00005 ? `, diferente da NF (${fmtUnit(lido.valorUnitario)})` : ''}` : null,
+          ].filter(Boolean).join(' · ') + '.',
+        });
+      })() : null,
     ].filter(Boolean));
     aplicarTickets(lido.tickets.join('-'));
   }
@@ -11331,6 +11564,7 @@ function abrirAjuda() {
         h('li', {}, 'Horímetro / km: informe sempre que puder. Com ele o controle calcula o consumo de cada equipamento (L/h; km/L nos caminhões) e avisa quando um abastecimento fica mais de 30% longe do consumo típico do equipamento ou quando o horímetro é menor que o anterior.'),
         h('li', {}, 'Lançar NF: clique em Ler PDF da NF. O app lê nº, data, quantidade, valor e os tickets da nota e liga sozinho os abastecimentos desses tickets. Responda se a NF é de faturamento direto (Sim ou Não): a resposta vale para todos os abastecimentos dela. A soma dos litros tem que bater com a quantidade da nota (até 0,05 L de diferença). Ticket parecido (1 dígito diferente) fica em amarelo para conferir; ticket que não está na base deixa a NF pendente até a planilha trazê-lo. Nota em foto: digite os dados e cole os tickets.'),
         h('li', {}, 'Memória da NF: na aba Notas fiscais, o botão de olho mostra os abastecimentos de cada nota, a conferência dos litros e os tickets que faltam.'),
+        h('li', {}, 'Faturamento Direto: as NFs marcadas "Sim" são procuradas no controle de Faturamento Direto da obra (só leitura, nada é gravado lá). Pela OC da nota o app mostra o pedido, o saldo de diesel em litros e o preço do pedido, e avisa a NF que não foi lançada lá ou está diferente. NF "Não" fica só neste controle. Sem acesso pela nuvem, use "Abrir JSON do FD" na aba Notas fiscais.'),
         h('li', {}, 'Empresas: a aba mostra cada empresa (locadora) com os equipamentos, abastecimentos, litros, o que está sem NF e o faturamento direto. Cadastre CNPJ e contato; para juntar nomes escritos diferente, edite um e coloque o nome do outro.'),
         h('li', {}, 'Relatório: botão Controlador > aba Relatórios, escolha a NF e clique em Extrair relatório (Excel).')),
       criarAlerta({
@@ -11465,7 +11699,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.10.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.11.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -11519,6 +11753,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
 
 let telaEntrada = null;
 let acessoPortal = null;      // { nome, email, papel: 'leitor'|'editor'|'admin', obra }
+let obraKz = null;            // codigo da obra no Portal (v3.11)
 let aplicativoAberto = false;
 let telaPortal = null;        // tela do Portal na frente (login, escolha da obra, aviso)
 
@@ -11554,7 +11789,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.10.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.11.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
@@ -11619,6 +11854,7 @@ async function conferirAcessoPortal(usuario) {
   }
   try { localStorage.setItem('kz-portal-obra', obra); } catch (erro) { /* sem armazenamento local */ }
   armazenamento = criarArmazenamentoObra({ obra, controle: acesso.controle });
+  obraKz = obra;   // v3.11: para consultar o Faturamento Direto da mesma obra
   return { nome: acesso.nome, email: usuario.email, papel: acesso.papel, obra: acesso.obra.sigla || obra };
 }
 
