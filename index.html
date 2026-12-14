@@ -8601,7 +8601,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.5.0 (a NF pergunta se e faturamento direto (Sim/Não, obrigatorio) ao lancar, editar ou
+   Versao: 3.6.0 (NF conferida depois do OK (vincular, completar pelo PDF ou editar), mesmo com
+          diferenca de litros: fica "Conferida · +x L", sai do aviso e conta em "Notas conferidas";
+          consumo tipico dos equipamentos sem o selo "fora do normal")
+   3.5.0 (a NF pergunta se e faturamento direto (Sim/Não, obrigatorio) ao lancar, editar ou
           completar pelo PDF; a resposta vai para todos os abastecimentos da NF; ja vem marcada quando
           os abastecimentos ligados dizem o mesmo na planilha; coluna Fat. direto na aba Notas fiscais)
    3.4.0 (NF pelos tickets: "Lançar NF" le o PDF da NF-e (nº, data, fornecedor, quantidade,
@@ -8911,6 +8914,10 @@ function resumoNf(nf) {
     litrosLancados: litros,
     diferenca: nf.litrosNf != null ? arred2(nf.litrosNf - litros) || 0 : null,   // || 0: sem "-0 L"
     confere: nf.litrosNf != null && Math.abs(nf.litrosNf - litros) <= TOLERANCIA_NF,
+    /* v3.6: conferida = litros conferem OU alguem deu o OK (vincular, completar pelo PDF ou editar a NF),
+       mesmo com diferenca. NF da coluna N.F. da planilha so fica conferida depois desse OK. */
+    conferida: (nf.litrosNf != null && Math.abs(nf.litrosNf - litros) <= TOLERANCIA_NF) || nf.conferida === true
+      || (nf.origem !== 'planilha' && nf.litrosNf != null),
     faltando: (nf.ticketsFaltando || []).length,
     semDados: nf.litrosNf == null || nf.valorUnitario == null,
     qtd: lista.length,
@@ -9121,7 +9128,9 @@ function criarTabelaAbastecimentos(linhas, obterFiltros) {
 
 /** Selo da conferencia de uma NF (resumoNf): diferenca de litros > tickets faltando > sem dados > confere. */
 function seloConferencia(r) {
-  if (r.diferenca != null && !r.confere) return { texto: `${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`, variante: 'warning' };
+  if (r.diferenca != null && !r.confere) return r.conferida
+    ? { texto: `Conferida · ${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`, variante: 'success' }
+    : { texto: `${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`, variante: 'warning' };
   if (r.faltando) return { texto: `Faltam ${r.faltando} ${r.faltando === 1 ? 'ticket' : 'tickets'}`, variante: 'warning' };
   if (r.litrosNf == null) return { texto: 'Sem quantidade', variante: 'neutral' };
   if (r.valorUnitario == null) return { texto: 'Confere · sem valor', variante: 'info' };
@@ -9135,7 +9144,7 @@ function tabelaNotas() {
     listrada: true,
     altura: 'auto',
     ordenacao: { campo: 'emissao', direcao: 'desc' },
-    linhaVariante: (r) => ((r.diferenca != null && !r.confere) || r.faltando ? 'warning' : null),
+    linhaVariante: (r) => ((r.diferenca != null && !r.conferida) || r.faltando ? 'warning' : null),
     vazio: { titulo: 'Nenhuma NF lançada', mensagem: 'Quando o fornecedor emitir a nota, vincule os abastecimentos a ela.', acao: { texto: 'Vincular NF', icone: 'documento', apenasEdicao: true, onClick: () => abrirVincularNf() } },
     cartaoCelular: (l) => ({
       icone: 'documento',
@@ -9215,7 +9224,7 @@ function tabelaEquipamentos() {
       {
         campo: 'consumo', titulo: 'Consumo típico', ordenavel: false,
         render: (v, l) => (v
-          ? (l.consumoFora ? h('span', {}, `${v} `, criarBadge({ texto: `${l.consumoFora} fora do normal`, variante: 'warning' })) : v)
+          ? v   // v3.6: sem selo de "fora do normal" no consumo tipico
           : '—'),
       },
       {
@@ -9267,7 +9276,7 @@ function indicadoresControle() {
   const litrosNfs = somar(nfs, 'litrosNf');
   const precoMedio = litrosNfs ? valorNfs / litrosNfs : null;
   const resumos = nfs.map(resumoNf);
-  const conferem = resumos.filter((r) => r.confere || r.diferenca == null).length;
+  const conferem = resumos.filter((r) => r.conferida).length;
   const ult7 = litrosEntreDias(0, 6);
   const ant7 = litrosEntreDias(7, 13);
   const variacao = ant7 ? Math.round(((ult7 - ant7) / ant7) * 100) : null;
@@ -9301,8 +9310,8 @@ function indicadoresControle() {
         variante: nfs.length && conferem < nfs.length ? 'danger' : undefined,
         status: nfs.length
           ? (conferem === nfs.length
-            ? { texto: 'litros conferem', variante: 'success' }
-            : { texto: `${nfs.length - conferem} com diferença de litros`, variante: 'danger' })
+            ? { texto: 'todas conferidas', variante: 'success' }
+            : { texto: `${nfs.length - conferem} a conferir`, variante: 'danger' })
           : null,
         sub: nfs.length ? null : `${ativos} equipamentos ativos`,
       },
@@ -9338,7 +9347,7 @@ function painelPorEquipamento() {
 /** O que precisa de atencao, cada item com o botao que resolve ao lado. */
 function painelPendencias() {
   const pendentes = abastecimentos.filter((a) => !a.nfId);
-  const divergentes = nfs.map(resumoNf).filter((r) => r.diferenca != null && !r.confere);
+  const divergentes = nfs.map(resumoNf).filter((r) => r.diferenca != null && !r.conferida);
   const semUso = maquinas.filter((m) => m.ativa !== false && !abastecimentos.some((a) => a.maquinaId === m.id && diasAtras(a.data) <= 13));
   const itens = [];
   if (pendentes.length) {
@@ -9679,7 +9688,7 @@ function abrirMemoriaNf(nf) {
       h('div', { class: 'ctc-grid ctc-grid--4' },
         criarKpi({ rotulo: 'Quantidade da NF', valor: nf.litrosNf == null ? '—' : fmtLitros(nf.litrosNf), icone: 'documento', sub: nf.valorUnitario == null ? 'sem valor unitário' : `a ${fmtUnit(nf.valorUnitario)}` }).elemento,
         criarKpi({ rotulo: 'Soma dos abastecimentos', valor: fmtLitros(r.litrosLancados), icone: 'litros', sub: `${r.qtd} abastecimentos`, progresso: nf.litrosNf ? { percentual: Math.min(100, pct(r.litrosLancados, nf.litrosNf)), variante: r.confere ? 'success' : 'danger' } : undefined }).elemento,
-        criarKpi({ rotulo: 'Conferência', valor: r.diferenca == null ? '—' : `${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`, icone: 'alerta', sub: selo.texto, destaque: r.diferenca == null ? 'neutral' : r.confere ? 'positive' : 'negative' }).elemento,
+        criarKpi({ rotulo: 'Conferência', valor: r.diferenca == null ? '—' : `${r.diferenca > 0 ? '+' : ''}${formatarNumero(r.diferenca)} L`, icone: 'alerta', sub: r.conferida && nf.conferidaPor ? `${selo.texto} por ${nf.conferidaPor}` : selo.texto, destaque: r.diferenca == null ? 'neutral' : r.conferida ? 'positive' : 'negative' }).elemento,
         criarKpi({ rotulo: 'Valor da NF', valor: r.valorNf == null ? '—' : formatarMoeda(r.valorNf), icone: 'moeda', sub: (nf.tickets || []).length ? `${nf.tickets.length} tickets na nota` : 'sem lista de tickets' }).elemento),
       r.faltando ? criarAlerta({ tipo: 'warning', titulo: r.faltando === 1 ? '1 ticket da NF ainda não está na base' : `${r.faltando} tickets da NF ainda não estão na base`, mensagem: `${nf.ticketsFaltando.join(', ')}. Entram sozinhos quando a planilha trouxer esses tickets.` }) : null,
       parecidos.size ? criarAlerta({ tipo: 'info', titulo: 'Ligados por ticket parecido', mensagem: [...parecidos].map(([base, t]) => `NF diz ${t} → base ${base}`).join(', ') }) : null,
@@ -9744,6 +9753,7 @@ async function completarNfDoPdf(nf, lido) {
   });
   if (!fd) return false;
   nf.faturamentoDireto = fd;
+  Object.assign(nf, { conferida: true, conferidaPor: quemEsta(), conferidaEm: new Date().toISOString() });
   Object.assign(nf, {
     emissao: lido.emissao || nf.emissao, fornecedor: lido.fornecedor || nf.fornecedor, descricao: lido.descricao || nf.descricao,
     litrosNf: lido.litrosNf ?? nf.litrosNf, valorUnitario: lido.valorUnitario ?? nf.valorUnitario, oc: lido.oc || nf.oc || '',
@@ -9899,6 +9909,7 @@ function abrirVincularNf({ lerPdf = false } = {}) {
       }
       if (ocLida) nf.oc = ocLida;
       nf.faturamentoDireto = v.faturamentoDireto;
+      Object.assign(nf, { conferida: true, conferidaPor: quemEsta(), conferidaEm: new Date().toISOString() });   // v3.6: o OK vale como conferida
       sel.forEach((p) => { p.ref.faturamentoDireto = v.faturamentoDireto; });
       nfs.push(nf);
       sel.forEach((p) => { p.ref.nfId = nf.id; });
@@ -10001,6 +10012,7 @@ function abrirModalEditarNf(nf) {
         numero: String(v.numero).trim(), emissao: v.emissao, fornecedor: v.fornecedor, descricao: v.descricao || '',
         litrosNf: v.litrosNf, valorUnitario: v.valorUnitario, valorTotal: valorTotalNf(v),
         faturamentoDireto: v.faturamentoDireto,
+        conferida: true, conferidaPor: quemEsta(), conferidaEm: new Date().toISOString(),
       });
       abastecimentos.forEach((a) => { if (a.nfId === nf.id) a.faturamentoDireto = v.faturamentoDireto; });
       sessao.marcarAlteracao();
@@ -10077,7 +10089,7 @@ function abaRelatorios() {
           progresso: nf.litrosNf ? { percentual: Math.min(100, pct(r.litrosLancados, nf.litrosNf)), variante: !r.confere ? 'danger' : 'success' } : undefined,
         }).elemento),
       criarBarras({ itens: montarRelatorio([nf.id], false).map((l) => ({ rotulo: l.equipamento.split(' · ')[0], valor: l.litros })).sort((a, b) => b.valor - a.valor), formato: 'numero', casas: 0 }),
-      r.diferenca != null && !r.confere ? criarAlerta({ tipo: 'warning', mensagem: `A NF tem ${formatarNumero(r.diferenca)} L de diferença em relação aos abastecimentos vinculados.` }) : null,
+      r.diferenca != null && !r.conferida ? criarAlerta({ tipo: 'warning', mensagem: `A NF tem ${formatarNumero(r.diferenca)} L de diferença em relação aos abastecimentos vinculados.` }) : null,
       criarTabela({
         dados: montarRelatorio([nf.id], false), porPagina: 0, compacta: true, altura: 'auto', rotuloTotal: 'Total',
         colunas: [
@@ -11292,7 +11304,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.5.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.6.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -11381,7 +11393,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.5.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.6.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
