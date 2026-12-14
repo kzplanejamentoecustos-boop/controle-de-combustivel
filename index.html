@@ -8601,7 +8601,9 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.7.0 (botao "Ler PDF da NF" na janela Editar NF: completa quantidade, valor, empresa e
+   Versao: 3.8.0 ("O que precisa de atencao" so com o que e de NF: sairam horimetro menor, consumo
+          fora do normal e equipamentos sem abastecer)
+   3.7.0 (botao "Ler PDF da NF" na janela Editar NF: completa quantidade, valor, empresa e
           tickets da NF que ja existe; avisa quando o PDF e de outra nota)
    3.6.0 (NF conferida depois do OK (vincular, completar pelo PDF ou editar), mesmo com
           diferenca de litros: fica "Conferida · +x L", sai do aviso e conta em "Notas conferidas";
@@ -9350,7 +9352,6 @@ function painelPorEquipamento() {
 function painelPendencias() {
   const pendentes = abastecimentos.filter((a) => !a.nfId);
   const divergentes = nfs.map(resumoNf).filter((r) => r.diferenca != null && !r.conferida);
-  const semUso = maquinas.filter((m) => m.ativa !== false && !abastecimentos.some((a) => a.maquinaId === m.id && diasAtras(a.data) <= 13));
   const itens = [];
   if (pendentes.length) {
     const maisAntigo = Math.max(...pendentes.map((a) => diasAtras(a.data)));
@@ -9358,7 +9359,7 @@ function painelPendencias() {
       tipo: maisAntigo > LIMITE_DIAS_SEM_NF ? 'danger' : 'warning', icone: 'documento',
       titulo: `${pendentes.length} abastecimentos sem nota fiscal`,
       mensagem: `${fmtLitros(somar(pendentes, 'litros'))}, o mais antigo há ${maisAntigo} dias`,
-      acao: { texto: 'Vincular NF', icone: 'documento', apenasEdicao: true, onClick: () => abrirVincularNf() },
+      acao: { texto: 'Lançar NF', icone: 'documento', apenasEdicao: true, onClick: () => abrirVincularNf({ lerPdf: true }) },
     });
   }
   divergentes.forEach((r) => itens.push({
@@ -9383,45 +9384,12 @@ function painelPendencias() {
       acao: { texto: 'Completar', icone: 'editar', apenasEdicao: true, onClick: () => abrirModalEditarNf(semDados[0]) },
     });
   }
-  /* v3.1 — consumo: so os abastecimentos dos ultimos 30 dias, para o aviso nao ficar para sempre */
-  const { porRegistro } = calcularConsumo();
-  const recentes = abastecimentos.filter((a) => diasAtras(a.data) <= 29 && porRegistro.has(a.id));
-  const regressivos = recentes.filter((a) => porRegistro.get(a.id).regressivo);
-  const foraDoNormal = recentes.filter((a) => porRegistro.get(a.id).fora);
-  const codigos = (lista) => {
-    const cods = [...new Set(lista.map((a) => maquinaPorId(a.maquinaId)?.codigo || '(removido)'))];
-    return cods.slice(0, 4).join(', ') + (cods.length > 4 ? ` e mais ${cods.length - 4}` : '');
-  };
-  const verLancamentos = { texto: 'Ver lançamentos', icone: 'tabela', onClick: () => irParaAba('abastecimentos') };
-  if (regressivos.length) {
-    itens.push({
-      tipo: 'danger', icone: 'alerta',
-      titulo: `${regressivos.length} ${regressivos.length === 1 ? 'lançamento' : 'lançamentos'} com horímetro/km menor que o anterior`,
-      mensagem: `Provável erro de digitação: ${codigos(regressivos)}`,
-      acao: verLancamentos,
-    });
-  }
-  if (foraDoNormal.length) {
-    itens.push({
-      tipo: 'warning', icone: 'litros',
-      titulo: `${foraDoNormal.length} ${foraDoNormal.length === 1 ? 'abastecimento' : 'abastecimentos'} com consumo fora do normal`,
-      mensagem: `Mais de 30% longe do consumo típico do equipamento, nos últimos 30 dias: ${codigos(foraDoNormal)}`,
-      acao: verLancamentos,
-    });
-  }
-  if (semUso.length) {
-    itens.push({
-      tipo: 'info', icone: 'equipamento',
-      titulo: `${semUso.length} equipamentos ativos sem abastecer há 14 dias`,
-      mensagem: semUso.slice(0, 4).map((m) => m.codigo).join(', ') + (semUso.length > 4 ? ` e mais ${semUso.length - 4}` : ''),
-      acao: { texto: 'Ver equipamentos', icone: 'equipamento', onClick: () => irParaAba('equipamentos') },
-    });
-  }
-  const aResolver = (pendentes.length ? 1 : 0) + divergentes.length + (regressivos.length ? 1 : 0) + (foraDoNormal.length ? 1 : 0);
+  /* v3.8: so o que e de NF; horimetro, consumo e equipamento parado nao sao pontos de atencao */
+  const aResolver = itens.length;
   return criarPainel({
     titulo: 'O que precisa de atenção', icone: 'alerta',
     tag: aResolver ? `${aResolver} ${aResolver === 1 ? 'item' : 'itens'}` : 'em dia',
-    conteudo: criarListaAtencao({ itens, vazio: { titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF, litros conferidos e consumo dentro do normal.' } }),
+    conteudo: criarListaAtencao({ itens, vazio: { titulo: 'Tudo em dia', mensagem: 'Abastecimentos com NF e notas conferidas.' } }),
   }).elemento;
 }
 
@@ -11337,7 +11305,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.7.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.8.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -11426,7 +11394,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.7.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.8.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
