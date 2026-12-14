@@ -8601,7 +8601,9 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.6.0 (NF conferida depois do OK (vincular, completar pelo PDF ou editar), mesmo com
+   Versao: 3.7.0 (botao "Ler PDF da NF" na janela Editar NF: completa quantidade, valor, empresa e
+          tickets da NF que ja existe; avisa quando o PDF e de outra nota)
+   3.6.0 (NF conferida depois do OK (vincular, completar pelo PDF ou editar), mesmo com
           diferenca de litros: fica "Conferida · +x L", sai do aviso e conta em "Notas conferidas";
           consumo tipico dos equipamentos sem o selo "fora do normal")
    3.5.0 (a NF pergunta se e faturamento direto (Sim/Não, obrigatorio) ao lancar, editar ou
@@ -9745,8 +9747,8 @@ async function completarNfDoPdf(nf, lido) {
   const an = analisarTickets(tickets, nf.id);
   const novos = abastecimentos.filter((a) => an.ligar.includes(a.id));
   const fd = await perguntarFd({
-    titulo: `A NF ${nf.numero} já está no controle`,
-    mensagem: `Completar com os dados do PDF? Quantidade ${lido.litrosNf != null ? fmtLitros(lido.litrosNf) : '—'}, valor unitário ${fmtUnit(lido.valorUnitario)}`
+    titulo: `Completar a NF ${nf.numero} com o PDF`,
+    mensagem: `Dados lidos: quantidade ${lido.litrosNf != null ? fmtLitros(lido.litrosNf) : '—'}, valor unitário ${fmtUnit(lido.valorUnitario)}`
       + `${tickets.length ? `, ${tickets.length} tickets (${novos.length} abastecimentos sem NF serão ligados, ${an.faltando.length} não encontrados)` : ''}.`,
     atual: nf.faturamentoDireto,
     textoConfirmar: 'Completar NF',
@@ -10022,9 +10024,40 @@ function abrirModalEditarNf(nf) {
     },
   });
   ligarValorTotal(formulario);
+  /* v3.7: ler o PDF desta NF (ex.: NF antiga que veio da coluna N.F. sem quantidade e valor) */
+  const avisoPdf = h('div', {});
+  const entradaPdf = h('input', { type: 'file', accept: '.pdf,application/pdf', class: 'ctc-hidden', 'aria-hidden': 'true', tabindex: '-1' });
+  entradaPdf.addEventListener('change', async () => {
+    const arquivo = entradaPdf.files[0];
+    entradaPdf.value = '';
+    if (!arquivo) return;
+    let lido;
+    try {
+      lido = lerTextoNf(await textoDoPdf(arquivo));
+    } catch (erro) {
+      toast.erro('Não foi possível ler o PDF', erro.message);
+      return;
+    }
+    if (!lido.numero && lido.litrosNf == null && !lido.tickets.length) {
+      avisoPdf.replaceChildren(criarAlerta({ tipo: 'warning', titulo: 'Não achei os dados da NF neste PDF', mensagem: 'Se a nota for foto ou digitalizada, digite os dados.' }));
+      return;
+    }
+    if (lido.numero && lido.numero !== numeroNf(nf.numero)) {
+      avisoPdf.replaceChildren(criarAlerta({ tipo: 'danger', titulo: 'Este PDF é de outra nota', mensagem: `O PDF é da NF ${lido.numero}, e esta é a NF ${nf.numero}. Escolha o PDF certo.` }));
+      return;
+    }
+    modal.fechar();
+    await completarNfDoPdf(nf, lido);
+  });
   const modal = criarModal({
     titulo: `Editar NF ${nf.numero}`, icone: 'documento', tamanho: 'lg', destruirAoFechar: true,
-    conteudo: formulario.elemento,
+    conteudo: h('div', { class: 'ctc-stack' },
+      h('div', { class: 'ctc-cluster' },
+        criarBotao({ texto: 'Ler PDF da NF', icone: 'importar', variante: 'primary', onClick: () => entradaPdf.click() }),
+        h('span', { class: 'ctc-field__hint' }, 'Preenche quantidade, valor e empresa e liga os abastecimentos dos tickets da nota.'),
+        entradaPdf),
+      avisoPdf,
+      formulario.elemento),
     acoes: [
       { texto: 'Cancelar', icone: 'fechar', variante: 'outline' },
       { texto: 'Salvar alterações', icone: 'salvar', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
@@ -11304,7 +11337,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.6.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.7.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -11393,7 +11426,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.6.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.7.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
