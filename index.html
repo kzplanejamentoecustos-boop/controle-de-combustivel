@@ -8601,7 +8601,11 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    Controle de Combustível — app.js
-   Versao: 3.8.0 ("O que precisa de atencao" so com o que e de NF: sairam horimetro menor, consumo
+   Versao: 3.9.0 (aba Empresas depois de Equipamentos: base de empresas (locadoras) com as cadastradas e
+          as que aparecem nos abastecimentos; equipamentos, abastecimentos, litros, sem NF, faturamento
+          direto e ultimo abastecimento; cadastro com CNPJ e contato; editar o nome corrige os
+          abastecimentos e junta nomes escritos diferente)
+   3.8.0 ("O que precisa de atencao" so com o que e de NF: sairam horimetro menor, consumo
           fora do normal e equipamentos sem abastecer)
    3.7.0 (botao "Ler PDF da NF" na janela Editar NF: completa quantidade, valor, empresa e
           tickets da NF que ja existe; avisa quando o PDF e de outra nota)
@@ -8781,6 +8785,7 @@ let identidade = { ...IDENTIDADE_PADRAO };
                         faturamentoDireto,        // 'Sim' | 'Não' | '' (nao informado)
                         origem,                   // 'planilha' quando veio da importacao
                         lancadoPor, lancadoEm, nfId }],      // nfId null = pendente de NF
+     empresas:       [{ id, nome, cnpj, contato, observacao }],   // v3.9 (a ligacao com o abastecimento e pelo nome)
      nfs:            [{ id, numero, emissao, fornecedor, valorUnitario, litrosNf,
                         valorTotal, descricao, vinculadaPor, vinculadaEm,
                         tickets, ticketsFaltando, ticketsParecidos,   // v3.4: tickets lidos da NF
@@ -8794,6 +8799,7 @@ const TIPOS_MAQUINA = ['Escavadeira', 'Retroescavadeira', 'Pá carregadeira', 'C
 let maquinas = [];
 let abastecimentos = [];
 let nfs = [];
+let empresas = [];   // v3.9: cadastro de empresas (locadoras); as que so aparecem nos abastecimentos entram sozinhas na aba
 
 function proximoIdDe(lista) {
   return lista.reduce((maior, r) => Math.max(maior, Number(r.id) || 0), 0) + 1;
@@ -8828,6 +8834,7 @@ function criarBaseDemonstrativa() {
         id, data: formatarData(dia, 'iso'), maquinaId: m.id,
         litros,
         horimetro: leitura[m.id], observacao: foraDoNormal ? 'Consumo fora do normal (fictício)' : '',
+        empresa: m.id <= 3 ? 'Locadora Fictícia A' : 'Locadora Fictícia B',
         lancadoPor: 'Pessoa Fictícia 1', lancadoEm: dia.toISOString(), nfId: null,
       });
       id += 1;
@@ -8845,7 +8852,7 @@ function criarBaseDemonstrativa() {
   notas.forEach((n) => { n.litrosNf = somar(abs.filter((a) => a.nfId === n.id), 'litros'); n.descricao = 'Óleo diesel S10 (fictício)'; });
   notas[1].litrosNf += 15;   // divergencia ficticia para demonstrar o alerta
   notas.forEach((n) => { n.valorTotal = Math.round(n.litrosNf * n.valorUnitario * 100) / 100; });
-  return { ...criarBaseVazia(FORMATO_BASE), dados: { maquinas: maqs, abastecimentos: abs, nfs: notas } };
+  return { ...criarBaseVazia(FORMATO_BASE), dados: { maquinas: maqs, abastecimentos: abs, nfs: notas, empresas: [] } };
 }
 
 /** Carrega os dados de uma base (importada ou de demonstracao) para o estado do app. */
@@ -8854,12 +8861,13 @@ function carregarDados(base) {
   maquinas = Array.isArray(dados.maquinas) ? dados.maquinas : [];
   abastecimentos = Array.isArray(dados.abastecimentos) ? dados.abastecimentos : [];
   nfs = Array.isArray(dados.nfs) ? dados.nfs : [];
+  empresas = Array.isArray(dados.empresas) ? dados.empresas : [];
 }
 
 /** Monta a base atual (controladores + dados editados) para o salvamento. */
 function obterBaseParaSalvar() {
   const { base } = sessao.obter();
-  return { ...base, identidade, dados: { ...base.dados, maquinas, abastecimentos, nfs } };
+  return { ...base, identidade, dados: { ...base.dados, maquinas, abastecimentos, nfs, empresas } };
 }
 
 
@@ -9394,7 +9402,7 @@ function painelPendencias() {
 }
 
 /* aba da lista + item marcado na barra do celular (Inicio / Notas / Maquinas) */
-const NAV_POR_ABA = { abastecimentos: 'inicio', notas: 'notas', equipamentos: 'maquinas' };
+const NAV_POR_ABA = { abastecimentos: 'inicio', notas: 'notas', equipamentos: 'maquinas', empresas: 'inicio' };
 function irParaAba(id) {
   abaAtiva = id;
   atualizarPagina();
@@ -9437,6 +9445,7 @@ function paginaControle() {
       { id: 'abastecimentos', texto: [criarIcone('combustivel', 16), ` Abastecimentos (${abastecimentos.length})`], conteudo: tabelaAbastecimentos },
       { id: 'notas', texto: [criarIcone('documento', 16), ` Notas fiscais (${nfs.length})`], conteudo: tabelaNotas },
       { id: 'equipamentos', texto: [criarIcone('equipamento', 16), ` Equipamentos (${maquinas.length})`], conteudo: tabelaEquipamentos },
+      { id: 'empresas', texto: [criarIcone('caixa', 16), ` Empresas (${linhasEmpresas().length})`], conteudo: tabelaEmpresas },
     ],
   });
 
@@ -11061,6 +11070,155 @@ async function excluirMaquina(maquina) {
 
 
 /* =============================================================================
+   08b. v3.9 — EMPRESAS (locadoras)
+   Base de empresas: as cadastradas e as que aparecem nos abastecimentos (pelo nome).
+   Mostra equipamentos, abastecimentos, litros, o que esta sem NF e o faturamento direto.
+   Editar o nome corrige todos os abastecimentos dela (e junta nomes escritos diferente).
+   ========================================================================== */
+
+const chaveEmpresa = (nome) => normalizarTexto(nome).replace(/[.,]/g, '').replace(/\s+/g, ' ');
+
+/** Uma linha por empresa (cadastrada ou vinda dos abastecimentos). */
+function linhasEmpresas() {
+  const mapa = new Map();
+  const pegar = (nome) => {
+    const k = chaveEmpresa(nome || EMPRESA_NAO_INFORMADA);
+    if (!mapa.has(k)) mapa.set(k, { chave: k, nome: nome || EMPRESA_NAO_INFORMADA, cadastro: null, lista: [] });
+    return mapa.get(k);
+  };
+  empresas.forEach((e) => { const l = pegar(e.nome); l.cadastro = e; l.nome = e.nome; });
+  abastecimentos.forEach((a) => pegar(a.empresa).lista.push(a));
+  return [...mapa.values()].map((l) => {
+    const maqs = [...new Set(l.lista.map((a) => a.maquinaId))].map(maquinaPorId).filter(Boolean);
+    const semNf = l.lista.filter((a) => !a.nfId);
+    const fds = new Set(l.lista.map((a) => a.faturamentoDireto || ''));
+    return {
+      ...l,
+      naoInformada: l.chave === chaveEmpresa(EMPRESA_NAO_INFORMADA),
+      cnpj: l.cadastro?.cnpj || '', contato: l.cadastro?.contato || '',
+      situacao: l.cadastro ? 'Cadastrada' : 'Só nos abastecimentos',
+      qtdEquip: maqs.length,
+      equipamentos: maqs.map((m) => m.codigo).sort().join(', '),
+      qtd: l.lista.length,
+      litros: somar(l.lista, 'litros'),
+      litrosSemNf: somar(semNf, 'litros'),
+      fd: fds.size === 1 ? fdParaTela([...fds][0]) : (l.lista.length ? 'Misto' : '—'),
+      ultimo: l.lista.reduce((u, a) => (a.data > u ? a.data : u), ''),
+    };
+  });
+}
+
+function tabelaEmpresas() {
+  const linhas = linhasEmpresas();
+  const badgeFdEmpresa = (v) => (v === 'Sim' || v === 'Não' ? badgeFd(v) : v === 'Misto' ? criarBadge({ texto: 'Sim e Não', variante: 'warning' }) : '—');
+  const acoes = (l) => [
+    criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: 'Editar', apenasEdicao: true, onClick: () => abrirModalEmpresa(l) }),
+    criarBotao({ icone: 'lixeira', variante: 'danger-soft', tamanho: 'sm', titulo: 'Excluir', apenasEdicao: true, onClick: () => excluirEmpresa(l) }),
+  ];
+  const tabela = criarTabela({
+    dados: linhas,
+    porPagina: 0,
+    listrada: true,
+    altura: 'auto',
+    ordenacao: { campo: 'litros', direcao: 'desc' },
+    linhaVariante: (l) => (l.naoInformada ? 'warning' : null),
+    vazio: { titulo: 'Nenhuma empresa', mensagem: 'As empresas aparecem aqui quando os abastecimentos têm empresa, ou cadastre uma.', acao: { texto: 'Cadastrar empresa', icone: 'mais', apenasEdicao: true, onClick: () => abrirModalEmpresa() } },
+    cartaoCelular: (l) => ({
+      icone: 'caixa',
+      titulo: l.nome,
+      sub: `${l.qtdEquip} equipamentos, ${l.qtd} abastecimentos${l.litrosSemNf ? `; ${fmtLitros(l.litrosSemNf)} sem NF` : ''}`,
+      selo: { texto: l.situacao === 'Cadastrada' ? 'Cadastrada' : 'Sem cadastro', variante: l.situacao === 'Cadastrada' ? 'success' : 'neutral' },
+      valor: fmtLitros(l.litros),
+      acoes: acoes(l),
+    }),
+    colunas: [
+      { campo: 'nome', titulo: 'Empresa', fixa: true },
+      { campo: 'cnpj', titulo: 'CNPJ', formatar: (v) => v || '—' },
+      { campo: 'qtdEquip', titulo: 'Equip.', tipo: 'numero', total: 'soma' },
+      { campo: 'equipamentos', titulo: 'Equipamentos', formatar: (v) => (v ? (v.length > 60 ? `${v.slice(0, 60)}…` : v) : '—') },
+      { campo: 'qtd', titulo: 'Abastecimentos', tipo: 'numero', total: 'soma' },
+      { campo: 'litros', titulo: 'Litros', tipo: 'numero', total: 'soma' },
+      { campo: 'litrosSemNf', titulo: 'Sem NF (L)', tipo: 'numero', total: 'soma' },
+      { campo: 'fd', titulo: 'Fat. direto', render: (v) => badgeFdEmpresa(v) },
+      { campo: 'ultimo', titulo: 'Último abast.', tipo: 'data' },
+      { campo: 'situacao', titulo: 'Cadastro', render: (v) => criarBadge({ texto: v === 'Cadastrada' ? 'Cadastrada' : 'Sem cadastro', variante: v === 'Cadastrada' ? 'success' : 'neutral' }) },
+      { campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions', render: (_, l) => h('div', { class: 'ctc-btn-group' }, ...acoes(l)) },
+    ],
+  });
+  return h('div', { class: 'ctc-stack' },
+    h('div', { class: 'ctc-cluster' },
+      h('span', { class: 'ctc-field__hint' }, 'Para juntar nomes escritos diferente, edite um deles e coloque o mesmo nome do outro.'),
+      h('span', { class: 'ctc-spacer' }),
+      criarBotao({ texto: 'Cadastrar empresa', icone: 'mais', variante: 'outline', tamanho: 'sm', apenasEdicao: true, onClick: () => abrirModalEmpresa() })),
+    tabela.elemento);
+}
+
+/** Cadastrar ou editar empresa. linha = item de linhasEmpresas() (ou nada para nova). */
+function abrirModalEmpresa(linha = null) {
+  const editando = Boolean(linha);
+  const formulario = criarFormulario({
+    colunas: 2, semBotoes: true,
+    valores: editando ? { nome: linha.naoInformada ? '' : linha.nome, cnpj: linha.cnpj, contato: linha.contato, observacao: linha.cadastro?.observacao || '' } : {},
+    campos: [
+      { nome: 'nome', rotulo: 'Nome da empresa', obrigatorio: true, larguraTotal: true, regras: { maxCaracteres: 120 } },
+      { nome: 'cnpj', rotulo: 'CNPJ', placeholder: '00.000.000/0000-00', regras: { maxCaracteres: 20 } },
+      { nome: 'contato', rotulo: 'Contato', placeholder: 'telefone ou e-mail', regras: { maxCaracteres: 80 } },
+      { nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', larguraTotal: true, regras: { maxCaracteres: 300 } },
+    ],
+    onEnviar: async (v) => {
+      const nome = String(v.nome).trim();
+      const destino = linhasEmpresas().find((l) => l.chave === chaveEmpresa(nome));
+      const renomeia = editando && linha.chave !== chaveEmpresa(nome);
+      if (!editando && destino?.cadastro) { toast.aviso('Empresa já cadastrada', nome); return; }
+      if (renomeia && linha.qtd) {
+        const ok = await confirmar({
+          titulo: destino ? `Juntar com "${destino.nome}"?` : 'Trocar o nome nos abastecimentos?',
+          mensagem: `Os ${linha.qtd} abastecimentos de "${linha.nome}" passam a ser de "${destino ? destino.nome : nome}".`,
+          textoConfirmar: destino ? 'Juntar' : 'Trocar nome',
+        });
+        if (!ok) return;
+      }
+      const nomeFinal = destino && renomeia ? destino.nome : nome;
+      if (renomeia) abastecimentos.forEach((a) => { if (chaveEmpresa(a.empresa || EMPRESA_NAO_INFORMADA) === linha.chave) a.empresa = nomeFinal; });
+      const dados = { nome: nomeFinal, cnpj: String(v.cnpj || '').trim(), contato: String(v.contato || '').trim(), observacao: String(v.observacao || '').trim() };
+      const alvo = (destino && destino.cadastro) || (editando ? linha.cadastro : null);
+      if (renomeia && linha.cadastro && linha.cadastro !== alvo) empresas.splice(empresas.indexOf(linha.cadastro), 1);
+      if (alvo) Object.assign(alvo, dados);
+      else empresas.push({ id: proximoIdDe(empresas), ...dados });
+      sessao.marcarAlteracao();
+      toast.sucesso(editando ? 'Empresa atualizada' : 'Empresa cadastrada', nomeFinal);
+      modal.fechar();
+      abaAtiva = 'empresas';
+      atualizarPagina();
+    },
+  });
+  const modal = criarModal({
+    titulo: editando ? `Editar ${linha.nome}` : 'Cadastrar empresa', icone: 'caixa', tamanho: 'md', destruirAoFechar: true,
+    subtitulo: editando && linha.qtd ? `${linha.qtd} abastecimentos · ${linha.qtdEquip} equipamentos` : 'Empresa / locadora dos equipamentos',
+    conteudo: formulario.elemento,
+    acoes: [
+      { texto: 'Cancelar', icone: 'fechar', variante: 'outline' },
+      { texto: editando ? 'Salvar alterações' : 'Cadastrar', icone: editando ? 'salvar' : 'mais', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+    ],
+  });
+  modal.abrir();
+}
+
+async function excluirEmpresa(linha) {
+  if (linha.qtd) {
+    toast.aviso('Empresa com abastecimentos', 'Ela não pode ser excluída. Para juntar com outra, edite e coloque o nome da outra empresa.');
+    return;
+  }
+  const ok = await confirmar({ titulo: `Excluir ${linha.nome}?`, mensagem: 'Sai do cadastro de empresas.', textoConfirmar: 'Excluir', perigo: true });
+  if (!ok) return;
+  empresas.splice(empresas.indexOf(linha.cadastro), 1);
+  sessao.marcarAlteracao();
+  toast.aviso('Empresa excluída', linha.nome);
+  atualizarPagina();
+}
+
+
+/* =============================================================================
    09. MONTAGEM DO APLICATIVO
    Base da obra: uma versao fixa na nuvem da obra ("Base da obra"), que toda a equipe
    abre com "Atualizar" e grava com "Salvar na obra". As outras versoes com nome
@@ -11172,6 +11330,7 @@ function abrirAjuda() {
         h('li', {}, 'Horímetro / km: informe sempre que puder. Com ele o controle calcula o consumo de cada equipamento (L/h; km/L nos caminhões) e avisa quando um abastecimento fica mais de 30% longe do consumo típico do equipamento ou quando o horímetro é menor que o anterior.'),
         h('li', {}, 'Lançar NF: clique em Ler PDF da NF. O app lê nº, data, quantidade, valor e os tickets da nota e liga sozinho os abastecimentos desses tickets. Responda se a NF é de faturamento direto (Sim ou Não): a resposta vale para todos os abastecimentos dela. A soma dos litros tem que bater com a quantidade da nota (até 0,05 L de diferença). Ticket parecido (1 dígito diferente) fica em amarelo para conferir; ticket que não está na base deixa a NF pendente até a planilha trazê-lo. Nota em foto: digite os dados e cole os tickets.'),
         h('li', {}, 'Memória da NF: na aba Notas fiscais, o botão de olho mostra os abastecimentos de cada nota, a conferência dos litros e os tickets que faltam.'),
+        h('li', {}, 'Empresas: a aba mostra cada empresa (locadora) com os equipamentos, abastecimentos, litros, o que está sem NF e o faturamento direto. Cadastre CNPJ e contato; para juntar nomes escritos diferente, edite um e coloque o nome do outro.'),
         h('li', {}, 'Relatório: botão Controlador > aba Relatórios, escolha a NF e clique em Extrair relatório (Excel).')),
       criarAlerta({
         tipo: 'info', titulo: 'Perfis de acesso',
@@ -11305,7 +11464,7 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       ],
       /* "Controlador" no menu abre o mesmo painel do botao do cabecalho (Ferramentas, Sessao, Relatorios) */
       onNavegar: (id) => { if (id === 'controlador') { appAtual?.alternarMenu(false); botaoControlador.click(); } },
-      rodape: 'Controle de Combustível v3.8.0 · CTC App Standard v1.12',
+      rodape: 'Controle de Combustível v3.9.0 · CTC App Standard v1.12',
     },
     paginas: {
       controle: {
@@ -11394,7 +11553,7 @@ function mostrarEntrada() {
       /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
       criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), identidade: { ...IDENTIDADE_PADRAO, subtitulo: acessoPortal ? `Obra ${acessoPortal.obra}` : '' }, dados: { maquinas: [], abastecimentos: [], nfs: [] } }),
       textoBaseInicial: 'Nenhuma base importada: será usada a base de demonstração com dados fictícios. Para os dados da obra, abra a versão "Base da obra" na nuvem.',
-      rodape: 'Controle de Combustível v3.8.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Controle de Combustível v3.9.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
